@@ -113,35 +113,218 @@ button:disabled { color: inherit; opacity: .45; }
 <script type="application/json" id="story">
 {
   "title": "Operace 2007",
-  "points": { "task": [12, 10, 9, 8, 7, 6, 5, 5, 4, 4, 4, 4, 4, 4, 4], "quiz": [1, 2, 3], "quizTiers": [0, 3, 6] },
+  "points": {
+    "task": [
+      12,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      5,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "quiz": [
+      1,
+      2,
+      3
+    ],
+    "quizTiers": [
+      0,
+      3,
+      6
+    ]
+  },
   "intro": [
-    { "tag": "Praha, 2007", "title": "Na Matfyzu se stalo něco, s čím nikdo nepočítal.", "text": "", "frame": null },
-    { "tag": "Přísně tajné", "title": "Stroj, který mluví jako člověk.", "text": "Zná celé vědění internetu. Napíše software za miliardy rychlostí blesku. Kdo ho ovládne, ovládne svět.", "frame": null },
-    { "tag": "Agentka Dawn", "title": "Měla ho tajně převézt přes Evropu do bezpečí.", "text": "Pak se ztratila – i se strojem.", "frame": ["02", 2] },
-    { "tag": "Co po ní zbylo", "title": "Šest a půl hodiny záznamů z její kamery.", "text": "Bez zvuku. Každá vteřina může být stopa.", "frame": ["01", 63] },
-    { "tag": "Vaše mise", "title": "Jste tajné služby evropských zemí. Kdo najde Dawn první?", "text": "Radar najde záběr podle popisu. Archiv projdete ručně. Za stopy jsou vodítka.", "frame": null },
-    { "tag": "Kdo je kdo", "title": "Postavy", "people": [
-      { "name": "Dawn", "role": "agentka, veze stroj", "frame": ["06", 99] },
-      { "name": "Ian", "role": "tvrdí, že je její bratr", "frame": ["11", 92] }
-    ] }
+    {
+      "tag": "Praha, 2007",
+      "title": "Na Matfyzu se stalo něco, s čím nikdo nepočítal.",
+      "text": "",
+      "frame": null
+    },
+    {
+      "tag": "Přísně tajné",
+      "title": "Stroj, který mluví jako člověk.",
+      "text": "Zná celé vědění internetu. Napíše software za miliardy rychlostí blesku. Kdo ho ovládne, ovládne svět.",
+      "frame": null
+    },
+    {
+      "tag": "Agentka Dawn",
+      "title": "Měla ho tajně převézt přes Evropu do bezpečí.",
+      "text": "Pak se i se strojem ztratila.",
+      "frame": [
+        "01",
+        68
+      ]
+    },
+    {
+      "tag": "Co po ní zbylo",
+      "title": "Šest a půl hodiny záznamů z její cesty.",
+      "text": "96 dílů, bez zvuku. Každá vteřina může být stopa.",
+      "frame": [
+        "69",
+        16
+      ]
+    },
+    {
+      "tag": "Vaše mise",
+      "title": "Jste tajné služby evropských zemí. Kdo najde Dawn první?",
+      "text": "📡 Radar najde záběr podle popisu. 🗂 Archiv projdete ručně. Za každou stopu jsou vodítka.",
+      "frame": null
+    },
+    {
+      "tag": "Kdo je kdo",
+      "title": "Postavy",
+      "people": [
+        {
+          "name": "Dawn",
+          "role": "agentka, veze stroj",
+          "frame": [
+            "06",
+            98
+          ]
+        },
+        {
+          "name": "Ian",
+          "role": "tvrdí, že je její bratr – a hodně toho namluví",
+          "frame": [
+            "40",
+            24
+          ]
+        }
+      ]
+    }
   ],
   "chapters": [
-    { "place": "Londýn", "title": "Fialové auto", "story": "Dawn vyjíždí z Londýna. Centrála ví jen tolik, že jela autem.", "kind": "stopa",
-      "question": "Jakou barvu mělo auto, kterým Dawn z Londýna odjela?", "choices": ["Fialovou", "Červenou", "Černou", "Stříbrnou"], "answer": "Fialovou", "frame": ["01", 61] },
-    { "place": "Pobřeží", "title": "Muž na pláži", "story": "Na pláži u mola se s někým setkala.", "kind": "stopa",
-      "question": "Co měl muž na pláži u mola na sobě?", "choices": ["Hnědou bundu", "Modrý oblek", "Žluté tričko", "Nic, plaval"], "answer": "Hnědou bundu", "frame": ["08", 205] },
-    { "place": "Kavárna", "title": "Snídaně", "story": "Ian tvrdí, že s Dawn nikdy nesnídal.", "kind": "vyslech",
-      "statement": "„S Dawn jsem nikdy u jednoho stolu neseděl.“ – Ian", "question": "Co Iana usvědčuje ze lži?", "choices": ["Snídaně u jednoho stolu", "Společná jízda autem", "Fotka na pláži", "Nic, mluví pravdu"], "answer": "Snídaně u jednoho stolu", "frame": ["09", 55] },
-    { "place": "Trajekt", "title": "Na palubě", "story": "Dawn přeplula kanál trajektem.", "kind": "stopa",
-      "question": "Jakou barvu měla podlaha na palubě trajektu?", "choices": ["Modrou", "Zelenou", "Červenou", "Dřevěnou"], "answer": "Modrou", "frame": ["14", 13] },
-    { "place": "Amsterdam", "title": "Muzeum", "story": "Stopa vede k muzeu.", "kind": "stopa",
-      "question": "Jakou barvu má nápis na budově muzea?", "choices": ["Zelenou", "Červenou", "Zlatou", "Bílou"], "answer": "Zelenou", "frame": ["15", 0] },
-    { "place": "Finále", "title": "Kde je stroj?", "story": "Poslední stopa.", "kind": "stopa",
-      "question": "Doplníme po zmapování celého seriálu.", "choices": ["A", "B", "C", "D"], "answer": "A", "frame": ["01", 61] }
+    {
+      "place": "Londýn",
+      "title": "Únik",
+      "story": "Dawn ujíždí z Londýna. Centrála ví jen to, že jela autem.",
+      "kind": "stopa",
+      "question": "Jakou barvu mělo auto, ve kterém Dawn ujížděla?",
+      "choices": [
+        "Fialovou",
+        "Červenou",
+        "Černou",
+        "Stříbrnou"
+      ],
+      "answer": "Fialovou",
+      "frame": [
+        "01",
+        68
+      ]
+    },
+    {
+      "place": "Amsterdam",
+      "title": "Muzeum",
+      "story": "V Amsterdamu měla Dawn předat zprávu u malého muzea.",
+      "kind": "stopa",
+      "question": "Jaká květina byla ve výloze muzea, u kterého se zastavila?",
+      "choices": [
+        "Tulipán",
+        "Růže",
+        "Slunečnice",
+        "Lilie"
+      ],
+      "answer": "Tulipán",
+      "frame": [
+        "18",
+        188
+      ]
+    },
+    {
+      "place": "Nizozemský venkov",
+      "title": "Mlýny",
+      "story": "Ian tvrdí, že s Dawn jezdil jen vlakem.",
+      "kind": "vyslech",
+      "statement": "„K větrným mlýnům jsme s Dawn jeli vlakem.“ – Ian",
+      "question": "Co ho usvědčuje ze lži?",
+      "choices": [
+        "Fialové auto u mlýna",
+        "Kolo opřené o mlýn",
+        "Lístek na autobus",
+        "Nic, mluví pravdu"
+      ],
+      "answer": "Fialové auto u mlýna",
+      "frame": [
+        "OT1",
+        72
+      ]
+    },
+    {
+      "place": "Rádio",
+      "title": "Na vlnách",
+      "story": "Podle Iana by agentka nikdy nevystoupila na veřejnosti.",
+      "kind": "vyslech",
+      "statement": "„Dawn by nikdy nemluvila na veřejnosti.“ – Ian",
+      "question": "Kde ji přesto zachytila kamera?",
+      "choices": [
+        "U mikrofonu v rozhlasovém studiu",
+        "Na pódiu na koncertě",
+        "V televizní soutěži",
+        "Na tiskové konferenci"
+      ],
+      "answer": "U mikrofonu v rozhlasovém studiu",
+      "frame": [
+        "43",
+        236
+      ]
+    },
+    {
+      "place": "Hory",
+      "title": "Nahoru",
+      "story": "Stopa vede do hor.",
+      "kind": "stopa",
+      "question": "Čím se Dawn dostala nahoru do hor?",
+      "choices": [
+        "Lanovkou",
+        "Zubačkou",
+        "Na kole",
+        "Helikoptérou"
+      ],
+      "answer": "Lanovkou",
+      "frame": [
+        "81",
+        164
+      ]
+    },
+    {
+      "place": "Finále",
+      "title": "Kde je stroj?",
+      "story": "Poslední vzkaz od Dawn: „Stroj je ve věži s vlajkou, vysoko nad údolím.“",
+      "kind": "stopa",
+      "question": "Kde Dawn schovala stroj?",
+      "choices": [
+        "Na hradě na kopci",
+        "Ve větrném mlýně",
+        "Na plachetnici",
+        "V rozhlasovém studiu"
+      ],
+      "answer": "Na hradě na kopci",
+      "frame": [
+        "82",
+        10
+      ]
+    }
   ],
   "ending": [
-    { "tag": "Rozuzlení", "title": "Ten stroj nebyl zbraň.", "text": "Byl to jazykový model – stroj, který odhaduje další slovo." },
-    { "tag": "Dnes", "title": "Ten stroj máte v kapse.", "text": "Zbraň, o kterou se v roce 2007 přetahovala celá Evropa, dnes používá každý z vás." }
+    {
+      "tag": "Rozuzlení",
+      "title": "Ten stroj nebyl zbraň.",
+      "text": "Byl to jazykový model – stroj, který odhaduje další slovo."
+    },
+    {
+      "tag": "Dnes",
+      "title": "Ten stroj máte v kapse.",
+      "text": "Zbraň, o kterou se v roce 2007 přetahovala celá Evropa, dnes používá každý z vás."
+    }
   ],
   "credits": "Záběry: „Where Are the Joneses?“ (2007), Imagination Group a Baby Cow Productions, CC BY-SA 4.0 (archive.org/details/where-are-the-joneses). Upraveno: bez zvuku, výběr snímků, nový příběh. Autoři seriálu tuto hru nepodporují."
 }

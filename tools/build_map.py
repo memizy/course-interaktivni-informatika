@@ -13,7 +13,7 @@ import os
 import re
 
 import numpy as np
-from PIL import Image, ImageStat
+from PIL import Image, ImageFilter, ImageStat
 
 parser = argparse.ArgumentParser()
 parser.add_argument('index')
@@ -29,17 +29,28 @@ emb = np.fromfile(os.path.join(args.index, 'embeddings-siglip2-base.f16'), dtype
 emb /= np.linalg.norm(emb, axis=1, keepdims=True)
 
 
+# Shots left out for a school audience (episode → [first, last] second): 18 – a "SEXMUSEUM"
+# shop sign on an Amsterdam street (the owner's call of 2026-12-02).
+EXCLUDE = {'18': [(100, 108)]}
+
+
+def excluded(ep, s):
+    return any(a <= s <= b for a, b in EXCLUDE.get(ep, []))
+
+
 def boring(path):
-    stat = ImageStat.Stat(Image.open(path).convert('L'))
+    img = Image.open(path).convert('L')
+    stat = ImageStat.Stat(img)
     mean, std = stat.mean[0], stat.stddev[0]
-    return (mean < 30 and std < 12) or (mean > 215 and std < 30)
+    edges = ImageStat.Stat(img.filter(ImageFilter.FIND_EDGES)).mean[0]
+    return (mean < 30 and std < 12) or (mean > 215 and std < 30) or edges < 2.0  # as build_game_data.py
 
 
 # candidates: the game's frames (every `step` s, not boring)
 cand = []
 for ep in index['episodes']:
     for s in range(0, ep['frames'], args.step):
-        if not boring(os.path.join(args.index, 'frames', ep['id'], f'{s:04d}.jpg')):
+        if not excluded(ep['id'], s) and not boring(os.path.join(args.index, 'frames', ep['id'], f'{s:04d}.jpg')):
             cand.append((ep['id'], s, ep['row'] + s))
 print(len(cand), 'candidates', flush=True)
 

@@ -92,7 +92,10 @@ try {
     await p1.getByRole('button', { name: '🧊 0' }).click();
     await p2.getByRole('button', { name: '🔥 2' }).click();
     await page.waitForTimeout(500);
-    check('each phone gets its own continuation', (await p1.locator('.phone-card').innerText()).includes('…') && (await p2.locator('.phone-card').innerText()).includes('…'));
+    const cold = await p1.locator('.phone-card').innerText();
+    check('at 0 a phone gets the one sentence the model always writes', cold.includes(nt.trees[1].start + nt.trees[1].samples['0'][0].trimEnd()), cold.replace(/\s+/g, ' '));
+    const hot = (await p2.locator('.phone-card').innerText()).replace(/\s+/g, ' ');
+    check('at 2 a phone gets one of the real hot sentences', nt.trees[1].samples['2'].some((x) => x.trim() && hot.includes(x.trim().replace(/\s+/g, ' '))), hot);
     check('the board shows the sentences by temperature', (await board.locator('#temps p').count()) === 2);
     await shot(page, 'deck-3-temperature.png');
   }
