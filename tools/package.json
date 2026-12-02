@@ -1,0 +1,9 @@
+{
+  "name": "course-ai-pod-kapotou-tools",
+  "private": true,
+  "type": "module",
+  "description": "Scripts that build the game's data. @huggingface/transformers is pinned to the App's version (platform/apps/app), so texts are encoded exactly as the App encodes them.",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.1"
+  }
+}
