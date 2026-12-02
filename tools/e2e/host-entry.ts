@@ -1,6 +1,6 @@
 /**
  * A host page for the browser test of "Operace 2007" (game.e2e.mjs): one LocalSession with the
- * board and four phones side by side, a small quiz set, and a stand-in for `ai.embed` (no
+ * board and four phones side by side, a small quiz set, stand-ins for `ai.tokenize` and `ai.embed` (no
  * 320 MB model in a test): a text with "auto" is the vector of the test data's row 3, anything
  * else the vector of row 0 – so the test knows what the radar must find.
  */
@@ -8,7 +8,7 @@ import { LocalSession, loadPluginFromHtml, mountPlugin, type ServiceHandler } fr
 
 declare global {
   interface Window {
-    runGame(html: string, options: { players: { id: string; name: string }[]; settings: Record<string, unknown> }): Promise<void>;
+    runGame(html: string, options: { players: { id: string; name: string }[]; settings: Record<string, unknown>; noSet?: boolean }): Promise<void>;
     sessionEvents: string[];
     embedCalls: number;
   }
@@ -30,6 +30,15 @@ const embed: ServiceHandler = async (payload) => {
   };
 };
 
+/** A stand-in tokenizer: pieces of three characters (the test knows the counts in advance). */
+const tokenize: ServiceHandler = async (payload) => {
+  const request = payload as { op?: string; text?: string };
+  if (request.op === 'status') return { ready: true, progress: 1, error: null };
+  const text = request.text ?? '';
+  const pieces = (text.match(/[\s\S]{1,3}/g) ?? []).map((t) => ({ text: t, count: 1 }));
+  return { model: 'gpt-4o-tokenizer', count: pieces.length, ids: pieces.map((_, i) => i), pieces };
+};
+
 const uuid = (n: number) => `0192f0c4-0000-7000-8000-${String(n).padStart(12, '0')}`;
 const question = (n: number, tier: number, text: string, right: string, wrong: string) => ({
   id: uuid(n),
@@ -49,11 +58,11 @@ const quizSet = {
   items: [question(1, 1, 'Lehká A?', 'Ano A', 'Ne A'), question(2, 1, 'Lehká B?', 'Ano B', 'Ne B'), question(3, 2, 'Střední?', 'Ano C', 'Ne C'), question(4, 3, 'Těžká?', 'Ano D', 'Ne D')],
 };
 
-window.runGame = async (html, { players: list, settings }) => {
+window.runGame = async (html, { players: list, settings, noSet }) => {
   const loaded = loadPluginFromHtml(html);
   if (!loaded.success) throw new Error(loaded.errors.join('; '));
   const players = list.map((p) => ({ ...p, isHost: false, connected: true }));
-  const session = new LocalSession({ plugin: loaded.plugin, set: quizSet as never, mode: 'multiplayer', hostAs: 'presenter', players, settings, locale: 'cs', services: { 'ai.embed': embed } });
+  const session = new LocalSession({ plugin: loaded.plugin, set: (noSet ? { ...quizSet, items: [] } : quizSet) as never, mode: 'multiplayer', hostAs: 'presenter', players, settings, locale: 'cs', services: { 'ai.embed': embed, 'ai.tokenize': tokenize } });
   session.on((e) => window.sessionEvents.push(e.type === 'pluginError' || e.type === 'rejected' ? `${e.type}:${JSON.stringify(e).slice(0, 400)}` : e.type));
   const app = document.getElementById('app')!;
   app.style.display = 'grid';

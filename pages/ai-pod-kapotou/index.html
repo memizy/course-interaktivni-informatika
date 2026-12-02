@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI pod kapotou</title>
+<script type="application/oqse-manifest+json">
+{ "version": "1.0", "id": "https://memizy.com/courses/ai-pod-kapotou/prednaska", "appName": "AI pod kapotou", "pluginVersion": "1.0.0",
+  "appSpecific": { "memizy": { "protocol": "1.1", "set": "none",
+    "services": ["ai.tokenize", "ai.embed"],
+    "modes": { "solo": {}, "multiplayer": { "players": { "min": 0, "max": 100 }, "hostAs": ["presenter"], "lateJoin": true } } } } }
+</script>
+<style>
+/*
+ * AI pod kapotou – the seminar's slides (LECTURE.md): how a language model writes, how AI
+ * searches by meaning. Every slide is one sentence or one picture for a projector (main text
+ * from ~3 % of the width); the phones vote, type and pull sliders, and the board shows the
+ * class. Live parts run on the teacher's computer through the App's model store (ai.tokenize,
+ * ai.embed). Without the SDK it is a plain page of slides one under another.
+ */
+:root {
+  --night: #0a0f24; --night2: #111a3a; --ink: #f3f5ff; --muted: #a3acd0; --faint: #6d77a3;
+  --orange: #ff7a00; --amber: #ffb547; --line: rgba(255,255,255,.10); --card: rgba(255,255,255,.045);
+  --mint: #35d49a; --sky: #6ea8ff; --red: #ff5a6e; --violet: #b18cff;
+  font-family: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--night); color: var(--ink); }
+body { overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+section[data-slide] {
+  position: relative; min-height: 100vh; padding: 6vh 7vw 8vh; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 3vh;
+  background:
+    radial-gradient(900px 600px at 92% -12%, rgba(255,122,0,.16), transparent 62%),
+    radial-gradient(800px 600px at -8% 112%, rgba(110,168,255,.10), transparent 60%),
+    linear-gradient(180deg, var(--night), var(--night2));
+}
+section > * { position: relative; z-index: 1; }
+h1, h2, h3, p { margin: 0; }
+.kicker { font-size: clamp(14px, 2vw, 36px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); display: flex; align-items: center; gap: .8em; }
+.kicker::before { content: ""; width: 2.2em; height: 3px; background: linear-gradient(90deg, var(--orange), transparent); }
+.say { font-size: clamp(30px, 5.4vw, 104px); line-height: 1.08; font-weight: 850; letter-spacing: -.03em; text-wrap: balance; }
+.say.m { font-size: clamp(26px, 4.2vw, 84px); }
+.say .dim { color: var(--muted); }
+.hl { color: var(--orange); }
+.grad { background: linear-gradient(90deg, var(--amber), var(--orange) 60%, #ff4d6d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card { border-radius: 1.4vw; background: var(--card); border: 1px solid var(--line); padding: 2vw 2.2vw; }
+.lab { font-size: clamp(13px, 1.8vw, 34px); color: var(--muted); }
+.big { font-size: clamp(18px, 2.8vw, 54px); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: start; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* bars: the class against the model */
+.bars { display: grid; gap: .6vw; }
+.bar { display: grid; grid-template-columns: minmax(0, 11em) 1fr 3.2em; align-items: center; gap: .8vw; font-size: clamp(14px, 2.1vw, 40px); }
+.bar .w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.bar .track { height: 1.5em; border-radius: .4em; background: rgba(255,255,255,.07); overflow: hidden; }
+.bar .fill { height: 100%; border-radius: .4em; background: linear-gradient(90deg, var(--orange), var(--amber)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.bar.model .fill { background: linear-gradient(90deg, var(--sky), var(--violet)); }
+.bar .p { text-align: right; color: var(--muted); }
+.blank { display: inline-block; min-width: 3.5em; border-bottom: .08em solid var(--amber); }
+.btn-b { font: inherit; font-size: clamp(14px, 1.7vw, 30px); padding: .5em 1.1em; border-radius: .6em; border: 0; background: var(--amber); color: #111; font-weight: 800; cursor: pointer; }
+
+/* tokens */
+.toks { display: flex; flex-wrap: wrap; gap: .25em; font-size: clamp(18px, 3vw, 58px); font-weight: 750; }
+.toks span { padding: .08em .22em; border-radius: .25em; white-space: pre; }
+.toks span:nth-child(5n+1) { background: rgba(255,122,0,.35); }
+.toks span:nth-child(5n+2) { background: rgba(110,168,255,.35); }
+.toks span:nth-child(5n+3) { background: rgba(53,212,154,.32); }
+.toks span:nth-child(5n+4) { background: rgba(177,140,255,.35); }
+.toks span:nth-child(5n+5) { background: rgba(255,90,110,.32); }
+.toklist { display: grid; gap: 1vw; }
+.toklist .row { display: flex; align-items: center; gap: 1.2vw; }
+.toklist .n { font-size: clamp(16px, 2.4vw, 46px); color: var(--amber); font-weight: 800; min-width: 2.2em; text-align: right; }
+.toklist .who { font-size: clamp(12px, 1.4vw, 26px); color: var(--faint); min-width: 7em; }
+
+/* temperature: the class's sentences */
+.temps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; }
+.temps .col h3 { font-size: clamp(16px, 2.2vw, 42px); margin-bottom: .6vw; }
+.temps .col p { font-size: clamp(12px, 1.45vw, 28px); padding: .45em .6em; border-radius: .5em; background: var(--card); border: 1px solid var(--line); margin-bottom: .45vw; }
+
+/* the conversation and the window */
+.chat { display: grid; gap: .8vw; max-width: 60vw; }
+.chat .m { font-size: clamp(14px, 1.9vw, 36px); padding: .5em .8em; border-radius: .7em; background: var(--card); border: 1px solid var(--line); opacity: 0; animation: in .5s forwards; }
+.chat .m.ai { justify-self: end; background: rgba(110,168,255,.12); }
+.play .chat .m.read { animation: in .5s forwards, read 2.4s 1.2s infinite; }
+@keyframes in { to { opacity: 1; } }
+@keyframes read { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 .2em var(--amber); } }
+.strip { position: relative; display: flex; gap: .3vw; overflow: hidden; padding: 1vw 0; }
+.strip i { flex: 0 0 2.2vw; height: 3vw; border-radius: .3vw; background: rgba(255,255,255,.12); }
+.strip .win { position: absolute; top: 0; bottom: 0; left: 0; width: 46%; border: .3vw solid var(--amber); border-radius: .8vw; box-shadow: 0 0 2vw rgba(255,181,71,.35); }
+.play .strip .win { animation: slide 6s ease-in-out infinite alternate; }
+@keyframes slide { to { left: 54%; } }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: .8vw; }
+.facts p { font-size: clamp(13px, 1.9vw, 36px); padding: .45em .7em; border-radius: .5em; background: var(--card); border: 1px solid var(--line); }
+.facts p.kept { border-color: var(--mint); background: rgba(53,212,154,.14); }
+.facts p.lost { opacity: .45; text-decoration: line-through; }
+.steps p { font-size: clamp(18px, 3vw, 58px); font-weight: 700; opacity: 0; }
+.play .steps p { animation: in .6s forwards; }
+.play .steps p:nth-child(2) { animation-delay: 1.2s; } .play .steps p:nth-child(3) { animation-delay: 2.4s; } .play .steps p:nth-child(4) { animation-delay: 3.6s; }
+
+/* polls: large on the board */
+[data-poll] .mz-pres-res { width: 100%; font-size: clamp(16px, 2.4vw, 46px); gap: .32em; }
+[data-poll] .mz-pres-row { grid-template-columns: minmax(0, 1fr) 2.4em; gap: .5em; }
+[data-poll] .mz-pres-barbg { height: auto; min-height: 1.9em; border-radius: .4em; background: rgba(255,255,255,.08); }
+[data-poll] .mz-pres-barlabel { padding: .3em .6em; }
+[data-poll] .mz-pres-barfill { transition: width .6s cubic-bezier(.2,.8,.2,1); background: linear-gradient(90deg, var(--orange), var(--amber)); }
+
+/* phones */
+.phone-card { display: grid; gap: 10px; padding: 18px; border-radius: 16px; background: #fff; color: #14171c; box-shadow: 0 4px 16px rgb(0 0 0 / .1); }
+.phone-card b { font-size: 20px; }
+.phone-card .field { width: 100%; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 1px solid #d9dce3; }
+.phone-card .go { font-size: 18px; min-height: 48px; border: 0; border-radius: 12px; background: #ff9a1f; color: #111; font-weight: 800; cursor: pointer; }
+.phone-card .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.phone-card .row button { min-height: 56px; border-radius: 12px; border: 2px solid #e3e5ea; background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.phone-card .row button.on { border-color: #ff9a1f; background: #fff4e6; }
+.phone-card .toks { font-size: 22px; }
+.phone-card .toks span:nth-child(5n+1) { background: #ffd9b3; } .phone-card .toks span:nth-child(5n+2) { background: #cfe0ff; }
+.phone-card .toks span:nth-child(5n+3) { background: #c8f3e2; } .phone-card .toks span:nth-child(5n+4) { background: #e5dbff; } .phone-card .toks span:nth-child(5n+5) { background: #ffd1d8; }
+.phone-card .muted { color: #5b6470; }
+</style>
+</head>
+<body>
+
+<!-- ================= Part 1 – how AI writes ================= -->
+<section data-slide="title">
+  <div class="kicker">Wichterlovo gymnázium · MFF UK</div>
+  <h1 class="say">AI pod <span class="grad">kapotou</span></h1>
+  <p class="big dim" style="color:var(--muted)">Jak píše, jak hledá – a co s ní vytvoříte.</p>
+</section>
+
+<section data-slide="warmup">
+  <h2 class="say m">Kolikrát denně použiješ AI?</h2>
+  <div data-poll="warmup"></div>
+</section>
+
+<section data-slide="guess">
+  <div class="kicker">Doplňte jedno slovo</div>
+  <h2 class="say m">Na Matfyzu se nejvíc <span class="blank"></span></h2>
+  <div class="cols">
+    <div><p class="lab">Vy</p><div class="bars" id="class-bars"><p class="lab">Pište na mobilu…</p></div></div>
+    <div><p class="lab">Jazykový model</p><div class="bars" id="model-bars"></div><button class="btn-b" id="show-model" type="button" style="margin-top:1vw">Ukázat model</button></div>
+  </div>
+</section>
+
+<section data-slide="only">
+  <h2 class="say">Jazykový model dělá jen tohle: <span class="hl">odhadne další kousek textu.</span></h2>
+</section>
+
+<section data-slide="tokens">
+  <div class="kicker">Napište jakékoli slovo</div>
+  <h2 class="say m">Model nevidí slova, ale <span class="grad">tokeny</span>.</h2>
+  <div class="cols">
+    <div class="toklist" id="tok-examples"></div>
+    <div><p class="lab">Vaše slova – nejvíc tokenů</p><div class="toklist" id="tok-class"></div></div>
+  </div>
+</section>
+
+<section data-slide="strawberry">
+  <h2 class="say m">Kolik písmen <span class="hl">r</span> je ve slově strawberry?</h2>
+  <div class="cols"><div data-poll="strawberry"></div><div class="toklist" id="tok-straw"></div></div>
+</section>
+
+<section data-slide="temperature">
+  <div class="kicker">Vyberte teplotu</div>
+  <h2 class="say m">Teplota = <span class="hl">kolik náhody</span>.</h2>
+  <p class="lab" id="temp-start"></p>
+  <div class="temps" id="temps"></div>
+</section>
+
+<section data-slide="memory">
+  <h2 class="say m">Pamatuje si AI, co jste jí psali včera?</h2>
+  <div data-poll="memory"></div>
+</section>
+
+<section data-slide="reread">
+  <h2 class="say m">Model si nic nepamatuje. <span class="hl">Pokaždé čte všechno znovu.</span></h2>
+  <div class="chat">
+    <div class="m read" style="animation-delay:.2s">Ahoj, jmenuju se Petr.</div>
+    <div class="m ai read" style="animation-delay:.6s">Ahoj Petře!</div>
+    <div class="m read" style="animation-delay:1s">Jak se jmenuju?</div>
+  </div>
+</section>
+
+<section data-slide="window">
+  <h2 class="say m">Kontextové okno <span class="hl">má konec.</span></h2>
+  <div class="strip" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <div class="win"></div>
+  </div>
+  <p class="big" style="color:var(--muted)">200 000 tokenů ≈ 300 stran. Co je za okrajem, pro model neexistuje.</p>
+</section>
+
+<section data-slide="compact">
+  <div class="kicker">Okno je plné – vyberte 3 věci do shrnutí</div>
+  <h2 class="say m">Co si model nechá?</h2>
+  <div data-poll="compact"></div>
+</section>
+
+<section data-slide="forgot">
+  <h2 class="say m">Kompaktace: <span class="hl">shrnutí je kratší než originál.</span></h2>
+  <div class="facts" id="facts"></div>
+  <p class="big" style="color:var(--muted)">„Můžu si dát oříškový dort?“</p>
+</section>
+
+<section data-slide="think">
+  <h2 class="say m">Pálka a míček stojí 110 Kč. Pálka je o 100 Kč dražší. Kolik stojí míček?</h2>
+  <div data-poll="ball"></div>
+</section>
+
+<section data-slide="paper">
+  <h2 class="say m">Přemýšlení = <span class="hl">psaní na papír</span> před odpovědí.</h2>
+  <div class="steps">
+    <p>míček = x</p>
+    <p>pálka = x + 100</p>
+    <p>x + (x + 100) = 110</p>
+    <p class="hl">x = 5 Kč</p>
+  </div>
+</section>
+
+<!-- Real next-token probabilities of a small open base model (tools/next_token.py). -->
+<script type="application/json" id="next-token">null</script>
+
+<script type="module">
+import { definePresentation } from 'https://cdn.jsdelivr.net/npm/@memizy/plugin-sdk@1';
+
+const NT = JSON.parse(document.getElementById('next-token').textContent);
+const GUESS = NT?.trees?.[0] ?? null;      // "Na Matfyzu se nejvíc"
+const TEMP = NT?.trees?.[1] ?? GUESS;       // the temperature slide's sentence
+const TEMPS = [0, 0.7, 1.2, 2];
+const TEMP_LABEL = { 0: '🧊 0', 0.7: '0,7', 1.2: '1,2', 2: '🔥 2' };
+const EXAMPLES = ['Kočka sedí na rohožce', 'The cat sat on the mat', 'nejneobhospodařovávatelnějšími'];
+const FACTS = ['Jmenuju se Petr.', 'Mám alergii na ořechy.', 'V pátek jedeme do Prahy.', 'Vlak jede v 7:12.', 'Sestra se jmenuje Ema.', 'Chci vidět Matfyz.', 'Spíme u babičky na Žižkově.', 'Platím kartou.'];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const norm = (w) => String(w ?? '').trim().toLocaleLowerCase('cs').replace(/[.,!?;:"„“]/g, '').split(/\s+/)[0]?.slice(0, 30) ?? '';
+
+let last = null;  // the latest state on this device
+let uiNow = null;
+const asked = new Set(); // tokenize requests the board has sent
+
+/** A continuation drawn from the model's tree at temperature t (rules: ctx.random). */
+function sample(tree, t, random) {
+  let tokens = tree.tokens, text = '';
+  for (let depth = 0; tokens && depth < 8; depth++) {
+    let pick;
+    if (t === 0) pick = tokens[0];
+    else {
+      const w = tokens.map((x) => Math.pow(x.p, 1 / t));
+      let r = random() * w.reduce((a, b) => a + b, 0);
+      pick = tokens.find((_, i) => (r -= w[i]) <= 0) ?? tokens[tokens.length - 1];
+    }
+    text += pick.t;
+    tokens = pick.next;
+  }
+  return text.trimEnd() + '…';
+}
+
+function bars(el, list, model = false) {
+  const max = Math.max(...list.map((x) => x.v), 1e-9);
+  el.innerHTML = list.map((x) => `<div class="bar${model ? ' model' : ''}"><span class="w">${esc(x.w)}</span><span class="track"><span class="fill" style="display:block;width:${(100 * x.v) / max}%"></span></span><span class="p num">${model ? Math.round(x.v * 100) + ' %' : x.v}</span></div>`).join('');
+}
+const tokHtml = (pieces) => `<span class="toks">${pieces.map(([t]) => `<span>${esc(t)}</span>`).join('')}</span>`;
+
+// --- the board: what the class did ------------------------------------------------------------
+function showGuess(state) {
+  const counts = {};
+  for (const w of Object.values(state.data.words ?? {})) if (w) counts[w] = (counts[w] ?? 0) + 1;
+  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([w, v]) => ({ w, v }));
+  const cls = document.getElementById('class-bars');
+  if (list.length) bars(cls, list);
+  const model = document.getElementById('model-bars');
+  const btn = document.getElementById('show-model');
+  btn.hidden = !!state.data.reveal || !GUESS;
+  if (state.data.reveal && GUESS) bars(model, GUESS.tokens.slice(0, 7).map((x) => ({ w: x.t.trim() || '·', v: x.p })), true);
+  else model.innerHTML = GUESS ? '<p class="lab">?</p>' : '';
+}
+function showTokens(state) {
+  const ex = state.data.examples ?? {};
+  document.getElementById('tok-examples').innerHTML = EXAMPLES.map((w) => ex[w] ? `<div class="row"><span class="n num">${ex[w].n}</span>${tokHtml(ex[w].pieces)}</div>` : '').join('');
+  const mine = Object.entries(state.data.tokp ?? {}).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
+  const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
+  document.getElementById('tok-class').innerHTML = mine.length ? mine.map(([pid, x]) => `<div class="row"><span class="n num">${x.n}</span>${tokHtml(x.pieces)}<span class="who">${esc(names[pid] ?? '')}</span></div>`).join('') : '<p class="lab">Pište na mobilu…</p>';
+  const s = ex.strawberry;
+  document.getElementById('tok-straw').innerHTML = s && state.votes?.strawberry && Object.keys(state.votes.strawberry).length ? `<p class="lab">Model vidí:</p>${tokHtml(s.pieces)}` : '';
+}
+function showTemps(state) {
+  document.getElementById('temp-start').textContent = TEMP ? `„${TEMP.start} …“` : '';
+  const by = Object.fromEntries(TEMPS.map((t) => [t, []]));
+  for (const s of Object.values(state.data.samples ?? {})) by[s.t]?.push(s.text);
+  document.getElementById('temps').innerHTML = TEMPS.map((t) => `<div class="col"><h3>${TEMP_LABEL[t]}</h3>${by[t].slice(-6).map((x) => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
+}
+function showFacts(state) {
+  const votes = Object.values(state.votes?.compact ?? {}).flat();
+  const count = FACTS.map((_, i) => votes.filter((v) => v === i).length);
+  const kept = new Set([...count.keys()].sort((a, b) => count[b] - count[a]).slice(0, 3));
+  document.getElementById('facts').innerHTML = FACTS.map((f, i) => `<p class="${kept.has(i) ? 'kept' : 'lost'}">${esc(f)}</p>`).join('');
+}
+
+// The board asks the model store for the tokens of new words (only the board runs services).
+function tokenizeNew(state, ui) {
+  if (ui.view !== 'board' || !ui.isAuthority) return;
+  const want = [...EXAMPLES, 'strawberry'].filter((w) => !state.data.examples?.[w]).map((w) => ({ key: `ex:${w}`, w, ex: true }));
+  for (const [pid, x] of Object.entries(state.data.tokw ?? {})) if (state.data.tokp?.[pid]?.w !== x.w) want.push({ key: `${pid}:${x.w}`, w: x.w, pid });
+  for (const r of want) {
+    if (asked.has(r.key)) continue;
+    asked.add(r.key);
+    ui.service('ai.tokenize', { text: r.w }).then(
+      (res) => ui.act('tokens', { w: r.w, pid: r.pid ?? null, n: res.count, pieces: res.pieces.map((p) => [p.text, p.count]) }),
+      () => asked.delete(r.key),
+    );
+  }
+}
+
+const phoneMsg = (title, text) => (ui) => ui.html`<div class="phone-card"><b>${title}</b><span class="muted">${text}</span></div>`;
+
+definePresentation({
+  polls: {
+    warmup: { question: 'Kolikrát denně použiješ AI?', options: ['Vůbec', '1–2×', '3–10×', 'Pořád'] },
+    strawberry: { question: 'Kolik písmen r je ve slově strawberry?', options: ['1', '2', '3', '4'] },
+    memory: { question: 'Pamatuje si AI, co jste jí psali včera?', options: ['Ano, vždycky', 'Jen když jí to aplikace znovu vloží', 'Ne, nikdy'] },
+    compact: { question: 'Vyberte 3 věci, které se vejdou do shrnutí', options: FACTS, multiple: true },
+    ball: { question: 'Kolik stojí míček?', options: ['10 Kč', '5 Kč', '1 Kč', '55 Kč'] },
+  },
+  phone: {
+    title: phoneMsg('Jste připojeni 👋', 'Sledujte plátno – za chvíli budete hlasovat a psát.'),
+    only: phoneMsg('Sledujte plátno', 'Model odhaduje další kousek textu – znovu a znovu.'),
+    guess: (ui) => {
+      const mine = last?.data?.words?.[ui.self?.id];
+      return ui.html`<div class="phone-card"><b>Na Matfyzu se nejvíc …</b>
+        <form data-act="word"><input class="field" name="w" maxlength="30" placeholder="jedno slovo" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Odeslat</button></form>
+        ${mine ? ui.html`<span class="muted">Poslali jste: <b>${mine}</b></span>` : ''}</div>`;
+    },
+    tokens: (ui) => {
+      const mine = last?.data?.tokp?.[ui.self?.id];
+      return ui.html`<div class="phone-card"><b>Napište slovo – kolik má tokenů?</b>
+        <form data-act="tok"><input class="field" name="w" maxlength="40" placeholder="třeba nejneobhospodařovávatelnějšími" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Rozsekat</button></form>
+        ${mine ? ui.html`<span>${ui.raw(tokHtml(mine.pieces))}</span><span class="muted">${mine.n} tokenů</span>` : ''}</div>`;
+    },
+    temperature: (ui) => {
+      const mine = last?.data?.samples?.[ui.self?.id];
+      return ui.html`<div class="phone-card"><b>Vyberte teplotu</b><span class="muted">Model za vás dopíše větu „${TEMP?.start ?? ''} …“</span>
+        <div class="row">${TEMPS.map((t) => ui.html`<button data-act="temp" data-payload=${{ t }} class=${mine?.t === t ? 'on' : ''}>${TEMP_LABEL[t]}</button>`)}</div>
+        ${mine ? ui.html`<span><b>${TEMP?.start ?? ''}</b>${mine.text}</span>` : ''}</div>`;
+    },
+    reread: phoneMsg('Sledujte plátno', 'Při každé odpovědi model čte celou konverzaci od začátku.'),
+    window: phoneMsg('Sledujte plátno', 'Co se nevejde do okna, model nevidí.'),
+    forgot: phoneMsg('Sledujte plátno', 'Co nebylo ve shrnutí, model už neví.'),
+    paper: phoneMsg('Sledujte plátno', 'Mezikroky pomáhají – i modelu.'),
+  },
+  actions: {
+    word(state, p, ctx) {
+      const w = norm(p?.w);
+      if (ctx.playerId && w) (state.data.words ??= {})[ctx.playerId] = w;
+    },
+    reveal(state, _p, ctx) { if (ctx.fromHost) state.data.reveal = true; },
+    tok(state, p, ctx) {
+      const w = String(p?.w ?? '').trim().slice(0, 40);
+      if (ctx.playerId && w) (state.data.tokw ??= {})[ctx.playerId] = { w };
+    },
+    tokens(state, p, ctx) {
+      if (!ctx.fromHost || typeof p?.w !== 'string' || !Array.isArray(p.pieces)) return;
+      const x = { w: p.w, n: Number(p.n) || 0, pieces: p.pieces.slice(0, 40).map(([t, c]) => [String(t).slice(0, 24), Number(c) || 1]) };
+      if (p.pid) { if (state.data.tokw?.[p.pid]?.w === p.w) (state.data.tokp ??= {})[p.pid] = x; }
+      else (state.data.examples ??= {})[p.w] = x;
+    },
+    temp(state, p, ctx) {
+      if (!ctx.playerId || !TEMP || !TEMPS.includes(p?.t)) return;
+      (state.data.samples ??= {})[ctx.playerId] = { t: p.t, text: sample(TEMP, p.t, ctx.random) };
+    },
+  },
+  onSlide(id, el, ui) {
+    uiNow = ui;
+    el.classList.remove('play');
+    void el.offsetWidth;
+    el.classList.add('play');
+    if (last) onUpdateAll(last, ui);
+  },
+  onUpdate(id, _el, state, ui) {
+    const changed = last !== state;
+    last = state;
+    uiNow = ui;
+    onUpdateAll(state, ui);
+    if (changed && ui.view === 'controller') ui.redrawIn?.(0);
+  },
+});
+
+function onUpdateAll(state, ui) {
+  if (ui.view === 'controller') return;
+  showGuess(state);
+  showTokens(state);
+  showTemps(state);
+  showFacts(state);
+  tokenizeNew(state, ui);
+}
+document.getElementById('show-model').addEventListener('click', () => uiNow?.act('reveal'));
+</script>
+</body>
+</html>
