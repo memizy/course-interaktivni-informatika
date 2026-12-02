@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operace 2007</title>
+<script type="application/oqse-manifest+json">
+{
+  "version": "1.0",
+  "id": "https://memizy.com/courses/ai-pod-kapotou/operace-2007",
+  "appName": "Operace 2007",
+  "pluginVersion": "1.0.0",
+  "capabilities": {
+    "actions": ["render"],
+    "types": ["mcq-single", "true-false"],
+    "features": ["markdown"]
+  },
+  "appSpecific": {
+    "memizy": {
+      "protocol": "1.1",
+      "permissions": { "network": ["https://gh.memizy.com"] },
+      "services": ["ai.embed"],
+      "set": "optional",
+      "modes": {
+        "multiplayer": { "players": { "min": 0, "max": 60 }, "hostAs": ["presenter"], "lateJoin": true }
+      },
+      "settings": [
+        { "id": "chapterMinutes", "type": "number", "label": { "cs": "Minut na kapitolu", "en": "Minutes per chapter" }, "default": 5, "min": 1, "max": 15 },
+        { "id": "dataUrl", "type": "text", "label": { "cs": "Adresa dat hry", "en": "Address of the game's data" }, "default": "https://gh.memizy.com/gh/memizy/course-ai-pod-kapotou@DATA_COMMIT/game/" }
+      ]
+    }
+  }
+}
+</script>
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#f4f1ea, #0d1117); --card: light-dark(#fff, #161b22); --text: light-dark(#14171c, #e8ecf2);
+  --muted: light-dark(#5b6470, #9aa5b1); --line: light-dark(#e2ddd2, #2a313c); --accent: #e0a100; --red: #d6334a; --green: #1f9d55; --spy: #0f1720; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button { font: inherit; color: inherit; }
+button:disabled { color: inherit; opacity: .45; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 44px 14px 28px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 0; }
+.muted { color: var(--muted); }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+.wrapflex { flex-wrap: wrap; }
+.btn { border: 0; border-radius: 12px; padding: 12px 16px; min-height: 48px; font-weight: 700; cursor: pointer; background: var(--accent); color: #111; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+.btn.dark { background: #2b3440; color: #fff; }
+.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; }
+.flag { display: inline-block; border-radius: 4px; box-shadow: 0 0 0 1px rgb(0 0 0 / .15); vertical-align: middle; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; }
+.lock { background: color-mix(in srgb, var(--red) 15%, var(--card)); border-color: var(--red); }
+.ok { background: color-mix(in srgb, var(--green) 15%, var(--card)); border-color: var(--green); }
+.tabs { display: flex; gap: 6px; margin: 12px 0 0; }
+.tabs button { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 700; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: #111; border-color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.thumb { position: relative; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #000; cursor: pointer; aspect-ratio: 4 / 3; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb span { position: absolute; left: 4px; bottom: 4px; background: rgb(0 0 0 / .7); color: #fff; font-size: 12px; padding: 1px 6px; border-radius: 6px; }
+.choices { display: grid; gap: 8px; }
+.choices button { text-align: left; min-height: 52px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-weight: 600; cursor: pointer; }
+.countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.countries button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); cursor: pointer; text-align: left; font-weight: 700; }
+.countries button[aria-pressed="true"] { border-color: var(--accent); }
+.overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 12px; }
+.backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .7); }
+.dialog { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 16px; background: var(--card); padding: 14px; }
+.viewer img { width: 100%; border-radius: 10px; display: block; background: #000; aspect-ratio: 4 / 3; object-fit: cover; }
+.strip { display: flex; gap: 4px; margin-top: 6px; }
+.strip img { flex: 1; min-width: 0; border-radius: 6px; opacity: .5; }
+.strip img.on { opacity: 1; outline: 2px solid var(--accent); }
+.mz-q { --mz-q-accent: var(--accent); }
+
+/* the board (projector): large type, high contrast */
+.board { min-height: 100dvh; padding: 3vw 4vw; background: var(--spy); color: #f2f5f8; display: flex; flex-direction: column; gap: 2vw; }
+.board .muted { color: #9fb0c2; }
+.board h1 { font-size: 5.6vw; line-height: 1.05; margin: 0; letter-spacing: -.02em; }
+.board h2 { font-size: 3.6vw; line-height: 1.15; margin: 0; }
+.board p { font-size: 2.3vw; margin: 0; }
+.board .big { font-size: 3vw; }
+.board .tag { font-size: 1.5vw; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+.board .panel { background: #172230; border: 1px solid #2b3a4c; border-radius: 1.4vw; padding: 1.6vw 2vw; }
+.board .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2vw; flex: 1; min-height: 0; }
+.board .rank { display: grid; gap: .6vw; }
+.board .rank > div { display: flex; align-items: center; gap: 1vw; font-size: 2vw; padding: .5vw 1vw; border-radius: .8vw; background: #1d2a3a; }
+.board .rank b { margin-left: auto; color: var(--accent); }
+.board .timer { height: 1.2vw; border-radius: 1vw; background: #24313f; overflow: hidden; }
+.board .timer > div { height: 100%; background: var(--accent); transition: width .25s linear; }
+.board .banner { background: var(--red); color: #fff; font-weight: 800; font-size: 2.6vw; padding: 1vw 2vw; border-radius: 1vw; text-align: center; letter-spacing: .05em; }
+.board .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(18vw, 1fr)); gap: 1.4vw; }
+.board .person { background: #172230; border-radius: 1.2vw; overflow: hidden; }
+.board .person img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.board .person div { padding: .8vw 1vw; font-size: 1.6vw; }
+.board .person b { display: block; font-size: 2vw; color: #fff; }
+.board .scene { width: 100%; border-radius: 1.2vw; aspect-ratio: 4 / 3; object-fit: cover; background: #000; }
+.board .countries-b { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; }
+.board .countries-b > div { background: #172230; border-radius: 1vw; padding: .8vw 1vw; font-size: 1.6vw; min-height: 6vw; }
+.board .countries-b .names { font-size: 1.2vw; color: #9fb0c2; }
+.board .nav { display: flex; gap: 1vw; justify-content: flex-end; }
+.board .nav button { font-size: 1.6vw; padding: .8vw 1.6vw; border-radius: .8vw; border: 0; background: var(--accent); color: #111; font-weight: 800; cursor: pointer; }
+.board .nav button.ghost { background: #2b3a4c; color: #fff; }
+.board .qr-note { font-size: 1.4vw; color: #9fb0c2; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- The story and the tasks. Frames are [episode ID, second]; `answer` is the right one of
+     `choices` (shown as written). Edit freely: the rules read only this block. -->
+<script type="application/json" id="story">
+{
+  "title": "Operace 2007",
+  "points": { "task": [12, 10, 9, 8, 7, 6, 5, 5, 4, 4, 4, 4, 4, 4, 4], "quiz": [1, 2, 3], "quizTiers": [0, 3, 6] },
+  "intro": [
+    { "tag": "Praha, 2007", "title": "Na Matfyzu se stalo něco, s čím nikdo nepočítal.", "text": "", "frame": null },
+    { "tag": "Přísně tajné", "title": "Stroj, který mluví jako člověk.", "text": "Zná celé vědění internetu. Napíše software za miliardy rychlostí blesku. Kdo ho ovládne, ovládne svět.", "frame": null },
+    { "tag": "Agentka Dawn", "title": "Měla ho tajně převézt přes Evropu do bezpečí.", "text": "Pak se ztratila – i se strojem.", "frame": ["02", 2] },
+    { "tag": "Co po ní zbylo", "title": "Šest a půl hodiny záznamů z její kamery.", "text": "Bez zvuku. Každá vteřina může být stopa.", "frame": ["01", 63] },
+    { "tag": "Vaše mise", "title": "Jste tajné služby evropských zemí. Kdo najde Dawn první?", "text": "Radar najde záběr podle popisu. Archiv projdete ručně. Za stopy jsou vodítka.", "frame": null },
+    { "tag": "Kdo je kdo", "title": "Postavy", "people": [
+      { "name": "Dawn", "role": "agentka, veze stroj", "frame": ["06", 99] },
+      { "name": "Ian", "role": "tvrdí, že je její bratr", "frame": ["11", 92] }
+    ] }
+  ],
+  "chapters": [
+    { "place": "Londýn", "title": "Fialové auto", "story": "Dawn vyjíždí z Londýna. Centrála ví jen tolik, že jela autem.", "kind": "stopa",
+      "question": "Jakou barvu mělo auto, kterým Dawn z Londýna odjela?", "choices": ["Fialovou", "Červenou", "Černou", "Stříbrnou"], "answer": "Fialovou", "frame": ["01", 61], "radarDown": false },
+    { "place": "Pobřeží", "title": "Muž na pláži", "story": "Na pláži u mola se s někým setkala.", "kind": "stopa",
+      "question": "Co měl muž na pláži u mola na sobě?", "choices": ["Hnědou bundu", "Modrý oblek", "Žluté tričko", "Nic, plaval"], "answer": "Hnědou bundu", "frame": ["08", 205], "radarDown": false },
+    { "place": "Kavárna", "title": "Snídaně", "story": "Ian tvrdí, že s Dawn nikdy nesnídal.", "kind": "vyslech",
+      "statement": "„S Dawn jsem nikdy u jednoho stolu neseděl.“ – Ian", "question": "Co Iana usvědčuje ze lži?", "choices": ["Snídaně u jednoho stolu", "Společná jízda autem", "Fotka na pláži", "Nic, mluví pravdu"], "answer": "Snídaně u jednoho stolu", "frame": ["09", 55], "radarDown": false },
+    { "place": "Trajekt", "title": "Radar mimo provoz", "story": "Nepřítel ruší signál. Radar nefunguje – zbývá archiv.", "kind": "stopa",
+      "question": "Jakou barvu měla podlaha na palubě trajektu?", "choices": ["Modrou", "Zelenou", "Červenou", "Dřevěnou"], "answer": "Modrou", "frame": ["14", 13], "radarDown": true },
+    { "place": "Amsterdam", "title": "Muzeum", "story": "Stopa vede k muzeu.", "kind": "stopa",
+      "question": "Jakou barvu má nápis na budově muzea?", "choices": ["Zelenou", "Červenou", "Zlatou", "Bílou"], "answer": "Zelenou", "frame": ["15", 0], "radarDown": false },
+    { "place": "Finále", "title": "Kde je stroj?", "story": "Poslední stopa.", "kind": "stopa",
+      "question": "Doplníme po zmapování celého seriálu.", "choices": ["A", "B", "C", "D"], "answer": "A", "frame": ["01", 61], "radarDown": false }
+  ],
+  "ending": [
+    { "tag": "Rozuzlení", "title": "Ten stroj nebyl zbraň.", "text": "Byl to jazykový model – stroj, který odhaduje další slovo." },
+    { "tag": "Dnes", "title": "Ten stroj máte v kapse.", "text": "Zbraň, o kterou se v roce 2007 přetahovala celá Evropa, dnes používá každý z vás." }
+  ],
+  "credits": "Záběry: „Where Are the Joneses?“ (2007), Imagination Group a Baby Cow Productions, CC BY-SA 4.0 (archive.org/details/where-are-the-joneses). Upraveno: bez zvuku, výběr snímků, nový příběh. Autoři seriálu tuto hru nepodporují."
+}
+</script>
+
+<script type="module">
+import { defineGame } from 'https://cdn.jsdelivr.net/npm/@memizy/plugin-sdk@1';
+
+const STORY = JSON.parse(document.getElementById('story').textContent);
+const CH = STORY.chapters;
+const POINTS = STORY.points;
+const TASK_LOCK = 15000;
+const QUIZ_LOCK = 12000;
+const MAX_QUERY = 120;
+const HITS = 8;
+
+// --- countries and their flags (SVG: Windows shows no flag emoji) ------------------------------
+const COUNTRIES = [
+  ['cz', 'Česko', 'cz'], ['fr', 'Francie', 'v:#0055A4,#fff,#EF4135'], ['de', 'Německo', 'h:#000,#DD0000,#FFCE00'],
+  ['it', 'Itálie', 'v:#009246,#fff,#CE2B37'], ['nl', 'Nizozemsko', 'h:#AE1C28,#fff,#21468B'], ['be', 'Belgie', 'v:#000,#FAE042,#ED2939'],
+  ['ie', 'Irsko', 'v:#169B62,#fff,#FF883E'], ['at', 'Rakousko', 'h:#ED2939,#fff,#ED2939'], ['pl', 'Polsko', 'h:#fff,#DC143C'],
+  ['se', 'Švédsko', 'x:#006AA7,#FECC00'], ['fi', 'Finsko', 'x:#fff,#002F6C'], ['dk', 'Dánsko', 'x:#C8102E,#fff'],
+  ['no', 'Norsko', 'x:#BA0C2F,#fff,#00205B'], ['ch', 'Švýcarsko', 'ch'], ['ua', 'Ukrajina', 'h:#0057B7,#FFD700'],
+].map(([id, name, spec]) => ({ id, name, spec }));
+const COUNTRY = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
+
+function flagSvg(spec, w) {
+  const h = Math.round((w * 2) / 3);
+  let body = '';
+  if (spec === 'cz') body = `<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#D7141A"/><path d="M0 0 15 10 0 20z" fill="#11457E"/>`;
+  else if (spec === 'ch') body = `<rect width="30" height="20" fill="#DA291C"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>`;
+  else {
+    const [kind, list] = spec.split(':');
+    const c = list.split(',');
+    if (kind === 'v') body = c.map((col, i) => `<rect x="${(i * 30) / c.length}" width="${30 / c.length + 0.1}" height="20" fill="${col}"/>`).join('');
+    else if (kind === 'h') body = c.map((col, i) => `<rect y="${(i * 20) / c.length}" width="30" height="${20 / c.length + 0.1}" fill="${col}"/>`).join('');
+    else {
+      body = `<rect width="30" height="20" fill="${c[0]}"/><rect x="8" width="5" height="20" fill="${c[1]}"/><rect y="7.5" width="30" height="5" fill="${c[1]}"/>`;
+      if (c[2]) body += `<rect x="9.3" width="2.4" height="20" fill="${c[2]}"/><rect y="8.8" width="30" height="2.4" fill="${c[2]}"/>`;
+    }
+  }
+  return `<svg class="flag" width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true">${body}</svg>`;
+}
+const flag = (ui, id, w = 28) => ui.raw(COUNTRY[id] ? flagSvg(COUNTRY[id].spec, w) : '');
+
+// --- small helpers (deterministic: they run in the rules too) ---------------------------------
+function seeded(seed) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return () => ((h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0) / 4294967296);
+}
+function order(n, seed) {
+  const a = [...Array(n).keys()];
+  const rnd = seeded(seed);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const round2 = (x) => Math.round(x * 100) / 100;
+const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString('cs-CZ');
+const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const time = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function members(state, players, c) {
+  const present = new Set(players.map((p) => p.id));
+  return Object.entries(state.team).filter(([pid, cc]) => cc === c && present.has(pid)).map(([pid]) => pid);
+}
+const factorOf = (n) => (n >= 3 ? 2 / 3 : 1);
+function tierOf(streak) {
+  const t = POINTS.quizTiers;
+  return streak >= t[2] ? 2 : streak >= t[1] ? 1 : 0;
+}
+function itemTier(item) {
+  const tags = item.tags ?? [];
+  return tags.includes('obtiznost-3') ? 2 : tags.includes('obtiznost-2') ? 1 : 0;
+}
+function quizPools(items) {
+  const usable = items.filter((i) => i.type === 'mcq-single' || i.type === 'true-false');
+  return [0, 1, 2].map((t) => usable.filter((i) => itemTier(i) === t).map((i) => i.id));
+}
+/** The team's next question: by its run's tier, in an order of its own; any tier when one is empty. */
+function nextQuestion(state, c, ctx) {
+  const q = state.quiz[c];
+  const pools = quizPools(ctx.items);
+  let tier = tierOf(q.streak);
+  while (tier > 0 && !pools[tier].length) tier--;
+  if (!pools[tier].length) tier = pools.findIndex((p) => p.length);
+  if (tier < 0) { q.cur = null; return; }
+  const pool = pools[tier];
+  const idx = order(pool.length, `${c}|${tier}`)[q.n[tier] % pool.length];
+  q.n[tier]++;
+  q.cur = pool[idx];
+  q.tier = tier;
+}
+
+// --- data: the frames and their vectors (the board loads the vectors, phones the list) -------------
+let DATA = '';
+let FRAMES = null; // { episodes, rows, step }
+let ENGINE = null; // { scales: Float32Array, data: Int8Array, dim }
+let loadingFrames = null;
+let loadingEngine = null;
+const frameUrl = (ep, s) => `${DATA}frames/${ep}/${String(s).padStart(4, '0')}.webp`;
+
+function loadFrames() {
+  loadingFrames ??= fetch(`${DATA}data/frames.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((f) => (FRAMES = f));
+  loadingFrames.catch(() => (loadingFrames = null));
+  return loadingFrames;
+}
+function b64(s) { const bin = atob(s); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+function loadEngine() {
+  loadingEngine ??= loadFrames().then(async (f) => {
+    const n = f.rows.length;
+    const scales = new Float32Array(n);
+    const data = new Int8Array(n * f.dim);
+    for (const name of f.parts) {
+      const r = await fetch(`${DATA}data/${name}`);
+      if (!r.ok) throw new Error(r.status);
+      const part = await r.json();
+      scales.set(new Float32Array(b64(part.scales).buffer), part.start);
+      data.set(new Int8Array(b64(part.data).buffer), part.start * f.dim);
+    }
+    ENGINE = { scales, data, dim: f.dim };
+  });
+  loadingEngine.catch(() => (loadingEngine = null));
+  return loadingEngine;
+}
+/** The best frames for a text's vector: at most one per 8 s of an episode. */
+function search(vector) {
+  const { scales, data, dim } = ENGINE;
+  const n = scales.length;
+  const best = [];
+  for (let r = 0; r < n; r++) {
+    let d = 0;
+    const o = r * dim;
+    for (let i = 0; i < dim; i++) d += data[o + i] * vector[i];
+    d *= scales[r];
+    if (best.length < 120 || d > best[best.length - 1][1]) {
+      best.push([r, d]);
+      best.sort((a, b) => b[1] - a[1]);
+      if (best.length > 120) best.pop();
+    }
+  }
+  const hits = [];
+  for (const [r] of best) {
+    const [e, s] = FRAMES.rows[r];
+    if (hits.some(([he, hs]) => he === e && Math.abs(hs - s) < 8)) continue;
+    hits.push([e, s]);
+    if (hits.length === HITS) break;
+  }
+  return hits;
+}
+
+// --- the game --------------------------------------------------------------------------------
+const chapterMs = (ctx) => (Number(ctx.settings.chapterMinutes) || 5) * 60000;
+
+defineGame({
+  root: document.getElementById('app'),
+
+  initialState(ctx) {
+    ctx.goto('join');
+    return { v: 1, slide: 0, ch: -1, team: {}, teams: {}, quiz: {}, queue: [], seq: 0, results: {}, solved: {}, chStart: 0 };
+  },
+
+  phases: {
+    join: { actions: ['pickCountry'] },
+    intro: { actions: ['pickCountry'] },
+    brief: { actions: ['pickCountry'] },
+    hunt: {
+      seconds: (state, ctx) => chapterMs(ctx) / 1000,
+      actions: ['pickCountry', 'search', 'answer', 'quizAnswer', 'quizNext'],
+      onEnter(state, ctx) { state.chStart = ctx.now; state.queue = []; state.results = {}; },
+      onTimeout: 'debrief',
+    },
+    debrief: { onEnter(state) { state.queue = []; } },
+    final: {},
+  },
+
+  actions: {
+    pickCountry(state, p, ctx) {
+      if (!ctx.playerId || !COUNTRY[p?.c]) return;
+      state.team[ctx.playerId] = p.c;
+      state.teams[p.c] ??= { clues: 0, lockUntil: 0, solved: {} };
+      state.quiz[p.c] ??= { streak: 0, cur: null, tier: 0, n: [0, 0, 0], lockUntil: 0, wrong: null, last: null, right: 0, asked: 0 };
+    },
+    next(state, p, ctx) {
+      if (!ctx.fromHost) return;
+      const phase = state.phase;
+      if (phase === 'join') { state.slide = 0; ctx.goto('intro'); }
+      else if (phase === 'intro') { if (++state.slide >= STORY.intro.length) { state.ch = 0; ctx.goto('brief'); } }
+      else if (phase === 'brief') ctx.goto('hunt');
+      else if (phase === 'hunt') ctx.goto('debrief');
+      else if (phase === 'debrief') {
+        if (state.ch + 1 < CH.length) { state.ch++; ctx.goto('brief'); }
+        else { state.slide = 0; ctx.goto('final'); }
+      } else if (phase === 'final') {
+        if (state.slide + 1 < STORY.ending.length + 1) state.slide++;
+        else ctx.end({ scores: Object.fromEntries(ctx.players.map((pl) => [pl.id, Math.round(state.teams[state.team[pl.id]]?.clues ?? 0)])) });
+      }
+    },
+    back(state, p, ctx) {
+      if (!ctx.fromHost) return;
+      if ((state.phase === 'intro' || state.phase === 'final') && state.slide > 0) state.slide--;
+    },
+    search(state, p, ctx) {
+      const pid = ctx.playerId;
+      if (!pid || !state.team[pid] || CH[state.ch]?.radarDown) return;
+      const text = String(p?.text ?? '').trim().slice(0, MAX_QUERY);
+      if (!text || state.queue.some((q) => q.pid === pid)) return;
+      state.seq++;
+      state.queue.push({ k: state.seq, pid, text });
+      state.results[pid] = { q: text, k: state.seq, hits: null };
+    },
+    results(state, p, ctx) {
+      if (!ctx.fromHost || !Array.isArray(p?.list)) return;
+      for (const r of p.list) {
+        const at = state.queue.findIndex((q) => q.k === r.k);
+        if (at < 0) continue;
+        const [q] = state.queue.splice(at, 1);
+        const hits = Array.isArray(r.hits) ? r.hits.slice(0, HITS).filter((h) => Array.isArray(h) && h.length === 2).map(([e, s]) => [e | 0, s | 0]) : [];
+        state.results[q.pid] = { q: q.text, k: q.k, hits, err: r.err ? 1 : 0 };
+      }
+    },
+    answer(state, p, ctx) {
+      const pid = ctx.playerId;
+      const c = state.team[pid];
+      const team = state.teams[c];
+      const ch = state.ch;
+      if (!c || !team || team.solved[ch] || ctx.now < team.lockUntil) return;
+      const choice = CH[ch].choices[p?.i];
+      if (choice === undefined) return;
+      if (choice !== CH[ch].answer) { team.lockUntil = ctx.now + TASK_LOCK; return; }
+      const solvedBefore = Object.values(state.teams).filter((t) => t.solved[ch]).length;
+      const gain = round2((POINTS.task[solvedBefore] ?? POINTS.task[POINTS.task.length - 1]) * factorOf(members(state, ctx.players, c).length));
+      team.clues = round2(team.clues + gain);
+      team.solved[ch] = { ms: ctx.now - state.chStart, rank: solvedBefore + 1, gain };
+      const q = state.quiz[c];
+      if (!q.cur && !q.wrong) nextQuestion(state, c, ctx);
+    },
+    quizAnswer(state, p, ctx) {
+      const pid = ctx.playerId;
+      const c = state.team[pid];
+      const q = state.quiz[c];
+      if (!c || !q || !state.teams[c].solved[state.ch] || p?.itemId !== q.cur || ctx.now < q.lockUntil) return;
+      const ok = ctx.checkAnswer(q.cur, p);
+      if (ok === null) return;
+      ctx.recordAnswer(q.cur, ok, { answer: p.answer });
+      q.asked++;
+      if (ok) {
+        const gain = round2(POINTS.quiz[q.tier] * factorOf(members(state, ctx.players, c).length));
+        state.teams[c].clues = round2(state.teams[c].clues + gain);
+        q.streak++;
+        q.right++;
+        q.last = { ok: true, gain };
+        nextQuestion(state, c, ctx);
+      } else {
+        q.streak = 0;
+        q.lockUntil = ctx.now + QUIZ_LOCK;
+        q.wrong = { id: q.cur, answer: p.answer };
+        q.last = { ok: false, gain: 0 };
+        for (const m of members(state, ctx.players, c)) ctx.reveal(q.cur, { to: m });
+        q.cur = null;
+      }
+    },
+    quizNext(state, p, ctx) {
+      const c = state.team[ctx.playerId];
+      const q = state.quiz[c];
+      if (!q || !q.wrong || ctx.now < q.lockUntil) return;
+      q.wrong = null;
+      nextQuestion(state, c, ctx);
+    },
+  },
+
+  onFinish(state, ctx) { state.slide = 0; ctx.goto('final'); },
+
+  playerView(state, pid) {
+    if (pid == null) return state;
+    const c = state.team[pid];
+    return {
+      ...state,
+      queue: [],
+      queueLen: state.queue.length,
+      queuePos: state.queue.findIndex((q) => q.pid === pid),
+      results: state.results[pid] ? { [pid]: state.results[pid] } : {},
+      quiz: c && state.quiz[c] ? { [c]: state.quiz[c] } : {},
+    };
+  },
+
+  localActions: {
+    tab(local, t) { local.tab = t; },
+    open(local, p) { local.open = p; local.openAt = Date.now(); },
+    close(local) { local.open = null; },
+    episode(local, e) { local.episode = e; },
+    changeCountry(local) { local.changing = true; },
+    doneCountry(local) { local.changing = false; },
+  },
+
+  render(state, ui) {
+    DATA = String(ui.settings.dataUrl || '').replace(/\/?$/, '/');
+    return ui.view === 'board' ? renderBoard(state, ui) : renderPhone(state, ui);
+  },
+
+  afterRender(state, ui) {
+    if (ui.view === 'board') {
+      document.onkeydown = (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); ui.act('next'); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); ui.act('back'); }
+      };
+      if (!ui.isAuthority) return;
+      boardWork(state, ui);
+    } else if (!FRAMES && !ui.local.framesFailed && !loadingFrames) {
+      loadFrames().then(() => ui.setLocal({ framesReady: true }), () => ui.setLocal({ framesFailed: true }));
+    }
+  },
+});
+
+// --- the board's work: the model, the vectors, the queue -------------------------------------
+let radar = { model: 'start', progress: 0, error: '', data: 'start' };
+let busy = false;
+let lastStatus = 0;
+
+function boardWork(state, ui) {
+  if (radar.data === 'start') {
+    radar.data = 'loading';
+    loadEngine().then(() => { radar.data = 'ready'; ui.redrawIn(0); }, () => { radar.data = 'failed'; ui.redrawIn(0); });
+  }
+  if (radar.model !== 'ready' && Date.now() - lastStatus > 1500) {
+    lastStatus = Date.now();
+    ui.service('ai.embed', { op: 'status' }).then(
+      (s) => { radar = { ...radar, model: s.ready ? 'ready' : s.error ? 'failed' : 'loading', progress: s.progress ?? 0, error: s.error ?? '' }; ui.redrawIn(0); },
+      (e) => { radar = { ...radar, model: 'failed', error: e?.message ?? '' }; ui.redrawIn(0); },
+    );
+    ui.redrawIn(1600);
+  }
+  if (busy || !state.queue.length || radar.data !== 'ready' || state.phase !== 'hunt') return;
+  busy = true;
+  const batch = state.queue.slice(0, 16);
+  ui.service('ai.embed', { texts: batch.map((q) => q.text) })
+    .then((res) => batch.map((q, i) => ({ k: q.k, hits: search(Float32Array.from(res.vectors[i])) })))
+    .catch(() => batch.map((q) => ({ k: q.k, hits: [], err: 1 })))
+    .then((list) => ui.act('results', { list }))
+    .finally(() => { busy = false; ui.redrawIn(50); });
+}
+
+// --- the board ---------------------------------------------------------------------------------
+function ranking(state) {
+  return Object.entries(state.teams).sort((a, b) => b[1].clues - a[1].clues);
+}
+function rankList(state, ui, players, limit = 15) {
+  return ui.html`<div class="rank">${ranking(state).slice(0, limit).map(([c, t]) => {
+    const n = members(state, players, c).length;
+    return ui.html`<div>${flag(ui, c, 44)} ${COUNTRY[c].name}${n >= 3 ? ui.html` <span class="muted">×⅔</span>` : ''}<b>${fmt(t.clues)}</b></div>`;
+  })}</div>`;
+}
+function navButtons(ui, back = false) {
+  return ui.html`<div class="nav">${back ? ui.html`<button class="ghost" data-act="back">‹ Zpět</button>` : ''}<button data-act="next">Další ›</button></div>`;
+}
+function sceneImg(ui, frame, cls = 'scene') {
+  return frame ? ui.html`<img class="${cls}" src="${frameUrl(frame[0], frame[1])}" alt="">` : '';
+}
+function radarLine(ui) {
+  if (radar.data === 'failed') return 'Radar: data se nenačetla – zkontrolujte nastavení „Adresa dat hry“.';
+  if (radar.model === 'failed') return `Radar: model AI neběží (${radar.error || 'odmítnuto'}). Hrajte s archivem, nebo ho stáhněte v Účtu.`;
+  if (radar.model !== 'ready') return `Radar: připravuji model AI… ${Math.round(radar.progress * 100)} %`;
+  return radar.data === 'ready' ? 'Radar připraven ✓' : 'Radar: načítám záběry…';
+}
+
+function renderBoard(state, ui) {
+  const players = ui.players;
+  if (state.phase === 'join') {
+    return ui.html`<div class="board">
+      <div class="tag">Přísně tajné · ${STORY.title}</div>
+      <h1>Připojte se a vyberte svou zemi.</h1>
+      <p class="muted">Ideálně dva na zemi. Trojice dostává ×⅔ vodítek.</p>
+      <div class="countries-b">${COUNTRIES.map((c) => {
+        const m = members(state, players, c.id);
+        return ui.html`<div>${flag(ui, c.id, 40)} <b>${c.name}</b><div class="names">${m.map((pid) => players.find((pl) => pl.id === pid)?.name).join(', ')}</div></div>`;
+      })}</div>
+      <div class="row between"><p class="qr-note">${radarLine(ui)}</p>${navButtons(ui)}</div>
+    </div>`;
+  }
+  if (state.phase === 'intro') {
+    const s = STORY.intro[state.slide] ?? STORY.intro[0];
+    if (s.people) {
+      return ui.html`<div class="board"><div class="tag">${s.tag}</div><h1>${s.title}</h1>
+        <div class="people">${s.people.map((pe) => ui.html`<div class="person">${sceneImg(ui, pe.frame, '')}<div><b>${pe.name}</b>${pe.role}</div></div>`)}</div>
+        ${navButtons(ui, true)}</div>`;
+    }
+    return ui.html`<div class="board">
+      <div class="tag">${s.tag}</div>
+      <div class="cols" style="align-items:center">
+        <div style="display:grid;gap:2vw"><h1>${s.title}</h1>${s.text ? ui.html`<p class="big muted">${s.text}</p>` : ''}</div>
+        <div>${sceneImg(ui, s.frame)}</div>
+      </div>
+      ${navButtons(ui, true)}</div>`;
+  }
+  const ch = CH[state.ch];
+  if (state.phase === 'brief') {
+    return ui.html`<div class="board">
+      <div class="tag">Kapitola ${state.ch + 1} / ${CH.length} · ${ch.place}</div>
+      <h1>${ch.title}</h1>
+      <p class="big">${ch.story}</p>
+      ${ch.statement ? ui.html`<div class="panel"><p class="big">${ch.statement}</p></div>` : ''}
+      <div class="panel"><p class="muted">Úkol</p><h2>${ch.question}</h2></div>
+      ${ch.radarDown ? ui.html`<div class="banner">⚠ RADAR MIMO PROVOZ – jen archiv</div>` : ''}
+      <div class="row between"><p class="qr-note">${radarLine(ui)}</p>${navButtons(ui)}</div>
+    </div>`;
+  }
+  if (state.phase === 'hunt') {
+    const left = ui.timeLeft();
+    const total = state.phaseEndsAt ? state.phaseEndsAt - state.chStart : 1;
+    const solved = Object.entries(state.teams).filter(([, t]) => t.solved[state.ch]).sort((a, b) => a[1].solved[state.ch].rank - b[1].solved[state.ch].rank);
+    return ui.html`<div class="board">
+      <div class="row between"><div class="tag">Kapitola ${state.ch + 1} · ${ch.place}</div><h2>${mmss(left)}</h2></div>
+      <div class="timer"><div style="width:${Math.max(0, Math.min(100, (left / total) * 100))}%"></div></div>
+      ${ch.radarDown ? ui.html`<div class="banner">⚠ RADAR MIMO PROVOZ – nepřítel ruší signál. Zbývá archiv.</div>` : ''}
+      <div class="cols">
+        <div style="display:grid;gap:1.5vw;align-content:start">
+          ${ch.statement ? ui.html`<div class="panel"><p class="big">${ch.statement}</p></div>` : ''}
+          <div class="panel"><h2>${ch.question}</h2></div>
+          <div class="panel"><p class="muted">Stopu našli</p>
+            <div class="rank">${solved.length ? solved.map(([c, t]) => ui.html`<div>${t.solved[state.ch].rank}. ${flag(ui, c, 40)} ${COUNTRY[c].name}<b>${mmss(t.solved[state.ch].ms)}</b></div>`) : ui.html`<p class="muted">zatím nikdo</p>`}</div>
+          </div>
+          ${ch.radarDown ? '' : ui.html`<p class="qr-note">${radarLine(ui)} · ve frontě ${state.queue.length}</p>`}
+        </div>
+        <div class="panel"><p class="muted">Vodítka</p>${rankList(state, ui, players, 10)}</div>
+      </div>
+      ${navButtons(ui)}
+    </div>`;
+  }
+  if (state.phase === 'debrief') {
+    const solved = Object.entries(state.teams).filter(([, t]) => t.solved[state.ch]).sort((a, b) => a[1].solved[state.ch].rank - b[1].solved[state.ch].rank);
+    return ui.html`<div class="board">
+      <div class="tag">Kapitola ${state.ch + 1} · ${ch.place} · řešení</div>
+      <div class="cols">
+        <div style="display:grid;gap:1.5vw;align-content:start">
+          <h2>${ch.question}</h2>
+          <p class="big">✓ <b>${ch.answer}</b></p>
+          ${sceneImg(ui, ch.frame)}
+          <p class="muted">Díl ${ch.frame?.[0]}, ${time(ch.frame?.[1] ?? 0)} · našlo ${solved.length} z ${Object.keys(state.teams).length} zemí</p>
+        </div>
+        <div class="panel"><p class="muted">Pořadí po ${state.ch + 1}. kapitole</p>${rankList(state, ui, players, 10)}</div>
+      </div>
+      ${navButtons(ui)}
+    </div>`;
+  }
+  // final: the winner, the ending slides, the numbers of the radar
+  if (state.slide === 0) {
+    const [first] = ranking(state);
+    const times = (radarDown) => {
+      const ms = [];
+      CH.forEach((c, i) => { if (!!c.radarDown === radarDown && i <= state.ch) for (const t of Object.values(state.teams)) if (t.solved[i]) ms.push(t.solved[i].ms); });
+      return ms.length ? mmss(ms.reduce((a, b) => a + b, 0) / ms.length) : '–';
+    };
+    return ui.html`<div class="board">
+      <div class="tag">Dawn nalezena</div>
+      <div class="cols">
+        <div style="display:grid;gap:1.5vw;align-content:start">
+          ${first ? ui.html`<h1>${flag(ui, first[0], 120)}<br>${COUNTRY[first[0]].name}</h1><p class="big">${fmt(first[1].clues)} vodítek</p>` : ui.html`<h1>Konec</h1>`}
+          <div class="panel"><p class="muted">Průměrný čas na stopu</p><p class="big">s radarem ${times(false)} · bez radaru ${times(true)}</p></div>
+        </div>
+        <div class="panel">${rankList(state, ui, players, 12)}</div>
+      </div>
+      ${navButtons(ui)}
+    </div>`;
+  }
+  const e = STORY.ending[state.slide - 1];
+  return ui.html`<div class="board">
+    <div class="tag">${e.tag}</div><h1>${e.title}</h1><p class="big muted">${e.text}</p>
+    ${state.slide === STORY.ending.length ? ui.html`<p class="qr-note">${STORY.credits}</p>` : ''}
+    ${navButtons(ui, true)}
+  </div>`;
+}
+
+// --- the phones --------------------------------------------------------------------------------
+function countryPicker(state, ui) {
+  const mine = state.team[ui.self?.id];
+  return ui.html`<div class="card"><h2 style="margin:0 0 10px">Vyber svou zemi</h2>
+    <p class="muted" style="margin:0 0 10px">Ideálně dva na zemi. Trojice dostává ×⅔ vodítek.</p>
+    <div class="countries">${COUNTRIES.map((c) => {
+      const n = members(state, ui.players, c.id).length;
+      return ui.html`<button data-act="pickCountry" data-payload=${{ c: c.id }} aria-pressed=${String(mine === c.id)}>${flag(ui, c.id, 36)}<span>${c.name}<br><small class="muted">${n ? `${n} ${n === 1 ? 'hráč' : n < 5 ? 'hráči' : 'hráčů'}` : 'volno'}</small></span></button>`;
+    })}</div>
+    ${mine ? ui.html`<button class="btn" style="width:100%;margin-top:12px" data-local="doneCountry">Hotovo</button>` : ''}
+  </div>`;
+}
+
+function header(state, ui, c) {
+  const t = state.teams[c];
+  const n = members(state, ui.players, c).length;
+  return ui.html`<div class="row between"><span class="pill">${flag(ui, c, 26)} ${COUNTRY[c].name}${n >= 3 ? ' ×⅔' : ''}</span>
+    <span class="pill">🔑 ${fmt(t?.clues ?? 0)}</span>
+    ${state.phase === 'hunt' ? ui.html`<span class="pill">⏱ ${mmss(ui.timeLeft())}</span>` : ''}</div>`;
+}
+
+function taskCard(state, ui, c) {
+  const ch = CH[state.ch];
+  const team = state.teams[c];
+  const done = team.solved[state.ch];
+  const locked = ui.now < team.lockUntil;
+  if (locked) ui.redrawIn(Math.min(1000, team.lockUntil - ui.now));
+  return ui.html`<div class="card ${done ? 'ok' : locked ? 'lock' : ''}">
+    <p class="muted" style="margin:0">Kapitola ${state.ch + 1} · ${ch.place}${ch.radarDown ? ' · radar mimo provoz' : ''}</p>
+    ${ch.statement ? ui.html`<p style="font-style:italic">${ch.statement}</p>` : ''}
+    <h3 style="margin:6px 0 10px">${ch.question}</h3>
+    ${done ? ui.html`<p><b>Stopa nalezena!</b> ${done.rank}. místo, +${fmt(done.gain)} vodítek. Teď šifry centrály ↓</p>`
+      : locked ? ui.html`<p><b>Tahle stopa nikam nevede.</b> Zkuste to znovu za ${Math.ceil((team.lockUntil - ui.now) / 1000)} s.</p>`
+      : ui.html`<div class="choices">${ch.choices.map((text, i) => ui.html`<button data-act="answer" data-payload=${{ i }}>${text}</button>`)}</div>`}
+  </div>`;
+}
+
+function quizCard(state, ui, c) {
+  const q = state.quiz[c];
+  if (!q || !state.teams[c].solved[state.ch]) return '';
+  const head = ui.html`<div class="row between"><b>🔐 Šifry centrály</b><span class="pill">série ${q.streak} · ${['lehká', 'střední', 'těžká'][q.tier]}</span></div>`;
+  if (q.wrong) {
+    const item = ui.item(q.wrong.id);
+    const left = q.lockUntil - ui.now;
+    if (left > 0) ui.redrawIn(Math.min(1000, left));
+    return ui.html`<div class="card lock">${head}<p><b>Šifra nesedí – série končí.</b> Proč:</p>
+      ${item ? ui.question(item, { action: 'quizAnswer', chosen: q.wrong.answer, reveal: true, explanation: true, disabled: true }) : ''}
+      <button class="btn" style="width:100%;margin-top:10px" data-act="quizNext" ${left > 0 ? ui.raw('disabled') : ''}>${left > 0 ? `Další šifra za ${Math.ceil(left / 1000)} s` : 'Další šifra'}</button></div>`;
+  }
+  if (!q.cur) return ui.html`<div class="card">${head}<p class="muted">Centrála nemá žádné šifry (hra běží bez sady otázek).</p></div>`;
+  const item = ui.item(q.cur);
+  return ui.html`<div class="card">${head}
+    ${q.last?.ok ? ui.html`<p class="muted" style="margin:4px 0">Správně! +${fmt(q.last.gain)} 🔑</p>` : ''}
+    ${item ? ui.question(item, { action: 'quizAnswer', explanation: true }) : ''}</div>`;
+}
+
+function radarTab(state, ui, c) {
+  const ch = CH[state.ch];
+  if (ch.radarDown) return ui.html`<div class="card lock"><b>Radar mimo provoz.</b> Nepřítel ruší signál – projděte záběry v archivu.</div>`;
+  const mine = state.results[ui.self.id];
+  const pending = mine && mine.hits === null;
+  return ui.html`<div class="card">
+    <form data-act="search" class="row"><input class="field" name="text" maxlength="${MAX_QUERY}" placeholder="Popište, co hledáte" autocomplete="off" ${pending ? ui.raw('disabled') : ''}><button class="btn" ${pending ? ui.raw('disabled') : ''}>Hledat</button></form>
+    ${pending ? ui.html`<p class="muted">📡 Radar zpracovává „${mine.q}“…${state.queuePos > 0 ? ` před vámi ${state.queuePos}` : ''}</p>` : ''}
+    ${mine?.err ? ui.html`<p class="muted">Radar teď neodpověděl. Zkuste to znovu, nebo použijte archiv.</p>` : ''}
+    ${mine?.hits?.length ? ui.html`<p class="muted" style="margin:8px 0">Nejblíž k „${mine.q}“:</p><div class="grid">${mine.hits.map(([e, s]) => {
+      const ep = FRAMES?.episodes[e];
+      return ep ? ui.html`<button class="thumb" data-local="open" data-payload=${{ e, s }}><img src="${frameUrl(ep.id, s)}" alt="" loading="lazy"><span>díl ${ep.id} · ${time(s)}</span></button>` : '';
+    })}</div>` : ''}
+  </div>`;
+}
+
+function archiveTab(state, ui) {
+  if (!FRAMES) return ui.html`<div class="card muted">${ui.local.framesFailed ? 'Archiv se nenačetl.' : 'Načítám archiv…'}</div>`;
+  const e = ui.local.episode;
+  if (e === undefined || e === null) {
+    return ui.html`<div class="card"><p class="muted" style="margin:0 0 8px">${FRAMES.episodes.length} dílů · klepněte na díl a projděte jeho záběry</p>
+      <div class="choices">${FRAMES.episodes.map((ep, i) => ui.html`<button data-local="episode" data-payload=${i}>Díl ${ep.id} · ${ep.title} <span class="muted">(${time(ep.seconds)})</span></button>`)}</div></div>`;
+  }
+  const ep = FRAMES.episodes[e];
+  const seconds = FRAMES.rows.filter((r) => r[0] === e).map((r) => r[1]);
+  return ui.html`<div class="card"><div class="row between"><b>Díl ${ep.id} · ${ep.title}</b><button class="btn ghost" data-local="episode" data-payload=${null}>‹ Díly</button></div>
+    <div class="grid" style="margin-top:10px">${seconds.map((s) => ui.html`<button class="thumb" data-local="open" data-payload=${{ e, s }}><img src="${frameUrl(ep.id, s)}" alt="" loading="lazy"><span>${time(s)}</span></button>`)}</div></div>`;
+}
+
+function viewer(ui) {
+  const o = ui.local.open;
+  if (!o || !FRAMES) return '';
+  const ep = FRAMES.episodes[o.e];
+  const kept = new Set(FRAMES.rows.filter((r) => r[0] === o.e).map((r) => r[1]));
+  const around = [];
+  for (let s = o.s - 6; s <= o.s + 6; s += FRAMES.step) if (kept.has(s)) around.push(s);
+  const idx = Math.floor((Date.now() - (ui.local.openAt ?? 0)) / 450) % Math.max(1, around.length);
+  ui.redrawIn(450);
+  const shown = around[idx] ?? o.s;
+  return ui.html`<div class="overlay" data-key="viewer"><div class="backdrop" data-local="close"></div>
+    <div class="dialog viewer" role="dialog" aria-modal="true">
+      <img src="${frameUrl(ep.id, shown)}" alt="">
+      <div class="strip">${around.map((s) => ui.html`<img class="${s === shown ? 'on' : ''}" src="${frameUrl(ep.id, s)}" alt="">`)}</div>
+      <p><b>Díl ${ep.id}</b> · ${ep.title} · ${time(shown)}</p>
+      <button class="btn" style="width:100%" data-local="close">Zavřít</button>
+    </div></div>`;
+}
+
+function renderPhone(state, ui) {
+  const me = ui.self?.id;
+  const c = state.team[me];
+  if (!c || (ui.local.changing && state.phase === 'join')) return ui.html`<div class="wrap"><h1 style="margin:0">${STORY.title}</h1>${countryPicker(state, ui)}</div>`;
+  const top = header(state, ui, c);
+  if (state.phase === 'join' || state.phase === 'intro') {
+    return ui.html`<div class="wrap">${top}<div class="card"><h2 style="margin:0 0 6px">Jste ${COUNTRY[c].name}.</h2><p class="muted">Sledujte plátno – mise brzy začne.</p>
+      ${state.phase === 'join' ? ui.html`<button class="btn ghost" data-local="changeCountry">Změnit zemi</button>` : ''}</div></div>`;
+  }
+  if (state.phase === 'brief') {
+    const ch = CH[state.ch];
+    return ui.html`<div class="wrap">${top}<div class="card"><p class="muted" style="margin:0">Kapitola ${state.ch + 1} · ${ch.place}</p><h2>${ch.title}</h2><p>${ch.story}</p>
+      ${ch.statement ? ui.html`<p style="font-style:italic">${ch.statement}</p>` : ''}<p><b>${ch.question}</b></p><p class="muted">Za chvíli startujeme.</p></div></div>`;
+  }
+  if (state.phase === 'hunt') {
+    const tab = ui.local.tab ?? (CH[state.ch].radarDown ? 'archive' : 'radar');
+    return ui.html`<div class="wrap">${top}${taskCard(state, ui, c)}${quizCard(state, ui, c)}
+      <div class="tabs"><button data-local="tab" data-payload=${'radar'} aria-pressed=${String(tab === 'radar')}>📡 Radar</button><button data-local="tab" data-payload=${'archive'} aria-pressed=${String(tab === 'archive')}>🗂 Archiv</button></div>
+      ${tab === 'radar' ? radarTab(state, ui, c) : archiveTab(state, ui)}
+      ${viewer(ui)}</div>`;
+  }
+  if (state.phase === 'debrief') {
+    const done = state.teams[c].solved[state.ch];
+    const place = ranking(state).findIndex(([cc]) => cc === c) + 1;
+    return ui.html`<div class="wrap">${top}<div class="card ${done ? 'ok' : ''}"><h2 style="margin:0 0 6px">${done ? `Stopa nalezena – ${done.rank}. místo` : 'Tuhle stopu jste nenašli.'}</h2>
+      <p>Celkově jste <b>${place}.</b> ze ${Object.keys(state.teams).length} zemí.</p><p class="muted">Řešení je na plátně.</p></div></div>`;
+  }
+  const place = ranking(state).findIndex(([cc]) => cc === c) + 1;
+  return ui.html`<div class="wrap">${top}<div class="card"><h2 style="margin:0 0 6px">${place === 1 ? 'Našli jste Dawn první! 🏆' : `${place}. místo`}</h2><p class="muted">Sledujte plátno.</p></div></div>`;
+}
+</script>
+</body>
+</html>

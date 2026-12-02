@@ -2,8 +2,12 @@
   "name": "course-ai-pod-kapotou-tools",
   "private": true,
   "type": "module",
-  "description": "Scripts that build the game's data. @huggingface/transformers is pinned to the App's version (platform/apps/app), so texts are encoded exactly as the App encodes them.",
+  "description": "Scripts that build the game's data and test the game. Versions follow the App (platform/apps/app): @huggingface/transformers pinned to the App's, so texts are encoded exactly as the App encodes them; the SDKs and playwright-core as the App's tests use them. playwright-core stays at 1.65.1: 1.65.2 is from 2026-12-01, younger than two weeks.",
   "dependencies": {
-    "@huggingface/transformers": "4.3.1"
+    "@huggingface/transformers": "4.3.1",
+    "@memizy/host-sdk": "^1.1.0",
+    "@memizy/plugin-sdk": "^1.1.0",
+    "@memizy/protocol": "^1.1.0",
+    "playwright-core": "1.65.1"
   }
 }

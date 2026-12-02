@@ -1,0 +1,70 @@
+/**
+ * A host page for the browser test of "Operace 2007" (game.e2e.mjs): one LocalSession with the
+ * board and four phones side by side, a small quiz set, and a stand-in for `ai.embed` (no
+ * 320 MB model in a test): a text with "auto" is the vector of the test data's row 3, anything
+ * else the vector of row 0 – so the test knows what the radar must find.
+ */
+import { LocalSession, loadPluginFromHtml, mountPlugin, type ServiceHandler } from '@memizy/host-sdk';
+
+declare global {
+  interface Window {
+    runGame(html: string, options: { players: { id: string; name: string }[]; settings: Record<string, unknown> }): Promise<void>;
+    sessionEvents: string[];
+    embedCalls: number;
+  }
+}
+
+window.sessionEvents = [];
+window.embedCalls = 0;
+const DIM = 8;
+
+const embed: ServiceHandler = async (payload) => {
+  const request = payload as { op?: string; texts?: string[] };
+  if (request.op === 'status') return { ready: true, progress: 1, error: null };
+  window.embedCalls++;
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  return {
+    model: 'siglip2-base-text',
+    dim: DIM,
+    vectors: (request.texts ?? []).map((t) => Array.from({ length: DIM }, (_, i) => (i === (/auto/i.test(t) ? 3 : 0) ? 1 : 0))),
+  };
+};
+
+const uuid = (n: number) => `0192f0c4-0000-7000-8000-${String(n).padStart(12, '0')}`;
+const question = (n: number, tier: number, text: string, right: string, wrong: string) => ({
+  id: uuid(n),
+  type: 'mcq-single',
+  question: text,
+  options: [
+    { id: `o${n}a`, text: right },
+    { id: `o${n}b`, text: wrong },
+  ],
+  correctId: `o${n}a`,
+  explanation: `Vysvětlení ${n}: správně je ${right}.`,
+  tags: [`obtiznost-${tier}`],
+});
+const quizSet = {
+  version: '1.0',
+  meta: { id: uuid(999), language: 'cs', title: 'Šifry', createdAt: '2026-12-02T00:00:00Z', updatedAt: '2026-12-02T00:00:00Z' },
+  items: [question(1, 1, 'Lehká A?', 'Ano A', 'Ne A'), question(2, 1, 'Lehká B?', 'Ano B', 'Ne B'), question(3, 2, 'Střední?', 'Ano C', 'Ne C'), question(4, 3, 'Těžká?', 'Ano D', 'Ne D')],
+};
+
+window.runGame = async (html, { players: list, settings }) => {
+  const loaded = loadPluginFromHtml(html);
+  if (!loaded.success) throw new Error(loaded.errors.join('; '));
+  const players = list.map((p) => ({ ...p, isHost: false, connected: true }));
+  const session = new LocalSession({ plugin: loaded.plugin, set: quizSet as never, mode: 'multiplayer', hostAs: 'presenter', players, settings, locale: 'cs', services: { 'ai.embed': embed } });
+  session.on((e) => window.sessionEvents.push(e.type === 'pluginError' || e.type === 'rejected' ? `${e.type}:${JSON.stringify(e).slice(0, 400)}` : e.type));
+  const app = document.getElementById('app')!;
+  app.style.display = 'grid';
+  app.style.gridTemplateColumns = `1280px repeat(${players.length}, 380px)`;
+  for (const address of ['board', ...players.map((p) => p.id)]) {
+    const box = document.createElement('div');
+    box.id = 'dev-' + address;
+    box.style.height = address === 'board' ? '720px' : '1100px';
+    box.style.borderRight = '2px solid #000';
+    app.appendChild(box);
+    await mountPlugin(session, address, box);
+  }
+  await session.start();
+};
