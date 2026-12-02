@@ -1,0 +1,173 @@
+# Writes the question set of the game's ciphers (sets/sifry/index.json, OQSE 1.0) from the list
+# below. IDs are UUIDv7 made from a fixed time and the question's number, so they stay the same
+# when the set is written again (progress is kept by item IDs): add new questions at the end.
+# Tags obtiznost-1/2/3 are the game's tiers; the first option is the right one here, the game
+# and Memizy shuffle them.
+# Usage: python tools/make_quiz.py
+import json
+import os
+
+BASE_MS = 1796227200000  # 2026-12-02 00:00 UTC
+
+
+def uuid7(n):
+    t = BASE_MS + n
+    h = f'{t:012x}7{n:03x}8{n:015x}'
+    return f'{h[0:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}'
+
+
+# (tier, kind, question, [right, wrong…] or True/False, explanation)
+Q = [
+    # --- lehké -----------------------------------------------------------------------------
+    (1, 'mcq', 'Co jazykový model při psaní textu dělá pořád dokola?', ['Odhaduje další token', 'Hledá hotovou odpověď v databázi', 'Kopíruje věty z internetu', 'Překládá text z angličtiny'],
+     'Model text píše po kouscích: spočítá pravděpodobnosti možných dalších tokenů, jeden vybere a pokračuje znovu.'),
+    (1, 'mcq', 'Co je token?', ['Slovo nebo kousek slova', 'Heslo, kterým se přihlásíte k AI', 'Vždy jedna celá věta', 'Vždy jedno písmeno'],
+     'Model nevidí písmena ani celá slova, ale tokeny – časté kousky textu. Krátké běžné slovo bývá jeden token, vzácné slovo několik.'),
+    (1, 'tf', 'Model si sám od sebe pamatuje naše včerejší konverzace, i když mu je nikdo znovu nepředá.', False,
+     'Model si mezi konverzacemi nic nepamatuje. Vidí jen to, co je v kontextovém okně. „Paměť“ v aplikacích znamená, že aplikace vloží poznámky do kontextu.'),
+    (1, 'mcq', 'Co je kontextové okno?', ['Kolik textu model vidí naráz', 'Okno aplikace, ve kterém píšete chat', 'Čas, po který model smí přemýšlet', 'Seznam témat, o kterých nesmí mluvit'],
+     'Kontextové okno je všechno, co model při odpovědi „vidí“: zadání, celou konverzaci a přiložené texty. Co se do něj nevejde, pro model neexistuje.'),
+    (1, 'tf', 'Česká věta má obvykle víc tokenů než stejně dlouhá anglická.', True,
+     'Tokenizéry vznikly hlavně na angličtině. Česká slova se skloňují a mají diakritiku, takže se dělí na víc kousků.'),
+    (1, 'mcq', 'Co ovlivňuje teplota (temperature)?', ['Náhodnost výběru dalšího tokenu', 'Jak rychle model píše odpověď na dotaz', 'Kolik korun stojí jedna odpověď', 'Jak dlouhé odpovědi model smí psát'],
+     'Nízká teplota = model skoro vždy vybere nejpravděpodobnější token (nudné, ale jisté). Vysoká teplota = častěji vybere i méně pravděpodobné (kreativní, ale i nesmysly).'),
+    (1, 'tf', 'Při teplotě 0 model vybírá vždy nejpravděpodobnější token.', True,
+     'Teplota 0 vypne losování: v každém kroku vyhraje token s nejvyšší pravděpodobností.'),
+    (1, 'mcq', 'Co je embedding?', ['Seznam čísel popisující význam', 'Obrázek v hodně malém rozlišení', 'Zašifrované heslo, kterým se model chrání', 'Zvláštní druh tokenu na konci věty'],
+     'Embedding je vektor – seznam stovek čísel. Texty a obrázky s podobným významem mají podobné vektory.'),
+    (1, 'mcq', 'Jak vypadají vektory dvou textů s podobným významem?', ['Míří podobným směrem', 'Míří přesně opačným směrem', 'Jsou na sebe vždy kolmé', 'Mají vždy délku nula'],
+     'Podobný význam = podobný směr vektoru. Proto se podobnost měří úhlem mezi vektory.'),
+    (1, 'mcq', 'Co dělal radar ve hře?', ['Porovnával vektory dotazu a snímků', 'Hledal stejná slova v titulcích videa', 'Posílal každý dotaz do ChatGPT', 'Procházel všechny díly jeden po druhém'],
+     'Radar převedl váš popis na vektor a porovnal ho s vektory všech snímků seriálu. Vrátil ty, které mířily nejpodobněji.'),
+    (1, 'tf', 'Radar ve hře potřeboval, aby ve videu byla slova, třeba titulky.', False,
+     'Videa byla bez zvuku i titulků. Radar porovnával význam vašeho textu s obsahem obrazu – oba převedl na vektory ve stejném prostoru.'),
+    (1, 'mcq', 'Co znamená RAG?', ['Model si najde podklady a odpoví z nich', 'Model se před každou odpovědí učí od nuly', 'Model smí odpovídat jen ano, nebo ne', 'Model místo textu kreslí obrázky'],
+     'RAG (retrieval-augmented generation): najdi relevantní kousky textu, vlož je do kontextu a teprve pak odpovídej.'),
+    (1, 'mcq', 'Co je kompaktace konverzace?', ['Shrnutí starší části konverzace', 'Smazání celé konverzace a začátek od nuly', 'Zrychlení připojení k internetu', 'Zmenšení modelu, aby běžel na mobilu'],
+     'Když se konverzace blíží konci kontextového okna, aplikace starší část shrne a pokračuje se shrnutím místo původního textu.'),
+    (1, 'tf', 'Při kompaktaci konverzace se můžou ztratit detaily.', True,
+     'Shrnutí je kratší než originál – co se do něj nedostane, model už nevidí.'),
+    (1, 'mcq', 'Proč model „přemýšlí“, než odpoví?', ['Píše si mezikroky, které pomůžou', 'Čeká, až se uvolní místo na serveru', 'Hledá na Googlu, co odpovědět', 'Dělá to jen naoko, nic se tam neděje'],
+     'Přemýšlení jsou tokeny napsané před odpovědí – jako papír na čmárání. Každý další token vidí předchozí mezikroky, proto složitější úlohy řeší lépe.'),
+    (1, 'tf', 'Model odpovídá tak, že najde hotovou odpověď uloženou ve své paměti.', False,
+     'Žádné hotové odpovědi uložené nemá. Odpověď skládá token po tokenu podle pravděpodobností, které se naučil.'),
+    (1, 'mcq', 'Co se stane s textem, který se do kontextového okna nevejde?', ['Model ho nevidí – musí se zkrátit', 'Model si ho uloží a přečte později', 'Model jen trochu zpomalí, ale přečte ho', 'Text se automaticky přeloží do angličtiny'],
+     'Co je mimo okno, pro model neexistuje. Aplikace proto text zkracují, shrnují (kompaktace) nebo vybírají jen důležité části (RAG).'),
+    (1, 'tf', 'Dva texty se stejným významem můžou mít podobné embeddingy, i když nemají ani jedno slovo společné.', True,
+     'Embedding zachycuje význam, ne konkrétní slova. „Pes běží parkem“ a „a dog running in a park“ míří podobně.'),
+    (1, 'mcq', 'Proč hledání slov (Ctrl+F) nenajde ve videu kočku?', ['Ve videu nejsou slova, jen obraz', 'Slovo kočka má ve videu jiný pravopis', 'Video je na hledání příliš dlouhé', 'Ctrl+F na mobilu vůbec nefunguje'],
+     'Ctrl+F hledá shodu znaků. Obraz žádné znaky nemá – proto je potřeba převést obraz i text na vektory a porovnat význam.'),
+    (1, 'tf', 'Hledání podle významu ve hře fungovalo i s českými dotazy.', True,
+     'Model SigLIP 2 se učil na mnoha jazycích, takže české i anglické dotazy míří do stejného prostoru jako snímky. Anglicky bývá o něco přesnější.'),
+    (1, 'mcq', 'Proč model někdy sebejistě tvrdí nepravdu?', ['Vybírá pravděpodobný text, ne pravdu', 'Lže schválně, aby nás zmátl a otestoval', 'Má poškozený procesor nebo paměť', 'Někdo ho naprogramoval, aby se pletl'],
+     'Model se učil, jaký text bývá pravděpodobný. Věta může znít přesvědčivě a přitom být špatně – tomu se říká halucinace.'),
+    (1, 'mcq', 'Proč byl radar rychlejší než ruční procházení archivu?', ['Počítač porovná tisíce vektorů naráz', 'Snímky v radaru byly menší a rychlejší', 'Archiv obsahoval jen staré záběry', 'Radar znal všechny odpovědi předem'],
+     'Porovnat vektor dotazu s 11 000 vektory snímků je pro počítač pár milisekund. Člověk by ty snímky procházel hodiny.'),
+    # --- střední ---------------------------------------------------------------------------
+    (2, 'mcq', 'Proč model špatně spočítá písmena „r“ ve slově „strawberry“?', ['Nevidí písmena, ale tokeny', 'Neumí dobře anglicky', 'Má na to málo paměti', 'Je to záměrná chyba výrobce'],
+     'Slovo vidí jako dva nebo tři tokeny, ne jako řadu písmen. Počítat písmena uvnitř tokenu je pro něj jako počítat písmena ve slově, které jste nikdy neviděli napsané.'),
+    (2, 'mcq', 'Model dává: „kočka“ 60 %, „pes“ 30 %, „auto“ 10 %. Co napíše při teplotě 0?', ['Vždy „kočka“', 'Náhodně kterékoli z nich', 'Nejčastěji „pes“', 'Nenapíše nic'],
+     'Teplota 0 = vždy nejpravděpodobnější token, tady „kočka“.'),
+    (2, 'mcq', 'Stejný model („kočka“ 60 %, „pes“ 30 %, „auto“ 10 %) s vysokou teplotou:', ['Častěji napíše i „pes“ nebo „auto“', 'Napíše vždy jen „kočka“, nic jiného', 'Nikdy nenapíše „kočka“, je moc častá', 'Napíše všechna tři slova za sebou'],
+     'Vysoká teplota rozdíly mezi pravděpodobnostmi vyrovná, takže méně pravděpodobné tokeny vyhrávají častěji.'),
+    (2, 'mcq', 'Jaká je kosinová podobnost dvou vektorů, které míří stejným směrem?', ['1', '0', '−1', '100'],
+     'Kosinus úhlu 0° je 1 – největší možná podobnost.'),
+    (2, 'mcq', 'Jaká je kosinová podobnost dvou kolmých vektorů?', ['0', '1', '−1', '0,5'],
+     'Kosinus 90° je 0: vektory spolu „nemají nic společného“.'),
+    (2, 'tf', 'Větší kontextové okno znamená, že model vidí víc textu najednou – ale zpracování stojí víc výpočtů.', True,
+     'Každý token v okně se při odpovědi zpracovává, takže delší kontext je pomalejší a dražší.'),
+    (2, 'mcq', 'Proč se dokumenty pro RAG dělí na menší kousky?', ['Aby se vložilo jen to, co souvisí', 'Aby byl text pro model přehlednější', 'Protože model neumí číst dlouhá slova', 'Kvůli autorským právům k dokumentům'],
+     'Celý dokument by se do okna nevešel nebo by byl drahý. Hledání podle významu vybere jen kousky, které s otázkou souvisí.'),
+    (2, 'mcq', 'Seriál měl 6,5 hodiny, tedy asi 12 000 snímků. Proč je modelu nedáme všechny najednou?', ['Nevejdou se do kontextového okna', 'Model neumí číst obrázky, jen text', 'Licence seriálu to výslovně zakazuje', 'Snímky jsou moc malé a černobílé'],
+     'Každý obrázek v kontextu stojí stovky tokenů. 12 000 snímků by bylo miliony tokenů – proto nejdřív hledáme (RAG) a modelu dáme jen pár nejlepších.'),
+    (2, 'tf', 'SigLIP převádí obrázky i texty do stejného vektorového prostoru.', True,
+     'Má dvě části – na obrázky a na text – trénované tak, aby obrázek a jeho popis skončily blízko sebe. Proto jde hledat obraz textem.'),
+    (2, 'mcq', 'Co je halucinace jazykového modelu?', ['Sebejistě podaná vymyšlená informace', 'Výpadek připojení mezi aplikací a serverem', 'Příliš pomalá odpověď', 'Obrázek, který vytvořila umělá inteligence'],
+     'Model vytvoří pravděpodobně znějící, ale nepravdivé tvrzení – třeba neexistující citaci nebo zdroj.'),
+    (2, 'mcq', 'Co nejlépe sníží riziko halucinace, když se ptáte na fakta z dokumentu?', ['Dát do kontextu části dokumentu', 'Zvýšit teplotu, aby model víc přemýšlel', 'Psát otázku celou velkými písmeny', 'Ptát se co nejkratší větou bez slovesa'],
+     'Když má model přímo v kontextu podklady (RAG), opírá se o ně místo o „vzpomínky“ z učení. Odpověď se pak dá i ověřit.'),
+    (2, 'mcq', 'Proč se odpověď v chatu objevuje postupně?', ['Každý token vzniká až podle předchozích', 'Je to jen animace pro efekt', 'Kvůli pomalému internetu', 'Server ji posílá po písmenech kvůli bezpečnosti'],
+     'Další token závisí na všech předchozích, takže odpověď opravdu vzniká krok za krokem – aplikace ji jen hned ukazuje.'),
+    (2, 'tf', 'Při každé nové odpovědi model znovu zpracovává celou konverzaci v kontextu.', True,
+     'Model nemá paměť mezi odpověďmi. Konverzace se mu pokaždé předá celá (aplikace si mezivýpočty umí uložit, aby to bylo levnější).'),
+    (2, 'mcq', 'Proč může model v dlouhé konverzaci „zapomenout“ začátek?', ['Nevešel se do okna, nebo se shrnul', 'Model se po dlouhé konverzaci unaví', 'Začátek se po minutě automaticky smaže', 'Model čte vždy jen poslední větu'],
+     'Když konverzace přeroste kontextové okno, starší část se buď useknul, nebo shrne – a s ní detaily.'),
+    (2, 'mcq', 'Klasický příklad starších modelů: vektor „král“ − „muž“ + „žena“ je nejblíž slovu…', ['královna', 'princezna', 'hrad', 'muž'],
+     'Rozdíl „muž → žena“ je ve vektorovém prostoru zhruba stejný směr jako „král → královna“. Význam se dá počítat jako vektory.'),
+    (2, 'mcq', 'Radar vrací špatné záběry. Co nejspíš pomůže?', ['Popsat konkrétně, co je vidět', 'Napsat jen jedno klíčové slovo', 'Psát celý dotaz velkými písmeny', 'Zopakovat stejný dotaz ještě jednou'],
+     'Model porovnává popis s obrazem. Konkrétní předměty, barvy, místo a akce („muž v hnědé bundě na pláži u mola“) míří přesněji.'),
+    (2, 'mcq', 'Proč se za text v češtině u placených AI platí víc než za stejný text v angličtině?', ['Stejný obsah má víc tokenů', 'Čeština má dražší licenci u výrobce', 'Text se nejdřív překládá do angličtiny', 'Česká slova jsou kratší'],
+     'Platí se za tokeny. Česky vyjde stejná myšlenka na víc tokenů, takže je dražší a do okna se jí vejde méně.'),
+    (2, 'tf', 'Model, který se učil předpovídat další token, se tím naučil i (nedokonale) fakta o světě.', True,
+     'Aby dobře odhadl další slovo ve větě „Hlavní město Francie je…“, musí „vědět“ Paříž. Znalosti jsou vedlejší produkt učení – a mají mezery.'),
+    # --- těžké -----------------------------------------------------------------------------
+    (3, 'mcq', 'Proč se dvě odpovědi na stejný dotaz při teplotě 0,8 liší?', ['Token se losuje a rozdíly se nabalují', 'Model se mezi odpověďmi trochu přeučil', 'Server má pokaždé jinak nastavené hodiny', 'Druhá odpověď je vždy kratší'],
+     'V každém kroku se losuje. Jakmile se v jednom kroku vybere jiný token, všechny další se počítají z jiného začátku – odpovědi se rozcházejí.'),
+    (3, 'mcq', 'Okno má 200 000 tokenů. Kolik zhruba stran českého textu se vejde?', ['Stovky stran', 'Asi pět stran', 'Desítky tisíc stran', 'Celá knihovna'],
+     'Stránka (1 800 znaků) je česky zhruba 600 tokenů, takže 200 000 tokenů je kolem 300 stran.'),
+    (3, 'mcq', 'Proč hledání podle významu často selže u dotazu „auto, které NENÍ červené“?', ['Zápor se do vektoru promítne slabě', 'Model neumí česky, jen anglicky', 'Červenou barvu nejde popsat vektorem', 'Kvůli kompresi snímků do formátu WebP'],
+     'Vektor dotazu zachytí hlavně „auto“ a „červené“ – a najde právě červená auta. Zápory a počty jsou pro embeddingy těžké.'),
+    (3, 'mcq', 'Proč se embeddingy porovnávají úhlem (kosinem), ne délkou?', ['Význam nese směr, ne délka', 'Kosinus se rychleji píše do programu', 'Délka vektoru je vždy nula', 'Kvůli zaokrouhlování desetinných čísel'],
+     'Délka vektoru závisí spíš na tom, jak „silný“ nebo dlouhý je vstup. O významu rozhoduje směr – proto se vektory normalizují a měří se úhel.'),
+    (3, 'mcq', 'Proč je kompaktace lepší než prosté useknutí začátku konverzace?', ['Shrnutí si drží podstatné informace', 'Shrnutí je rychlejší než useknutí', 'Shrnutí je přesnější než původní text', 'Shrnutí nestojí vůbec žádné tokeny'],
+     'Useknutý začátek je pryč celý. Shrnutí si drží hlavní fakta a rozhodnutí – ztratí jen detaily, a samo stojí nějaké tokeny.'),
+    (3, 'tf', 'Úvaha, kterou model napíše při „přemýšlení“, zabírá místo v kontextovém okně a platí se.', True,
+     'Přemýšlení jsou obyčejné tokeny – zabírají místo v okně a počítají se do ceny. Proto se u jednoduchých úloh vyplatí přemýšlení omezit.'),
+    (3, 'mcq', 'Proč musí dotaz i dokumenty v RAGu zpracovat stejný embeddingový model?', ['Jinak vektory nejdou porovnat', 'Kvůli licenčním podmínkám modelů', 'Jinak se dokumenty nevejdou do okna', 'Jen kvůli rychlosti, jinak to nevadí'],
+     'Každý model má vlastní „mapu významů“. Vektory dvou různých modelů nejde porovnat, i kdyby měly stejný počet čísel.'),
+    (3, 'mcq', 'Model s teplotou 0 odpovídá pokaždé stejně – a přesto špatně. Proč?', ['Teplota mění náhodu, ne znalosti', 'Teplota 0 model úplně vypne', 'Při teplotě 0 model nepoužívá tokeny', 'Zmenšilo se mu kontextové okno na nulu'],
+     'Teplota jen rozhoduje, jak se z pravděpodobností vybírá. Když má nejpravděpodobnější pokračování chybu, teplota 0 ji zopakuje pokaždé.'),
+    (3, 'tf', 'Z embeddingu jde vždy přesně zrekonstruovat původní text.', False,
+     'Embedding stlačí text do stovek čísel podle významu – přesné znění se většinou ztratí. Dva různé texty můžou mít skoro stejný vektor.'),
+    (3, 'mcq', 'Konverzace má 8 000 tokenů a okno 8 192. Proč může odpověď skončit uprostřed věty?', ['Na odpověď zbývá asi 190 tokenů', 'Model se z dlouhé konverzace unavil', 'Uživatel přestal psát a model čeká', 'Serveru vypršel čas na odpověď'],
+     'Odpověď se musí vejít do stejného okna jako konverzace. Když místo dojde, model psát přestane.'),
+    (3, 'mcq', 'Proč RAG nezaručí, že odpověď bude pravdivá?', ['Hledání může najít špatné podklady', 'RAG při hledání model úplně vypne', 'Podklady jsou vždy zastaralé a neplatné', 'RAG funguje jen s obrázky, ne s textem'],
+     'Hledání může vrátit nesouvisející kousky a model se v nich může splést. RAG chyby zmenší, ale kontrola zdrojů zůstává na nás.'),
+    (3, 'tf', 'Slovo se rozdělí na tokeny vždy stejně, ať stojí kdekoli ve větě.', False,
+     'Mezera před slovem nebo velké písmeno na začátku věty dají jiné tokeny: „ kočka“, „kočka“ a „Kočka“ můžou být pro model různé kousky.'),
+    (3, 'mcq', 'Radar u slabého dotazu vracel černé snímky. Proč tyhle „prázdné“ snímky vyhrávaly?', ['Jsou průměrně blízko skoro všemu', 'Černá barva má ze všech největší vektor', 'Model má rád tmavé a tajemné scény', 'Byly v seriálu nejčastějším záběrem'],
+     'Snímek bez obsahu nemíří nikam výrazně, a tak je „trochu podobný“ všemu. Když dotaz nic konkrétního nenajde, vyhraje takový průměr – proto jsme je z hledání vyřadili.'),
+    (3, 'mcq', 'Proč se ve hře hledalo ve snímcích každé 2 sekundy, ne v každém snímku videa (25 za sekundu)?', ['Sousední snímky jsou skoro stejné', 'Model neumí zpracovat víc snímků', 'Video má jen jeden snímek za 2 sekundy', 'Kvůli autorským právům k seriálu'],
+     'Za 2 sekundy se scéna skoro nezmění. Padesátkrát víc vektorů by stálo výpočet a paměť, a hledání by bylo stejně dobré.'),
+    (3, 'mcq', 'Co znamená, že model je „autoregresivní“?', ['Každý token navazuje na předchozí', 'Sám se opravuje bez pomoci lidí', 'Učí se během konverzace s vámi', 'Umí jen opakovat to, co dostal na vstup'],
+     'Výstup se vrací jako vstup: každý nově napsaný token se přidá do kontextu a z celého kontextu se počítá další.'),
+    (3, 'mcq', 'Proč je těžké zjistit, „proč“ model odpověděl zrovna takhle?', ['Vzniká z miliard čísel najednou', 'Výrobce to podle zákona musí tajit', 'Model si své důvody hned maže', 'Odpovědi ve skutečnosti vybírá člověk'],
+     'Rozhodnutí není v pravidlech, která by šlo přečíst, ale ve spolupráci miliard naučených čísel. I mezikroky při přemýšlení jsou jen další text, ne přesný záznam výpočtu.'),
+]
+
+items = []
+for n, (tier, kind, question, answer, explanation) in enumerate(Q, 1):
+    item = {'id': uuid7(n), 'type': 'true-false' if kind == 'tf' else 'mcq-single', 'question': question}
+    if kind == 'tf':
+        item['correctAnswer'] = answer
+    else:
+        opts = [{'id': f'{chr(97 + i)}', 'text': t} for i, t in enumerate(answer)]
+        item['options'] = opts
+        item['correctId'] = 'a'
+    item['explanation'] = explanation
+    item['tags'] = [f'obtiznost-{tier}']
+    items.append(item)
+
+# The right option should not be the longest one again and again (APP-37).
+longest = sum(1 for (t, k, q, a, e) in Q if k == 'mcq' and len(a[0]) == max(len(x) for x in a))
+mcq = sum(1 for x in Q if x[1] == 'mcq')
+print(f'{len(items)} questions ({sum(1 for x in Q if x[0] == 1)} easy, {sum(1 for x in Q if x[0] == 2)} medium, {sum(1 for x in Q if x[0] == 3)} hard); the right option is the longest in {longest} of {mcq}')
+
+out = {
+    'version': '1.0',
+    'meta': {
+        'id': uuid7(0),
+        'language': 'cs',
+        'title': 'AI pod kapotou – šifry centrály',
+        'description': 'Otázky k semináři AI pod kapotou: tokeny, další token, teplota, kontextové okno, kompaktace, přemýšlení, embeddingy, podobnost, hledání podle významu a RAG. Šifry ve hře Operace 2007.',
+        'createdAt': '2026-12-02T18:00:00Z',
+        'updatedAt': '2026-12-02T18:00:00Z',
+        'tags': ['AI', 'jazykové modely', 'embeddingy', 'RAG'],
+    },
+    'items': items,
+}
+path = os.path.join(os.path.dirname(__file__), '..', 'sets', 'sifry', 'index.json')
+os.makedirs(os.path.dirname(path), exist_ok=True)
+with open(path, 'w', encoding='utf-8') as f:
+    json.dump(out, f, ensure_ascii=False, indent=1)
+print(os.path.normpath(path))

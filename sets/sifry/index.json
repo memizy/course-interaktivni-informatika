@@ -1,0 +1,1317 @@
+{
+ "version": "1.0",
+ "meta": {
+  "id": "01a2377b-f400-7000-8000-000000000000",
+  "language": "cs",
+  "title": "AI pod kapotou – šifry centrály",
+  "description": "Otázky k semináři AI pod kapotou: tokeny, další token, teplota, kontextové okno, kompaktace, přemýšlení, embeddingy, podobnost, hledání podle významu a RAG. Šifry ve hře Operace 2007.",
+  "createdAt": "2026-12-02T18:00:00Z",
+  "updatedAt": "2026-12-02T18:00:00Z",
+  "tags": [
+   "AI",
+   "jazykové modely",
+   "embeddingy",
+   "RAG"
+  ]
+ },
+ "items": [
+  {
+   "id": "01a2377b-f401-7001-8000-000000000001",
+   "type": "mcq-single",
+   "question": "Co jazykový model při psaní textu dělá pořád dokola?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Odhaduje další token"
+    },
+    {
+     "id": "b",
+     "text": "Hledá hotovou odpověď v databázi"
+    },
+    {
+     "id": "c",
+     "text": "Kopíruje věty z internetu"
+    },
+    {
+     "id": "d",
+     "text": "Překládá text z angličtiny"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Model text píše po kouscích: spočítá pravděpodobnosti možných dalších tokenů, jeden vybere a pokračuje znovu.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f402-7002-8000-000000000002",
+   "type": "mcq-single",
+   "question": "Co je token?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Slovo nebo kousek slova"
+    },
+    {
+     "id": "b",
+     "text": "Heslo, kterým se přihlásíte k AI"
+    },
+    {
+     "id": "c",
+     "text": "Vždy jedna celá věta"
+    },
+    {
+     "id": "d",
+     "text": "Vždy jedno písmeno"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Model nevidí písmena ani celá slova, ale tokeny – časté kousky textu. Krátké běžné slovo bývá jeden token, vzácné slovo několik.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f403-7003-8000-000000000003",
+   "type": "true-false",
+   "question": "Model si sám od sebe pamatuje naše včerejší konverzace, i když mu je nikdo znovu nepředá.",
+   "correctAnswer": false,
+   "explanation": "Model si mezi konverzacemi nic nepamatuje. Vidí jen to, co je v kontextovém okně. „Paměť“ v aplikacích znamená, že aplikace vloží poznámky do kontextu.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f404-7004-8000-000000000004",
+   "type": "mcq-single",
+   "question": "Co je kontextové okno?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Kolik textu model vidí naráz"
+    },
+    {
+     "id": "b",
+     "text": "Okno aplikace, ve kterém píšete chat"
+    },
+    {
+     "id": "c",
+     "text": "Čas, po který model smí přemýšlet"
+    },
+    {
+     "id": "d",
+     "text": "Seznam témat, o kterých nesmí mluvit"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Kontextové okno je všechno, co model při odpovědi „vidí“: zadání, celou konverzaci a přiložené texty. Co se do něj nevejde, pro model neexistuje.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f405-7005-8000-000000000005",
+   "type": "true-false",
+   "question": "Česká věta má obvykle víc tokenů než stejně dlouhá anglická.",
+   "correctAnswer": true,
+   "explanation": "Tokenizéry vznikly hlavně na angličtině. Česká slova se skloňují a mají diakritiku, takže se dělí na víc kousků.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f406-7006-8000-000000000006",
+   "type": "mcq-single",
+   "question": "Co ovlivňuje teplota (temperature)?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Náhodnost výběru dalšího tokenu"
+    },
+    {
+     "id": "b",
+     "text": "Jak rychle model píše odpověď na dotaz"
+    },
+    {
+     "id": "c",
+     "text": "Kolik korun stojí jedna odpověď"
+    },
+    {
+     "id": "d",
+     "text": "Jak dlouhé odpovědi model smí psát"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Nízká teplota = model skoro vždy vybere nejpravděpodobnější token (nudné, ale jisté). Vysoká teplota = častěji vybere i méně pravděpodobné (kreativní, ale i nesmysly).",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f407-7007-8000-000000000007",
+   "type": "true-false",
+   "question": "Při teplotě 0 model vybírá vždy nejpravděpodobnější token.",
+   "correctAnswer": true,
+   "explanation": "Teplota 0 vypne losování: v každém kroku vyhraje token s nejvyšší pravděpodobností.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f408-7008-8000-000000000008",
+   "type": "mcq-single",
+   "question": "Co je embedding?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Seznam čísel popisující význam"
+    },
+    {
+     "id": "b",
+     "text": "Obrázek v hodně malém rozlišení"
+    },
+    {
+     "id": "c",
+     "text": "Zašifrované heslo, kterým se model chrání"
+    },
+    {
+     "id": "d",
+     "text": "Zvláštní druh tokenu na konci věty"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Embedding je vektor – seznam stovek čísel. Texty a obrázky s podobným významem mají podobné vektory.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f409-7009-8000-000000000009",
+   "type": "mcq-single",
+   "question": "Jak vypadají vektory dvou textů s podobným významem?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Míří podobným směrem"
+    },
+    {
+     "id": "b",
+     "text": "Míří přesně opačným směrem"
+    },
+    {
+     "id": "c",
+     "text": "Jsou na sebe vždy kolmé"
+    },
+    {
+     "id": "d",
+     "text": "Mají vždy délku nula"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Podobný význam = podobný směr vektoru. Proto se podobnost měří úhlem mezi vektory.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f40a-700a-8000-00000000000a",
+   "type": "mcq-single",
+   "question": "Co dělal radar ve hře?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Porovnával vektory dotazu a snímků"
+    },
+    {
+     "id": "b",
+     "text": "Hledal stejná slova v titulcích videa"
+    },
+    {
+     "id": "c",
+     "text": "Posílal každý dotaz do ChatGPT"
+    },
+    {
+     "id": "d",
+     "text": "Procházel všechny díly jeden po druhém"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Radar převedl váš popis na vektor a porovnal ho s vektory všech snímků seriálu. Vrátil ty, které mířily nejpodobněji.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f40b-700b-8000-00000000000b",
+   "type": "true-false",
+   "question": "Radar ve hře potřeboval, aby ve videu byla slova, třeba titulky.",
+   "correctAnswer": false,
+   "explanation": "Videa byla bez zvuku i titulků. Radar porovnával význam vašeho textu s obsahem obrazu – oba převedl na vektory ve stejném prostoru.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f40c-700c-8000-00000000000c",
+   "type": "mcq-single",
+   "question": "Co znamená RAG?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Model si najde podklady a odpoví z nich"
+    },
+    {
+     "id": "b",
+     "text": "Model se před každou odpovědí učí od nuly"
+    },
+    {
+     "id": "c",
+     "text": "Model smí odpovídat jen ano, nebo ne"
+    },
+    {
+     "id": "d",
+     "text": "Model místo textu kreslí obrázky"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "RAG (retrieval-augmented generation): najdi relevantní kousky textu, vlož je do kontextu a teprve pak odpovídej.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f40d-700d-8000-00000000000d",
+   "type": "mcq-single",
+   "question": "Co je kompaktace konverzace?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Shrnutí starší části konverzace"
+    },
+    {
+     "id": "b",
+     "text": "Smazání celé konverzace a začátek od nuly"
+    },
+    {
+     "id": "c",
+     "text": "Zrychlení připojení k internetu"
+    },
+    {
+     "id": "d",
+     "text": "Zmenšení modelu, aby běžel na mobilu"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Když se konverzace blíží konci kontextového okna, aplikace starší část shrne a pokračuje se shrnutím místo původního textu.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f40e-700e-8000-00000000000e",
+   "type": "true-false",
+   "question": "Při kompaktaci konverzace se můžou ztratit detaily.",
+   "correctAnswer": true,
+   "explanation": "Shrnutí je kratší než originál – co se do něj nedostane, model už nevidí.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f40f-700f-8000-00000000000f",
+   "type": "mcq-single",
+   "question": "Proč model „přemýšlí“, než odpoví?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Píše si mezikroky, které pomůžou"
+    },
+    {
+     "id": "b",
+     "text": "Čeká, až se uvolní místo na serveru"
+    },
+    {
+     "id": "c",
+     "text": "Hledá na Googlu, co odpovědět"
+    },
+    {
+     "id": "d",
+     "text": "Dělá to jen naoko, nic se tam neděje"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Přemýšlení jsou tokeny napsané před odpovědí – jako papír na čmárání. Každý další token vidí předchozí mezikroky, proto složitější úlohy řeší lépe.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f410-7010-8000-000000000010",
+   "type": "true-false",
+   "question": "Model odpovídá tak, že najde hotovou odpověď uloženou ve své paměti.",
+   "correctAnswer": false,
+   "explanation": "Žádné hotové odpovědi uložené nemá. Odpověď skládá token po tokenu podle pravděpodobností, které se naučil.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f411-7011-8000-000000000011",
+   "type": "mcq-single",
+   "question": "Co se stane s textem, který se do kontextového okna nevejde?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Model ho nevidí – musí se zkrátit"
+    },
+    {
+     "id": "b",
+     "text": "Model si ho uloží a přečte později"
+    },
+    {
+     "id": "c",
+     "text": "Model jen trochu zpomalí, ale přečte ho"
+    },
+    {
+     "id": "d",
+     "text": "Text se automaticky přeloží do angličtiny"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Co je mimo okno, pro model neexistuje. Aplikace proto text zkracují, shrnují (kompaktace) nebo vybírají jen důležité části (RAG).",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f412-7012-8000-000000000012",
+   "type": "true-false",
+   "question": "Dva texty se stejným významem můžou mít podobné embeddingy, i když nemají ani jedno slovo společné.",
+   "correctAnswer": true,
+   "explanation": "Embedding zachycuje význam, ne konkrétní slova. „Pes běží parkem“ a „a dog running in a park“ míří podobně.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f413-7013-8000-000000000013",
+   "type": "mcq-single",
+   "question": "Proč hledání slov (Ctrl+F) nenajde ve videu kočku?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Ve videu nejsou slova, jen obraz"
+    },
+    {
+     "id": "b",
+     "text": "Slovo kočka má ve videu jiný pravopis"
+    },
+    {
+     "id": "c",
+     "text": "Video je na hledání příliš dlouhé"
+    },
+    {
+     "id": "d",
+     "text": "Ctrl+F na mobilu vůbec nefunguje"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Ctrl+F hledá shodu znaků. Obraz žádné znaky nemá – proto je potřeba převést obraz i text na vektory a porovnat význam.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f414-7014-8000-000000000014",
+   "type": "true-false",
+   "question": "Hledání podle významu ve hře fungovalo i s českými dotazy.",
+   "correctAnswer": true,
+   "explanation": "Model SigLIP 2 se učil na mnoha jazycích, takže české i anglické dotazy míří do stejného prostoru jako snímky. Anglicky bývá o něco přesnější.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f415-7015-8000-000000000015",
+   "type": "mcq-single",
+   "question": "Proč model někdy sebejistě tvrdí nepravdu?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Vybírá pravděpodobný text, ne pravdu"
+    },
+    {
+     "id": "b",
+     "text": "Lže schválně, aby nás zmátl a otestoval"
+    },
+    {
+     "id": "c",
+     "text": "Má poškozený procesor nebo paměť"
+    },
+    {
+     "id": "d",
+     "text": "Někdo ho naprogramoval, aby se pletl"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Model se učil, jaký text bývá pravděpodobný. Věta může znít přesvědčivě a přitom být špatně – tomu se říká halucinace.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f416-7016-8000-000000000016",
+   "type": "mcq-single",
+   "question": "Proč byl radar rychlejší než ruční procházení archivu?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Počítač porovná tisíce vektorů naráz"
+    },
+    {
+     "id": "b",
+     "text": "Snímky v radaru byly menší a rychlejší"
+    },
+    {
+     "id": "c",
+     "text": "Archiv obsahoval jen staré záběry"
+    },
+    {
+     "id": "d",
+     "text": "Radar znal všechny odpovědi předem"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Porovnat vektor dotazu s 11 000 vektory snímků je pro počítač pár milisekund. Člověk by ty snímky procházel hodiny.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f417-7017-8000-000000000017",
+   "type": "mcq-single",
+   "question": "Proč model špatně spočítá písmena „r“ ve slově „strawberry“?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Nevidí písmena, ale tokeny"
+    },
+    {
+     "id": "b",
+     "text": "Neumí dobře anglicky"
+    },
+    {
+     "id": "c",
+     "text": "Má na to málo paměti"
+    },
+    {
+     "id": "d",
+     "text": "Je to záměrná chyba výrobce"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Slovo vidí jako dva nebo tři tokeny, ne jako řadu písmen. Počítat písmena uvnitř tokenu je pro něj jako počítat písmena ve slově, které jste nikdy neviděli napsané.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f418-7018-8000-000000000018",
+   "type": "mcq-single",
+   "question": "Model dává: „kočka“ 60 %, „pes“ 30 %, „auto“ 10 %. Co napíše při teplotě 0?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Vždy „kočka“"
+    },
+    {
+     "id": "b",
+     "text": "Náhodně kterékoli z nich"
+    },
+    {
+     "id": "c",
+     "text": "Nejčastěji „pes“"
+    },
+    {
+     "id": "d",
+     "text": "Nenapíše nic"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Teplota 0 = vždy nejpravděpodobnější token, tady „kočka“.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f419-7019-8000-000000000019",
+   "type": "mcq-single",
+   "question": "Stejný model („kočka“ 60 %, „pes“ 30 %, „auto“ 10 %) s vysokou teplotou:",
+   "options": [
+    {
+     "id": "a",
+     "text": "Častěji napíše i „pes“ nebo „auto“"
+    },
+    {
+     "id": "b",
+     "text": "Napíše vždy jen „kočka“, nic jiného"
+    },
+    {
+     "id": "c",
+     "text": "Nikdy nenapíše „kočka“, je moc častá"
+    },
+    {
+     "id": "d",
+     "text": "Napíše všechna tři slova za sebou"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Vysoká teplota rozdíly mezi pravděpodobnostmi vyrovná, takže méně pravděpodobné tokeny vyhrávají častěji.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f41a-701a-8000-00000000001a",
+   "type": "mcq-single",
+   "question": "Jaká je kosinová podobnost dvou vektorů, které míří stejným směrem?",
+   "options": [
+    {
+     "id": "a",
+     "text": "1"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "−1"
+    },
+    {
+     "id": "d",
+     "text": "100"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Kosinus úhlu 0° je 1 – největší možná podobnost.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f41b-701b-8000-00000000001b",
+   "type": "mcq-single",
+   "question": "Jaká je kosinová podobnost dvou kolmých vektorů?",
+   "options": [
+    {
+     "id": "a",
+     "text": "0"
+    },
+    {
+     "id": "b",
+     "text": "1"
+    },
+    {
+     "id": "c",
+     "text": "−1"
+    },
+    {
+     "id": "d",
+     "text": "0,5"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Kosinus 90° je 0: vektory spolu „nemají nic společného“.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f41c-701c-8000-00000000001c",
+   "type": "true-false",
+   "question": "Větší kontextové okno znamená, že model vidí víc textu najednou – ale zpracování stojí víc výpočtů.",
+   "correctAnswer": true,
+   "explanation": "Každý token v okně se při odpovědi zpracovává, takže delší kontext je pomalejší a dražší.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f41d-701d-8000-00000000001d",
+   "type": "mcq-single",
+   "question": "Proč se dokumenty pro RAG dělí na menší kousky?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Aby se vložilo jen to, co souvisí"
+    },
+    {
+     "id": "b",
+     "text": "Aby byl text pro model přehlednější"
+    },
+    {
+     "id": "c",
+     "text": "Protože model neumí číst dlouhá slova"
+    },
+    {
+     "id": "d",
+     "text": "Kvůli autorským právům k dokumentům"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Celý dokument by se do okna nevešel nebo by byl drahý. Hledání podle významu vybere jen kousky, které s otázkou souvisí.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f41e-701e-8000-00000000001e",
+   "type": "mcq-single",
+   "question": "Seriál měl 6,5 hodiny, tedy asi 12 000 snímků. Proč je modelu nedáme všechny najednou?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Nevejdou se do kontextového okna"
+    },
+    {
+     "id": "b",
+     "text": "Model neumí číst obrázky, jen text"
+    },
+    {
+     "id": "c",
+     "text": "Licence seriálu to výslovně zakazuje"
+    },
+    {
+     "id": "d",
+     "text": "Snímky jsou moc malé a černobílé"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Každý obrázek v kontextu stojí stovky tokenů. 12 000 snímků by bylo miliony tokenů – proto nejdřív hledáme (RAG) a modelu dáme jen pár nejlepších.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f41f-701f-8000-00000000001f",
+   "type": "true-false",
+   "question": "SigLIP převádí obrázky i texty do stejného vektorového prostoru.",
+   "correctAnswer": true,
+   "explanation": "Má dvě části – na obrázky a na text – trénované tak, aby obrázek a jeho popis skončily blízko sebe. Proto jde hledat obraz textem.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f420-7020-8000-000000000020",
+   "type": "mcq-single",
+   "question": "Co je halucinace jazykového modelu?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Sebejistě podaná vymyšlená informace"
+    },
+    {
+     "id": "b",
+     "text": "Výpadek připojení mezi aplikací a serverem"
+    },
+    {
+     "id": "c",
+     "text": "Příliš pomalá odpověď"
+    },
+    {
+     "id": "d",
+     "text": "Obrázek, který vytvořila umělá inteligence"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Model vytvoří pravděpodobně znějící, ale nepravdivé tvrzení – třeba neexistující citaci nebo zdroj.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f421-7021-8000-000000000021",
+   "type": "mcq-single",
+   "question": "Co nejlépe sníží riziko halucinace, když se ptáte na fakta z dokumentu?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Dát do kontextu části dokumentu"
+    },
+    {
+     "id": "b",
+     "text": "Zvýšit teplotu, aby model víc přemýšlel"
+    },
+    {
+     "id": "c",
+     "text": "Psát otázku celou velkými písmeny"
+    },
+    {
+     "id": "d",
+     "text": "Ptát se co nejkratší větou bez slovesa"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Když má model přímo v kontextu podklady (RAG), opírá se o ně místo o „vzpomínky“ z učení. Odpověď se pak dá i ověřit.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f422-7022-8000-000000000022",
+   "type": "mcq-single",
+   "question": "Proč se odpověď v chatu objevuje postupně?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Každý token vzniká až podle předchozích"
+    },
+    {
+     "id": "b",
+     "text": "Je to jen animace pro efekt"
+    },
+    {
+     "id": "c",
+     "text": "Kvůli pomalému internetu"
+    },
+    {
+     "id": "d",
+     "text": "Server ji posílá po písmenech kvůli bezpečnosti"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Další token závisí na všech předchozích, takže odpověď opravdu vzniká krok za krokem – aplikace ji jen hned ukazuje.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f423-7023-8000-000000000023",
+   "type": "true-false",
+   "question": "Při každé nové odpovědi model znovu zpracovává celou konverzaci v kontextu.",
+   "correctAnswer": true,
+   "explanation": "Model nemá paměť mezi odpověďmi. Konverzace se mu pokaždé předá celá (aplikace si mezivýpočty umí uložit, aby to bylo levnější).",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f424-7024-8000-000000000024",
+   "type": "mcq-single",
+   "question": "Proč může model v dlouhé konverzaci „zapomenout“ začátek?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Nevešel se do okna, nebo se shrnul"
+    },
+    {
+     "id": "b",
+     "text": "Model se po dlouhé konverzaci unaví"
+    },
+    {
+     "id": "c",
+     "text": "Začátek se po minutě automaticky smaže"
+    },
+    {
+     "id": "d",
+     "text": "Model čte vždy jen poslední větu"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Když konverzace přeroste kontextové okno, starší část se buď useknul, nebo shrne – a s ní detaily.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f425-7025-8000-000000000025",
+   "type": "mcq-single",
+   "question": "Klasický příklad starších modelů: vektor „král“ − „muž“ + „žena“ je nejblíž slovu…",
+   "options": [
+    {
+     "id": "a",
+     "text": "královna"
+    },
+    {
+     "id": "b",
+     "text": "princezna"
+    },
+    {
+     "id": "c",
+     "text": "hrad"
+    },
+    {
+     "id": "d",
+     "text": "muž"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Rozdíl „muž → žena“ je ve vektorovém prostoru zhruba stejný směr jako „král → královna“. Význam se dá počítat jako vektory.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f426-7026-8000-000000000026",
+   "type": "mcq-single",
+   "question": "Radar vrací špatné záběry. Co nejspíš pomůže?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Popsat konkrétně, co je vidět"
+    },
+    {
+     "id": "b",
+     "text": "Napsat jen jedno klíčové slovo"
+    },
+    {
+     "id": "c",
+     "text": "Psát celý dotaz velkými písmeny"
+    },
+    {
+     "id": "d",
+     "text": "Zopakovat stejný dotaz ještě jednou"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Model porovnává popis s obrazem. Konkrétní předměty, barvy, místo a akce („muž v hnědé bundě na pláži u mola“) míří přesněji.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f427-7027-8000-000000000027",
+   "type": "mcq-single",
+   "question": "Proč se za text v češtině u placených AI platí víc než za stejný text v angličtině?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Stejný obsah má víc tokenů"
+    },
+    {
+     "id": "b",
+     "text": "Čeština má dražší licenci u výrobce"
+    },
+    {
+     "id": "c",
+     "text": "Text se nejdřív překládá do angličtiny"
+    },
+    {
+     "id": "d",
+     "text": "Česká slova jsou kratší"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Platí se za tokeny. Česky vyjde stejná myšlenka na víc tokenů, takže je dražší a do okna se jí vejde méně.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f428-7028-8000-000000000028",
+   "type": "true-false",
+   "question": "Model, který se učil předpovídat další token, se tím naučil i (nedokonale) fakta o světě.",
+   "correctAnswer": true,
+   "explanation": "Aby dobře odhadl další slovo ve větě „Hlavní město Francie je…“, musí „vědět“ Paříž. Znalosti jsou vedlejší produkt učení – a mají mezery.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f429-7029-8000-000000000029",
+   "type": "mcq-single",
+   "question": "Proč se dvě odpovědi na stejný dotaz při teplotě 0,8 liší?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Token se losuje a rozdíly se nabalují"
+    },
+    {
+     "id": "b",
+     "text": "Model se mezi odpověďmi trochu přeučil"
+    },
+    {
+     "id": "c",
+     "text": "Server má pokaždé jinak nastavené hodiny"
+    },
+    {
+     "id": "d",
+     "text": "Druhá odpověď je vždy kratší"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "V každém kroku se losuje. Jakmile se v jednom kroku vybere jiný token, všechny další se počítají z jiného začátku – odpovědi se rozcházejí.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f42a-702a-8000-00000000002a",
+   "type": "mcq-single",
+   "question": "Okno má 200 000 tokenů. Kolik zhruba stran českého textu se vejde?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Stovky stran"
+    },
+    {
+     "id": "b",
+     "text": "Asi pět stran"
+    },
+    {
+     "id": "c",
+     "text": "Desítky tisíc stran"
+    },
+    {
+     "id": "d",
+     "text": "Celá knihovna"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Stránka (1 800 znaků) je česky zhruba 600 tokenů, takže 200 000 tokenů je kolem 300 stran.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f42b-702b-8000-00000000002b",
+   "type": "mcq-single",
+   "question": "Proč hledání podle významu často selže u dotazu „auto, které NENÍ červené“?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Zápor se do vektoru promítne slabě"
+    },
+    {
+     "id": "b",
+     "text": "Model neumí česky, jen anglicky"
+    },
+    {
+     "id": "c",
+     "text": "Červenou barvu nejde popsat vektorem"
+    },
+    {
+     "id": "d",
+     "text": "Kvůli kompresi snímků do formátu WebP"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Vektor dotazu zachytí hlavně „auto“ a „červené“ – a najde právě červená auta. Zápory a počty jsou pro embeddingy těžké.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f42c-702c-8000-00000000002c",
+   "type": "mcq-single",
+   "question": "Proč se embeddingy porovnávají úhlem (kosinem), ne délkou?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Význam nese směr, ne délka"
+    },
+    {
+     "id": "b",
+     "text": "Kosinus se rychleji píše do programu"
+    },
+    {
+     "id": "c",
+     "text": "Délka vektoru je vždy nula"
+    },
+    {
+     "id": "d",
+     "text": "Kvůli zaokrouhlování desetinných čísel"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Délka vektoru závisí spíš na tom, jak „silný“ nebo dlouhý je vstup. O významu rozhoduje směr – proto se vektory normalizují a měří se úhel.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f42d-702d-8000-00000000002d",
+   "type": "mcq-single",
+   "question": "Proč je kompaktace lepší než prosté useknutí začátku konverzace?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Shrnutí si drží podstatné informace"
+    },
+    {
+     "id": "b",
+     "text": "Shrnutí je rychlejší než useknutí"
+    },
+    {
+     "id": "c",
+     "text": "Shrnutí je přesnější než původní text"
+    },
+    {
+     "id": "d",
+     "text": "Shrnutí nestojí vůbec žádné tokeny"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Useknutý začátek je pryč celý. Shrnutí si drží hlavní fakta a rozhodnutí – ztratí jen detaily, a samo stojí nějaké tokeny.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f42e-702e-8000-00000000002e",
+   "type": "true-false",
+   "question": "Úvaha, kterou model napíše při „přemýšlení“, zabírá místo v kontextovém okně a platí se.",
+   "correctAnswer": true,
+   "explanation": "Přemýšlení jsou obyčejné tokeny – zabírají místo v okně a počítají se do ceny. Proto se u jednoduchých úloh vyplatí přemýšlení omezit.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f42f-702f-8000-00000000002f",
+   "type": "mcq-single",
+   "question": "Proč musí dotaz i dokumenty v RAGu zpracovat stejný embeddingový model?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Jinak vektory nejdou porovnat"
+    },
+    {
+     "id": "b",
+     "text": "Kvůli licenčním podmínkám modelů"
+    },
+    {
+     "id": "c",
+     "text": "Jinak se dokumenty nevejdou do okna"
+    },
+    {
+     "id": "d",
+     "text": "Jen kvůli rychlosti, jinak to nevadí"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Každý model má vlastní „mapu významů“. Vektory dvou různých modelů nejde porovnat, i kdyby měly stejný počet čísel.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f430-7030-8000-000000000030",
+   "type": "mcq-single",
+   "question": "Model s teplotou 0 odpovídá pokaždé stejně – a přesto špatně. Proč?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Teplota mění náhodu, ne znalosti"
+    },
+    {
+     "id": "b",
+     "text": "Teplota 0 model úplně vypne"
+    },
+    {
+     "id": "c",
+     "text": "Při teplotě 0 model nepoužívá tokeny"
+    },
+    {
+     "id": "d",
+     "text": "Zmenšilo se mu kontextové okno na nulu"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Teplota jen rozhoduje, jak se z pravděpodobností vybírá. Když má nejpravděpodobnější pokračování chybu, teplota 0 ji zopakuje pokaždé.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f431-7031-8000-000000000031",
+   "type": "true-false",
+   "question": "Z embeddingu jde vždy přesně zrekonstruovat původní text.",
+   "correctAnswer": false,
+   "explanation": "Embedding stlačí text do stovek čísel podle významu – přesné znění se většinou ztratí. Dva různé texty můžou mít skoro stejný vektor.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f432-7032-8000-000000000032",
+   "type": "mcq-single",
+   "question": "Konverzace má 8 000 tokenů a okno 8 192. Proč může odpověď skončit uprostřed věty?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Na odpověď zbývá asi 190 tokenů"
+    },
+    {
+     "id": "b",
+     "text": "Model se z dlouhé konverzace unavil"
+    },
+    {
+     "id": "c",
+     "text": "Uživatel přestal psát a model čeká"
+    },
+    {
+     "id": "d",
+     "text": "Serveru vypršel čas na odpověď"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Odpověď se musí vejít do stejného okna jako konverzace. Když místo dojde, model psát přestane.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f433-7033-8000-000000000033",
+   "type": "mcq-single",
+   "question": "Proč RAG nezaručí, že odpověď bude pravdivá?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Hledání může najít špatné podklady"
+    },
+    {
+     "id": "b",
+     "text": "RAG při hledání model úplně vypne"
+    },
+    {
+     "id": "c",
+     "text": "Podklady jsou vždy zastaralé a neplatné"
+    },
+    {
+     "id": "d",
+     "text": "RAG funguje jen s obrázky, ne s textem"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Hledání může vrátit nesouvisející kousky a model se v nich může splést. RAG chyby zmenší, ale kontrola zdrojů zůstává na nás.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f434-7034-8000-000000000034",
+   "type": "true-false",
+   "question": "Slovo se rozdělí na tokeny vždy stejně, ať stojí kdekoli ve větě.",
+   "correctAnswer": false,
+   "explanation": "Mezera před slovem nebo velké písmeno na začátku věty dají jiné tokeny: „ kočka“, „kočka“ a „Kočka“ můžou být pro model různé kousky.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f435-7035-8000-000000000035",
+   "type": "mcq-single",
+   "question": "Radar u slabého dotazu vracel černé snímky. Proč tyhle „prázdné“ snímky vyhrávaly?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Jsou průměrně blízko skoro všemu"
+    },
+    {
+     "id": "b",
+     "text": "Černá barva má ze všech největší vektor"
+    },
+    {
+     "id": "c",
+     "text": "Model má rád tmavé a tajemné scény"
+    },
+    {
+     "id": "d",
+     "text": "Byly v seriálu nejčastějším záběrem"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Snímek bez obsahu nemíří nikam výrazně, a tak je „trochu podobný“ všemu. Když dotaz nic konkrétního nenajde, vyhraje takový průměr – proto jsme je z hledání vyřadili.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f436-7036-8000-000000000036",
+   "type": "mcq-single",
+   "question": "Proč se ve hře hledalo ve snímcích každé 2 sekundy, ne v každém snímku videa (25 za sekundu)?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Sousední snímky jsou skoro stejné"
+    },
+    {
+     "id": "b",
+     "text": "Model neumí zpracovat víc snímků"
+    },
+    {
+     "id": "c",
+     "text": "Video má jen jeden snímek za 2 sekundy"
+    },
+    {
+     "id": "d",
+     "text": "Kvůli autorským právům k seriálu"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Za 2 sekundy se scéna skoro nezmění. Padesátkrát víc vektorů by stálo výpočet a paměť, a hledání by bylo stejně dobré.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f437-7037-8000-000000000037",
+   "type": "mcq-single",
+   "question": "Co znamená, že model je „autoregresivní“?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Každý token navazuje na předchozí"
+    },
+    {
+     "id": "b",
+     "text": "Sám se opravuje bez pomoci lidí"
+    },
+    {
+     "id": "c",
+     "text": "Učí se během konverzace s vámi"
+    },
+    {
+     "id": "d",
+     "text": "Umí jen opakovat to, co dostal na vstup"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Výstup se vrací jako vstup: každý nově napsaný token se přidá do kontextu a z celého kontextu se počítá další.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f438-7038-8000-000000000038",
+   "type": "mcq-single",
+   "question": "Proč je těžké zjistit, „proč“ model odpověděl zrovna takhle?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Vzniká z miliard čísel najednou"
+    },
+    {
+     "id": "b",
+     "text": "Výrobce to podle zákona musí tajit"
+    },
+    {
+     "id": "c",
+     "text": "Model si své důvody hned maže"
+    },
+    {
+     "id": "d",
+     "text": "Odpovědi ve skutečnosti vybírá člověk"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Rozhodnutí není v pravidlech, která by šlo přečíst, ale ve spolupráci miliard naučených čísel. I mezikroky při přemýšlení jsou jen další text, ne přesný záznam výpočtu.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  }
+ ]
+}
