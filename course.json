@@ -30,7 +30,7 @@
       "embeddingy",
       "detektivka"
     ],
-    "order": "free",
+    "order": "guided",
     "aiGenerated": true
   },
   "sets": [
@@ -49,6 +49,22 @@
     }
   ],
   "outline": [
+    {
+      "kind": "lesson",
+      "id": "01a237cf-13f3-706e-9000-0000000d4ab2",
+      "title": "Jak AI píše a hledá",
+      "goal": "Vysvětlíš, co je token, teplota, kontextové okno a kompaktace, a jak se hledá podle významu.",
+      "steps": [
+        {
+          "kind": "page",
+          "id": "01a237cf-13f4-706f-9000-0000000d69a1",
+          "title": "Přednáška s hlasováním",
+          "page": "01a237cf-13e9-7064-9000-0000000c155c",
+          "audience": "class",
+          "minutes": 35
+        }
+      ]
+    },
     {
       "kind": "lesson",
       "id": "01a237c6-3395-700a-9000-000000013556",
@@ -77,6 +93,22 @@
     },
     {
       "kind": "lesson",
+      "id": "01a237cf-13fd-7078-9000-0000000e8008",
+      "title": "Závěr",
+      "goal": "Zkusíš si vlastní prezentaci s AI.",
+      "steps": [
+        {
+          "kind": "page",
+          "id": "01a237cf-13fe-7079-9000-0000000e9ef7",
+          "title": "Závěr a hodnocení",
+          "page": "01a237cf-13ea-7065-9000-0000000c344b",
+          "audience": "class",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
       "id": "01a237c6-339f-7014-9000-000000026aac",
       "title": "Šifry centrály",
       "goal": "Zopakuješ si tokeny, teplotu, kontext, embeddingy a RAG.",
@@ -94,6 +126,22 @@
           "minutes": 10
         }
       ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "01a237cf-13e9-7064-9000-0000000c155c",
+      "title": "AI pod kapotou – jak AI píše a hledá",
+      "kind": "presentation",
+      "path": "pages/ai-pod-kapotou/index.html",
+      "aiGenerated": true
+    },
+    {
+      "id": "01a237cf-13ea-7065-9000-0000000c344b",
+      "title": "AI pod kapotou – závěr",
+      "kind": "presentation",
+      "path": "pages/zaver/index.html",
+      "aiGenerated": true
     }
   ]
 }

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI pod kapotou – závěr</title>
+<script type="application/oqse-manifest+json">
+{ "version": "1.0", "id": "https://memizy.com/courses/ai-pod-kapotou/zaver", "appName": "AI pod kapotou – závěr", "pluginVersion": "1.0.0",
+  "appSpecific": { "memizy": { "protocol": "1.1", "set": "none",
+    "modes": { "solo": {}, "multiplayer": { "players": { "min": 0, "max": 100 }, "hostAs": ["presenter"], "lateJoin": true } } } } }
+</script>
+<style>
+/*
+ * AI pod kapotou – the seminar's slides (LECTURE.md): how a language model writes, how AI
+ * searches by meaning. Every slide is one sentence or one picture for a projector (main text
+ * from ~3 % of the width); the phones vote, type and pull sliders, and the board shows the
+ * class. Live parts run on the teacher's computer through the App's model store (ai.tokenize,
+ * ai.embed). Without the SDK it is a plain page of slides one under another.
+ */
+:root {
+  --night: #0a0f24; --night2: #111a3a; --ink: #f3f5ff; --muted: #a3acd0; --faint: #6d77a3;
+  --orange: #ff7a00; --amber: #ffb547; --line: rgba(255,255,255,.10); --card: rgba(255,255,255,.045);
+  --mint: #35d49a; --sky: #6ea8ff; --red: #ff5a6e; --violet: #b18cff;
+  font-family: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--night); color: var(--ink); }
+body { overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+section[data-slide] {
+  position: relative; min-height: 100vh; padding: 6vh 7vw 8vh; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 3vh;
+  background:
+    radial-gradient(900px 600px at 92% -12%, rgba(255,122,0,.16), transparent 62%),
+    radial-gradient(800px 600px at -8% 112%, rgba(110,168,255,.10), transparent 60%),
+    linear-gradient(180deg, var(--night), var(--night2));
+}
+section > * { position: relative; z-index: 1; }
+h1, h2, h3, p { margin: 0; }
+.kicker { font-size: clamp(14px, 2vw, 36px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); display: flex; align-items: center; gap: .8em; }
+.kicker::before { content: ""; width: 2.2em; height: 3px; background: linear-gradient(90deg, var(--orange), transparent); }
+.say { font-size: clamp(30px, 5.4vw, 104px); line-height: 1.08; font-weight: 850; letter-spacing: -.03em; text-wrap: balance; }
+.say.m { font-size: clamp(26px, 4.2vw, 84px); }
+.say .dim { color: var(--muted); }
+.hl { color: var(--orange); }
+.grad { background: linear-gradient(90deg, var(--amber), var(--orange) 60%, #ff4d6d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card { border-radius: 1.4vw; background: var(--card); border: 1px solid var(--line); padding: 2vw 2.2vw; }
+.lab { font-size: clamp(13px, 1.8vw, 34px); color: var(--muted); }
+.big { font-size: clamp(18px, 2.8vw, 54px); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: start; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* bars: the class against the model */
+.bars { display: grid; gap: .6vw; }
+.bar { display: grid; grid-template-columns: minmax(0, 11em) 1fr 3.2em; align-items: center; gap: .8vw; font-size: clamp(14px, 2.1vw, 40px); }
+.bar .w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.bar .track { height: 1.5em; border-radius: .4em; background: rgba(255,255,255,.07); overflow: hidden; }
+.bar .fill { height: 100%; border-radius: .4em; background: linear-gradient(90deg, var(--orange), var(--amber)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.bar.model .fill { background: linear-gradient(90deg, var(--sky), var(--violet)); }
+.bar .p { text-align: right; color: var(--muted); }
+.blank { display: inline-block; min-width: 3.5em; border-bottom: .08em solid var(--amber); }
+.btn-b { font: inherit; font-size: clamp(14px, 1.7vw, 30px); padding: .5em 1.1em; border-radius: .6em; border: 0; background: var(--amber); color: #111; font-weight: 800; cursor: pointer; }
+
+/* tokens */
+.toks { display: flex; flex-wrap: wrap; gap: .25em; font-size: clamp(18px, 3vw, 58px); font-weight: 750; }
+.toks span { padding: .08em .22em; border-radius: .25em; white-space: pre; }
+.toks span:nth-child(5n+1) { background: rgba(255,122,0,.35); }
+.toks span:nth-child(5n+2) { background: rgba(110,168,255,.35); }
+.toks span:nth-child(5n+3) { background: rgba(53,212,154,.32); }
+.toks span:nth-child(5n+4) { background: rgba(177,140,255,.35); }
+.toks span:nth-child(5n+5) { background: rgba(255,90,110,.32); }
+.toklist { display: grid; gap: 1vw; }
+.toklist .row { display: flex; align-items: center; gap: 1.2vw; }
+.toklist .n { font-size: clamp(16px, 2.4vw, 46px); color: var(--amber); font-weight: 800; min-width: 2.2em; text-align: right; }
+.toklist .who { font-size: clamp(12px, 1.4vw, 26px); color: var(--faint); min-width: 7em; }
+
+/* temperature: the class's sentences */
+.temps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; }
+.temps .col h3 { font-size: clamp(16px, 2.2vw, 42px); margin-bottom: .6vw; }
+.temps .col p { font-size: clamp(12px, 1.45vw, 28px); padding: .45em .6em; border-radius: .5em; background: var(--card); border: 1px solid var(--line); margin-bottom: .45vw; }
+
+/* the conversation and the window */
+.chat { display: grid; gap: .8vw; max-width: 60vw; }
+.chat .m { font-size: clamp(14px, 1.9vw, 36px); padding: .5em .8em; border-radius: .7em; background: var(--card); border: 1px solid var(--line); opacity: 0; animation: in .5s forwards; }
+.chat .m.ai { justify-self: end; background: rgba(110,168,255,.12); }
+.play .chat .m.read { animation: in .5s forwards, read 2.4s 1.2s infinite; }
+@keyframes in { to { opacity: 1; } }
+@keyframes read { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 .2em var(--amber); } }
+.strip { position: relative; display: flex; gap: .3vw; overflow: hidden; padding: 1vw 0; }
+.strip i { flex: 0 0 2.2vw; height: 3vw; border-radius: .3vw; background: rgba(255,255,255,.12); }
+.strip .win { position: absolute; top: 0; bottom: 0; left: 0; width: 46%; border: .3vw solid var(--amber); border-radius: .8vw; box-shadow: 0 0 2vw rgba(255,181,71,.35); }
+.play .strip .win { animation: slide 6s ease-in-out infinite alternate; }
+@keyframes slide { to { left: 54%; } }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: .8vw; }
+.facts p { font-size: clamp(13px, 1.9vw, 36px); padding: .45em .7em; border-radius: .5em; background: var(--card); border: 1px solid var(--line); }
+.facts p.kept { border-color: var(--mint); background: rgba(53,212,154,.14); }
+.facts p.lost { opacity: .45; text-decoration: line-through; }
+.steps p { font-size: clamp(18px, 3vw, 58px); font-weight: 700; opacity: 0; }
+.play .steps p { animation: in .6s forwards; }
+.play .steps p:nth-child(2) { animation-delay: 1.2s; } .play .steps p:nth-child(3) { animation-delay: 2.4s; } .play .steps p:nth-child(4) { animation-delay: 3.6s; }
+
+/* polls: large on the board */
+[data-poll] .mz-pres-res { width: 100%; font-size: clamp(16px, 2.4vw, 46px); gap: .32em; }
+[data-poll] .mz-pres-row { grid-template-columns: minmax(0, 1fr) 2.4em; gap: .5em; }
+[data-poll] .mz-pres-barbg { height: auto; min-height: 1.9em; border-radius: .4em; background: rgba(255,255,255,.08); }
+[data-poll] .mz-pres-barlabel { padding: .3em .6em; }
+[data-poll] .mz-pres-barfill { transition: width .6s cubic-bezier(.2,.8,.2,1); background: linear-gradient(90deg, var(--orange), var(--amber)); }
+
+/* phones */
+.phone-card { display: grid; gap: 10px; padding: 18px; border-radius: 16px; background: #fff; color: #14171c; box-shadow: 0 4px 16px rgb(0 0 0 / .1); }
+.phone-card b { font-size: 20px; }
+.phone-card .field { width: 100%; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 1px solid #d9dce3; }
+.phone-card .go { font-size: 18px; min-height: 48px; border: 0; border-radius: 12px; background: #ff9a1f; color: #111; font-weight: 800; cursor: pointer; }
+.phone-card .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.phone-card .row button { min-height: 56px; border-radius: 12px; border: 2px solid #e3e5ea; background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.phone-card .row button.on { border-color: #ff9a1f; background: #fff4e6; }
+.phone-card .toks { font-size: 22px; }
+.phone-card .toks span:nth-child(5n+1) { background: #ffd9b3; } .phone-card .toks span:nth-child(5n+2) { background: #cfe0ff; }
+.phone-card .toks span:nth-child(5n+3) { background: #c8f3e2; } .phone-card .toks span:nth-child(5n+4) { background: #e5dbff; } .phone-card .toks span:nth-child(5n+5) { background: #ffd1d8; }
+.phone-card .muted { color: #5b6470; }
+</style>
+<style>
+.cta { display: block; text-align: center; text-decoration: none; font-size: 18px; min-height: 48px; line-height: 48px; border-radius: 12px; background: #ff9a1f; color: #111; font-weight: 800; }
+</style>
+</head>
+<body>
+<!-- The end of the seminar, after the game: try it yourselves (only with time to spare), and the feedback. -->
+<section data-slide="made">
+  <div class="kicker">Jak tohle vzniklo</div>
+  <h2 class="say">Tuhle prezentaci i hru jsem udělal <span class="grad">s AI</span>.</h2>
+  <p class="big" style="color:var(--muted)">Až budete ve škole prezentovat, zkuste to taky – na mobilu teď hned.</p>
+</section>
+
+<section data-slide="feedback">
+  <h2 class="say m">Jak se vám to líbilo?</h2>
+  <div class="cols"><div data-poll="stars"></div><div data-poll="best"></div></div>
+</section>
+
+<section data-slide="thanks">
+  <h2 class="say">Díky!</h2>
+  <p class="big" style="color:var(--muted)">memizy.com</p>
+</section>
+
+<script type="module">
+import { definePresentation } from 'https://cdn.jsdelivr.net/npm/@memizy/plugin-sdk@1';
+definePresentation({
+  polls: {
+    stars: { question: 'Jak se vám seminář líbil?', options: ['⭐⭐⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐', '⭐⭐', '⭐'] },
+    best: { question: 'Co bylo nejzajímavější?', options: ['Tokeny a další slovo', 'Teplota', 'Kontext a kompaktace', 'Vektory a hledání', 'Detektivka'] },
+  },
+  phone: {
+    made: (ui) => ui.html`<div class="phone-card"><b>Vytvořte si prezentaci</b><span class="muted">Napište téma, které znáte – AI z něj za pár vteřin udělá prezentaci s anketou a simulací.</span>
+      <a class="cta" href="https://memizy.com/app/presentation?ref=juk-ostrava" target="_blank" rel="noopener">Vytvořit prezentaci</a><span class="muted" style="font-size:13px">Zdarma, bez registrace</span></div>`,
+    thanks: (ui) => ui.html`<div class="phone-card"><b>Díky, že jste hráli!</b><span class="muted">memizy.com</span></div>`,
+  },
+});
+</script>
+</body>
+</html>
