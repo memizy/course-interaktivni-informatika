@@ -31,9 +31,13 @@ the last part of the seminar).
    - *brief* – the board tells the chapter and shows the task (also on the phones);
    - *hunt* – teams search and answer; the round ends by time or by the teacher;
    - *debrief* – the right answer with its scene, the order, the ranking of countries.
-   - **Chapter 4: the radar is down** ("the enemy jams the signal") – only the archive.
 4. **The final** – the winner, the ranking, the ending, and the class's own numbers: how
-   long a chapter took with the radar and without it.
+   many clues were found and how fast, how many questions the radar took (each one through
+   every frame), and how long the series would take by hand.
+
+No chapter turns the radar off (owner, 2026-12-02): one episode by hand against the radar over
+the whole series would not be a fair comparison; the archive of 96 episodes is always there,
+and whoever tries it learns the difference themselves.
 
 ## How a team finds things
 
@@ -42,8 +46,7 @@ the last part of the seminar).
   App's model store) and compares it with every frame of the series (a frame every 2 s,
   ~11 000; their vectors computed beforehand by `tools/`). The best frames go back to that
   player only (`playerView`). A tap shows the scene around a frame as a flip-book.
-- **Archive** – browsing: the episodes and their frames in order. Always there; the only tool
-  in chapter 4.
+- **Archive** – browsing: the episodes and their frames in order. Always there.
 
 ## Scoring – "vodítka"
 
