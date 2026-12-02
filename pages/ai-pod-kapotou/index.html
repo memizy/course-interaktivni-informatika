@@ -218,6 +218,52 @@ h1, h2, h3, p { margin: 0; }
   </div>
 </section>
 
+
+<!-- ================= Part 2 – how AI searches ================= -->
+<section data-slide="video">
+  <div class="kicker">Část 2</div>
+  <h2 class="say">Jak najít video, <span class="hl">když v něm nejsou slova?</span></h2>
+</section>
+
+<section data-slide="arrows">
+  <h2 class="say m">Význam jde zapsat jako <span class="grad">šipku</span>.</h2>
+  <svg viewBox="0 0 600 340" style="width:min(70vw,1100px)" aria-hidden="true">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+    <g stroke-width="5" fill="none">
+      <line x1="60" y1="300" x2="330" y2="80" stroke="#ff7a00" color="#ff7a00" marker-end="url(#ah)"/>
+      <line x1="60" y1="300" x2="370" y2="120" stroke="#ffb547" color="#ffb547" marker-end="url(#ah)"/>
+      <line x1="60" y1="300" x2="540" y2="270" stroke="#6ea8ff" color="#6ea8ff" marker-end="url(#ah)"/>
+    </g>
+    <g font-size="30" font-weight="800" fill="#f3f5ff"><text x="290" y="65">kočka</text><text x="380" y="118">pes</text><text x="480" y="250">auto</text></g>
+  </svg>
+  <p class="lab">Zjednodušeně ve 2D. Model, který bude hledat ve hře, používá 768 čísel.</p>
+</section>
+
+<section data-slide="angle">
+  <div class="kicker">Natočte svou šipku</div>
+  <h2 class="say m">Podobný význam = <span class="hl">podobný směr.</span></h2>
+  <div class="cols">
+    <svg id="fan" viewBox="-20 -320 340 340" style="width:min(36vw,620px)" aria-hidden="true"></svg>
+    <div><p class="lab">Kosinus úhlu ke „kočce“</p><p class="say num" id="cos-avg">–</p><p class="lab">1 = stejný směr · 0 = kolmo · −1 = opačně</p></div>
+  </div>
+</section>
+
+<section data-slide="tokens-cost">
+  <h2 class="say m">Proč to všechno nedat ChatGPT?</h2>
+  <p class="say m"><span class="hl num">11 600 snímků</span> × ~100 tokenů = <span class="grad">přes milion tokenů</span>.</p>
+  <p class="big" style="color:var(--muted)">Do okna se nevejdou – a i kdyby, stálo by to hodně.</p>
+</section>
+
+<section data-slide="rag">
+  <h2 class="say">Nejdřív <span class="hl">najít</span>, pak <span class="hl">číst</span>. <span class="grad">= RAG</span></h2>
+</section>
+
+<section data-slide="game">
+  <div class="kicker">Přísně tajné</div>
+  <h2 class="say">Operace 2007</h2>
+  <p class="big" style="color:var(--muted)">Ve dvojicích. Vyberte si zemi.</p>
+</section>
+
 <!-- Real next-token probabilities of a small open base model (tools/next_token.py). -->
 <script type="application/json" id="next-token">null</script>
 
@@ -346,6 +392,12 @@ definePresentation({
     window: phoneMsg('Sledujte plátno', 'Co se nevejde do okna, model nevidí.'),
     forgot: phoneMsg('Sledujte plátno', 'Co nebylo ve shrnutí, model už neví.'),
     paper: phoneMsg('Sledujte plátno', 'Mezikroky pomáhají – i modelu.'),
+    video: phoneMsg('Sledujte plátno', 'Ve videu nejsou slova – jen obraz.'),
+    arrows: phoneMsg('Sledujte plátno', 'Podobné věci = podobné šipky.'),
+    angle: (ui) => ui.html`<div class="phone-card"><b>Natočte šipku</b><span class="muted">Co nejblíž ke „kočce“ – nebo schválně opačně.</span><div class="angle-box" data-keep></div></div>`,
+    'tokens-cost': phoneMsg('Sledujte plátno', 'Celý seriál by se do okna nevešel.'),
+    rag: phoneMsg('Sledujte plátno', 'Najít, pak číst.'),
+    game: phoneMsg('Připravte se', 'Za chvíli si vyberete zemi.'),
   },
   actions: {
     word(state, p, ctx) {
@@ -362,6 +414,10 @@ definePresentation({
       const x = { w: p.w, n: Number(p.n) || 0, pieces: p.pieces.slice(0, 40).map(([t, c]) => [String(t).slice(0, 24), Number(c) || 1]) };
       if (p.pid) { if (state.data.tokw?.[p.pid]?.w === p.w) (state.data.tokp ??= {})[p.pid] = x; }
       else (state.data.examples ??= {})[p.w] = x;
+    },
+    angle(state, p, ctx) {
+      const a = Math.round(Number(p?.a));
+      if (ctx.playerId && Number.isFinite(a)) (state.data.angles ??= {})[ctx.playerId] = Math.max(0, Math.min(180, a));
     },
     temp(state, p, ctx) {
       if (!ctx.playerId || !TEMP || !TEMPS.includes(p?.t)) return;
@@ -384,8 +440,46 @@ definePresentation({
   },
 });
 
+// The angle slide: "kočka" points at 60°; each phone turns its own arrow (0–180°).
+const CAT = 60;
+const rad = (d) => (d * Math.PI) / 180;
+function showFan(state) {
+  const svg = document.getElementById('fan');
+  const angles = Object.values(state.data.angles ?? {});
+  const arrow = (d, color, w) => `<line x1="0" y1="0" x2="${(280 * Math.cos(rad(d))).toFixed(1)}" y2="${(-280 * Math.sin(rad(d))).toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+  svg.innerHTML = angles.map((d) => arrow(d, 'rgba(110,168,255,.55)', 4)).join('') + arrow(CAT, '#ff7a00', 9) + `<text x="${(300 * Math.cos(rad(CAT))).toFixed(0)}" y="${(-300 * Math.sin(rad(CAT))).toFixed(0)}" fill="#ff7a00" font-size="28" font-weight="800">kočka</text>`;
+  const avg = angles.length ? angles.reduce((a, d) => a + Math.cos(rad(d - CAT)), 0) / angles.length : null;
+  document.getElementById('cos-avg').textContent = avg === null ? '–' : avg.toFixed(2).replace('.', ',');
+}
+
+// A phone's own arrow: a slider and its cosine, reported at most four times a second.
+let angleSent = null, angleAt = 0, angleTimer = 0;
+function mountAngle() {
+  for (const box of document.querySelectorAll('.angle-box:not([data-built])')) {
+    box.dataset.built = '1';
+    box.innerHTML = `<svg viewBox="-20 -170 200 180" style="width:100%"><line class="cat" x1="0" y1="0" stroke="#ff7a00" stroke-width="6" stroke-linecap="round"/><line class="me" x1="0" y1="0" stroke="#3b6fd8" stroke-width="6" stroke-linecap="round"/></svg>
+      <input type="range" min="0" max="180" value="150" style="width:100%" aria-label="Úhel šipky"><p class="muted" style="margin:0">kosinus: <b class="c"></b></p>`;
+    const range = box.querySelector('input'), me = box.querySelector('.me'), cat = box.querySelector('.cat'), c = box.querySelector('.c');
+    cat.setAttribute('x2', 150 * Math.cos(rad(CAT))); cat.setAttribute('y2', -150 * Math.sin(rad(CAT)));
+    const draw = (report) => {
+      const d = Number(range.value);
+      me.setAttribute('x2', 150 * Math.cos(rad(d))); me.setAttribute('y2', -150 * Math.sin(rad(d)));
+      c.textContent = Math.cos(rad(d - CAT)).toFixed(2).replace('.', ',');
+      if (!report) return; // the starting position is not the person's choice
+      const send = () => { angleTimer = 0; if (angleSent !== d && uiNow?.view === 'controller') { angleSent = d; angleAt = Date.now(); uiNow.act('angle', { a: d }); } };
+      clearTimeout(angleTimer);
+      const wait = 250 - (Date.now() - angleAt);
+      if (wait <= 0) send(); else angleTimer = setTimeout(send, wait);
+    };
+    range.addEventListener('input', () => draw(true));
+    draw(false);
+  }
+}
+new MutationObserver(mountAngle).observe(document.body, { childList: true, subtree: true });
+
 function onUpdateAll(state, ui) {
   if (ui.view === 'controller') return;
+  showFan(state);
   showGuess(state);
   showTokens(state);
   showTemps(state);

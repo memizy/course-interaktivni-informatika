@@ -103,6 +103,21 @@ try {
   await next(); // think
   await next(); // paper
   check('the last slide of part 1 is shown', await board.getByText('psaní na papír').isVisible());
+
+  await next(); // video
+  await next(); // arrows
+  await next(); // angle
+  await p1.locator('.angle-box input[type=range]').fill('60');
+  await p2.locator('.angle-box input[type=range]').fill('150');
+  await page.waitForTimeout(800);
+  const cos = await board.locator('#cos-avg').innerText();
+  check('the board averages the cosines of the phones to "kočka" (1 and 0 → 0,50)', cos === '0,50', cos);
+  check('a phone shows its own cosine', (await p1.locator('.angle-box .c').innerText()) === '1,00');
+  await shot(page, 'deck-5-angle.png');
+  await next(); // tokens-cost
+  await next(); // rag
+  await next(); // game
+  check('the deck ends with the title of the game', await board.getByText('Operace 2007').isVisible());
   check('no errors on any slide', errors.length === 0, errors.join(' | ').slice(0, 600));
 } catch (error) {
   check('the test ran to the end', false, error.message.split('\n')[0]);
