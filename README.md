@@ -8,8 +8,16 @@ by meaning. Content is in Czech.
 
 ## Layout
 
-- `tools/` – scripts that build the game's data from the source video (run on the author's
-  computer; the video itself is not in this repository).
+- `course.json` – the course (OQSEC 1.0): the game for a class, the ciphers to practise alone.
+  Add it in Memizy: Kurzy → "Kurz z GitHubu" with this repository's address.
+- `game/` – the detective game "Operace 2007" (`index.html`, rules in [GAME.md](GAME.md)) and
+  its data: `frames/` (a frame every 2 s of the series, 160×120 WebP) and `data/` (their SigLIP 2
+  base vectors), built by `tools/build_game_data.py`.
+- `sets/sifry/` – the game's ciphers: 56 questions about the seminar (`tools/make_quiz.py`).
+- `tools/` – the scripts (run on the author's computer; the video itself is not in this
+  repository): `index_frames.py` (frames and vectors of every episode), `build_game_data.py`,
+  `search_test.mjs` + `results_sheet.py` (search as the App does, a picture of the results),
+  `e2e/game.e2e.mjs` (the game in a browser: `cd tools && bun install && node e2e/game.e2e.mjs`).
 
 ## Third-party material
 

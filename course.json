@@ -1,0 +1,99 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/@memizy/oqse@1/schemas/oqse-course-v1.0.json",
+  "version": "1.0",
+  "meta": {
+    "id": "01a237c6-338c-7001-9000-000000001eef",
+    "language": "cs",
+    "title": "AI pod kapotou",
+    "description": "Jak jazykový model píše a jak AI hledá podle významu – a detektivka Operace 2007, ve které třída prohledává celý seriál podle popisu. Seminář pro středoškoláky, stačí mobil.",
+    "goals": [
+      "Vysvětlit, co je token a jak model vybírá další",
+      "Říct, co je kontextové okno a kompaktace",
+      "Vysvětlit, jak se význam zapíše jako vektor a jak se podle něj hledá",
+      "Poznat, kdy hledání podle významu (RAG) porazí ruční procházení"
+    ],
+    "createdAt": "2026-12-02T18:30:00Z",
+    "updatedAt": "2026-12-02T18:30:00Z",
+    "author": {
+      "name": "Ladislav Nagy",
+      "url": "https://memizy.com"
+    },
+    "levels": [
+      "upper-secondary",
+      "adult"
+    ],
+    "subject": "Informatika",
+    "tags": [
+      "AI",
+      "jazykové modely",
+      "RAG",
+      "embeddingy",
+      "detektivka"
+    ],
+    "order": "free",
+    "aiGenerated": true
+  },
+  "sets": [
+    {
+      "id": "01a2377b-f400-7000-8000-000000000000",
+      "title": "AI pod kapotou – šifry centrály",
+      "path": "sets/sifry/index.json"
+    }
+  ],
+  "games": [
+    {
+      "id": "https://memizy.com/courses/ai-pod-kapotou/operace-2007",
+      "title": "Operace 2007",
+      "path": "game/index.html",
+      "aiGenerated": true
+    }
+  ],
+  "outline": [
+    {
+      "kind": "lesson",
+      "id": "01a237c6-3395-700a-9000-000000013556",
+      "title": "Operace 2007",
+      "goal": "Najdete agentku Dawn dřív než ostatní země – hledáním podle významu v celém seriálu.",
+      "steps": [
+        {
+          "kind": "practise",
+          "id": "01a237c6-3396-700b-9000-000000015445",
+          "title": "Detektivka pro celou třídu",
+          "sets": [
+            {
+              "set": "01a2377b-f400-7000-8000-000000000000"
+            }
+          ],
+          "game": {
+            "id": "https://memizy.com/courses/ai-pod-kapotou/operace-2007",
+            "settings": {
+              "chapterMinutes": 5
+            }
+          },
+          "audience": "class",
+          "minutes": 45
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "01a237c6-339f-7014-9000-000000026aac",
+      "title": "Šifry centrály",
+      "goal": "Zopakuješ si tokeny, teplotu, kontext, embeddingy a RAG.",
+      "steps": [
+        {
+          "kind": "practise",
+          "id": "01a237c6-33a0-7015-9000-00000002899b",
+          "title": "Šifry na procvičení",
+          "sets": [
+            {
+              "set": "01a2377b-f400-7000-8000-000000000000"
+            }
+          ],
+          "mode": "quiz",
+          "minutes": 10
+        }
+      ]
+    }
+  ]
+}
