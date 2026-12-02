@@ -8,7 +8,10 @@ import { LocalSession, loadPluginFromHtml, mountPlugin, type ServiceHandler } fr
 
 declare global {
   interface Window {
-    runGame(html: string, options: { players: { id: string; name: string }[]; settings: Record<string, unknown>; noSet?: boolean }): Promise<void>;
+    runGame(html: string, options: { players: { id: string; name: string }[]; settings: Record<string, unknown>; noSet?: boolean; set?: unknown; boardWidth?: number; phoneWidth?: number }): Promise<void>;
+    /** In the preview (tools/preview.mjs) the real models run in Node behind these. */
+    nodeEmbed?: (texts: string[]) => Promise<number[][]>;
+    nodeTokenize?: (text: string) => Promise<{ count: number; ids: number[]; pieces: { text: string; count: number }[] }>;
     sessionEvents: string[];
     embedCalls: number;
   }
@@ -21,6 +24,7 @@ const DIM = 8;
 const embed: ServiceHandler = async (payload) => {
   const request = payload as { op?: string; texts?: string[] };
   if (request.op === 'status') return { ready: true, progress: 1, error: null };
+  if (window.nodeEmbed) return { model: 'siglip2-base-text', dim: 768, vectors: await window.nodeEmbed(request.texts ?? []) };
   window.embedCalls++;
   await new Promise((resolve) => setTimeout(resolve, 200));
   return {
@@ -35,6 +39,7 @@ const tokenize: ServiceHandler = async (payload) => {
   const request = payload as { op?: string; text?: string };
   if (request.op === 'status') return { ready: true, progress: 1, error: null };
   const text = request.text ?? '';
+  if (window.nodeTokenize) return { model: 'gpt-4o-tokenizer', ...(await window.nodeTokenize(text)) };
   const pieces = (text.match(/[\s\S]{1,3}/g) ?? []).map((t) => ({ text: t, count: 1 }));
   return { model: 'gpt-4o-tokenizer', count: pieces.length, ids: pieces.map((_, i) => i), pieces };
 };
@@ -58,19 +63,19 @@ const quizSet = {
   items: [question(1, 1, 'Lehká A?', 'Ano A', 'Ne A'), question(2, 1, 'Lehká B?', 'Ano B', 'Ne B'), question(3, 2, 'Střední?', 'Ano C', 'Ne C'), question(4, 3, 'Těžká?', 'Ano D', 'Ne D')],
 };
 
-window.runGame = async (html, { players: list, settings, noSet }) => {
+window.runGame = async (html, { players: list, settings, noSet, set, boardWidth = 1280, phoneWidth = 380 }) => {
   const loaded = loadPluginFromHtml(html);
   if (!loaded.success) throw new Error(loaded.errors.join('; '));
   const players = list.map((p) => ({ ...p, isHost: false, connected: true }));
-  const session = new LocalSession({ plugin: loaded.plugin, set: (noSet ? { ...quizSet, items: [] } : quizSet) as never, mode: 'multiplayer', hostAs: 'presenter', players, settings, locale: 'cs', services: { 'ai.embed': embed, 'ai.tokenize': tokenize } });
+  const session = new LocalSession({ plugin: loaded.plugin, set: (set ?? (noSet ? { ...quizSet, items: [] } : quizSet)) as never, mode: 'multiplayer', hostAs: 'presenter', players, settings, locale: 'cs', services: { 'ai.embed': embed, 'ai.tokenize': tokenize } });
   session.on((e) => window.sessionEvents.push(e.type === 'pluginError' || e.type === 'rejected' ? `${e.type}:${JSON.stringify(e).slice(0, 400)}` : e.type));
   const app = document.getElementById('app')!;
   app.style.display = 'grid';
-  app.style.gridTemplateColumns = `1280px repeat(${players.length}, 380px)`;
+  app.style.gridTemplateColumns = `${boardWidth}px repeat(${players.length}, ${phoneWidth}px)`;
   for (const address of ['board', ...players.map((p) => p.id)]) {
     const box = document.createElement('div');
     box.id = 'dev-' + address;
-    box.style.height = address === 'board' ? '720px' : '1100px';
+    box.style.height = address === 'board' ? `${Math.round((boardWidth * 9) / 16)}px` : '1100px';
     box.style.borderRight = '2px solid #000';
     app.appendChild(box);
     await mountPlugin(session, address, box);
