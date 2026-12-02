@@ -8,6 +8,7 @@
 { "version": "1.0", "id": "https://memizy.com/courses/ai-pod-kapotou/prednaska", "appName": "AI pod kapotou", "pluginVersion": "1.0.0",
   "appSpecific": { "memizy": { "protocol": "1.1", "set": "none",
     "services": ["ai.tokenize", "ai.embed"],
+    "settings": [{ "id": "dataUrl", "type": "text", "label": { "cs": "Adresa dat hry (snímky)", "en": "Address of the game's data (frames)" }, "default": "https://gh.memizy.com/gh/memizy/course-ai-pod-kapotou@DATA_COMMIT/game/" }],
     "modes": { "solo": {}, "multiplayer": { "players": { "min": 0, "max": 100 }, "hostAs": ["presenter"], "lateJoin": true } } } } }
 </script>
 <style>
@@ -98,6 +99,14 @@ h1, h2, h3, p { margin: 0; }
 .steps p { font-size: clamp(18px, 3vw, 58px); font-weight: 700; opacity: 0; }
 .play .steps p { animation: in .6s forwards; }
 .play .steps p:nth-child(2) { animation-delay: 1.2s; } .play .steps p:nth-child(3) { animation-delay: 2.4s; } .play .steps p:nth-child(4) { animation-delay: 3.6s; }
+
+/* the map of frames */
+.map { position: relative; height: 60vh; margin: 0 2vw; }
+.map img { position: absolute; width: 3.4vw; aspect-ratio: 4 / 3; object-fit: cover; transform: translate(-50%, -50%); border-radius: .3vw; opacity: .8; transition: all .4s; }
+.map img.hit { width: 9vw; z-index: 5; opacity: 1; outline: .3vw solid var(--amber); box-shadow: 0 0 2vw rgba(0,0,0,.6); }
+.map .tag { position: absolute; z-index: 6; transform: translate(-50%, 4.2vw); font-size: clamp(11px, 1.3vw, 24px); font-weight: 800; background: var(--amber); color: #111; padding: .15em .5em; border-radius: .4em; white-space: nowrap; }
+.phone-card .hits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.phone-card .hits img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 
 /* polls: large on the board */
 [data-poll] .mz-pres-res { width: 100%; font-size: clamp(16px, 2.4vw, 46px); gap: .32em; }
@@ -248,6 +257,13 @@ h1, h2, h3, p { margin: 0; }
   </div>
 </section>
 
+<section data-slide="map">
+  <div class="kicker">Napište, co chcete najít</div>
+  <h2 class="say m">Mapa seriálu <span class="hl">podle významu</span>.</h2>
+  <div class="map" id="map"></div>
+  <p class="lab" id="map-note"></p>
+</section>
+
 <section data-slide="tokens-cost">
   <h2 class="say m">Proč to všechno nedat ChatGPT?</h2>
   <p class="say m"><span class="hl num">11 600 snímků</span> × ~100 tokenů = <span class="grad">přes milion tokenů</span>.</p>
@@ -264,6 +280,8 @@ h1, h2, h3, p { margin: 0; }
   <p class="big" style="color:var(--muted)">Ve dvojicích. Vyberte si zemi.</p>
 </section>
 
+<!-- ~500 frames of the game's series laid out by meaning, with their vectors (tools/build_map.py). -->
+<script type="application/json" id="frame-map">null</script>
 <!-- Real next-token probabilities of a small open base model (tools/next_token.py). -->
 <script type="application/json" id="next-token">null</script>
 
@@ -271,6 +289,23 @@ h1, h2, h3, p { margin: 0; }
 import { definePresentation } from 'https://cdn.jsdelivr.net/npm/@memizy/plugin-sdk@1';
 
 const NT = JSON.parse(document.getElementById('next-token').textContent);
+const MAP = JSON.parse(document.getElementById('frame-map').textContent);
+let MAPV = null; // the map's vectors, decoded on the board
+function mapVectors() {
+  if (MAPV || !MAP) return MAPV;
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  MAPV = { scales: new Float32Array(b64(MAP.scales).buffer), data: new Int8Array(b64(MAP.data).buffer) };
+  return MAPV;
+}
+/** The map's frames nearest to a text's vector (their indices). */
+function nearest(vector, k = 3) {
+  const { scales, data } = mapVectors();
+  const dim = MAP.dim;
+  const sims = MAP.frames.map((_, r) => { let d = 0; for (let i = 0; i < dim; i++) d += data[r * dim + i] * vector[i]; return d * scales[r]; });
+  return [...sims.keys()].sort((a, b) => sims[b] - sims[a]).slice(0, k);
+}
+let DATA = '';
+const thumb = (e, s) => `${DATA}frames/${e}/${String(s).padStart(4, '0')}.webp`;
 const GUESS = NT?.trees?.[0] ?? null;      // "Na Matfyzu se nejvíc"
 const TEMP = NT?.trees?.[1] ?? GUESS;       // the temperature slide's sentence
 const TEMPS = [0, 0.7, 1.2, 2];
@@ -395,6 +430,12 @@ definePresentation({
     video: phoneMsg('Sledujte plátno', 'Ve videu nejsou slova – jen obraz.'),
     arrows: phoneMsg('Sledujte plátno', 'Podobné věci = podobné šipky.'),
     angle: (ui) => ui.html`<div class="phone-card"><b>Natočte šipku</b><span class="muted">Co nejblíž ke „kočce“ – nebo schválně opačně.</span><div class="angle-box" data-keep></div></div>`,
+    map: (ui) => {
+      const mine = last?.data?.found?.[ui.self?.id];
+      return ui.html`<div class="phone-card"><b>Co chcete v seriálu najít?</b><span class="muted">Popište scénu – třeba „muž na pláži u moře“.</span>
+        <form data-act="look"><input class="field" name="q" maxlength="80" placeholder="popis scény" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Hledat</button></form>
+        ${mine ? ui.html`<span class="muted">Nejblíž k „${mine.q}“:</span><div class="hits">${mine.idx.map((i) => ui.html`<img src="${thumb(MAP.frames[i][0], MAP.frames[i][1])}" alt="">`)}</div>` : ''}</div>`;
+    },
     'tokens-cost': phoneMsg('Sledujte plátno', 'Celý seriál by se do okna nevešel.'),
     rag: phoneMsg('Sledujte plátno', 'Najít, pak číst.'),
     game: phoneMsg('Připravte se', 'Za chvíli si vyberete zemi.'),
@@ -415,6 +456,14 @@ definePresentation({
       if (p.pid) { if (state.data.tokw?.[p.pid]?.w === p.w) (state.data.tokp ??= {})[p.pid] = x; }
       else (state.data.examples ??= {})[p.w] = x;
     },
+    look(state, p, ctx) {
+      const q = String(p?.q ?? '').trim().slice(0, 80);
+      if (ctx.playerId && q && MAP) (state.data.looks ??= {})[ctx.playerId] = { q };
+    },
+    found(state, p, ctx) {
+      if (!ctx.fromHost || !p?.pid || state.data.looks?.[p.pid]?.q !== p.q || !Array.isArray(p.idx)) return;
+      (state.data.found ??= {})[p.pid] = { q: p.q, idx: p.idx.slice(0, 3).map((i) => i | 0).filter((i) => i >= 0 && i < MAP.frames.length) };
+    },
     angle(state, p, ctx) {
       const a = Math.round(Number(p?.a));
       if (ctx.playerId && Number.isFinite(a)) (state.data.angles ??= {})[ctx.playerId] = Math.max(0, Math.min(180, a));
@@ -426,6 +475,7 @@ definePresentation({
   },
   onSlide(id, el, ui) {
     uiNow = ui;
+    DATA = String(ui.settings?.dataUrl || '').replace(/\/?$/, '/');
     el.classList.remove('play');
     void el.offsetWidth;
     el.classList.add('play');
@@ -477,9 +527,44 @@ function mountAngle() {
 }
 new MutationObserver(mountAngle).observe(document.body, { childList: true, subtree: true });
 
+// The map: the frames by meaning; each phone's text marks its three nearest frames.
+let mapBuilt = false;
+const lookAsked = new Set();
+function showMap(state, ui) {
+  const box = document.getElementById('map');
+  const note = document.getElementById('map-note');
+  if (!MAP) { note.textContent = 'Mapa ještě není spočítaná.'; return; }
+  if (!mapBuilt) {
+    box.innerHTML = MAP.frames.map(([e, s, x, y], i) => `<img data-i="${i}" src="${thumb(e, s)}" alt="" loading="lazy" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%">`).join('');
+    mapBuilt = true;
+  }
+  note.textContent = `${MAP.frames.length} snímků ze seriálu – podobné scény leží u sebe.`;
+  const names = Object.fromEntries((ui.players ?? []).map((pl) => [pl.id, pl.name]));
+  const hits = new Map();
+  for (const [pid, f] of Object.entries(state.data.found ?? {})) f.idx.forEach((i, k) => { if (k === 0 || !hits.has(i)) hits.set(i, `${names[pid] ?? ''}: ${f.q}`); });
+  for (const img of box.querySelectorAll('img')) img.classList.toggle('hit', hits.has(Number(img.dataset.i)));
+  for (const t of box.querySelectorAll('.tag')) t.remove();
+  for (const [pid, f] of Object.entries(state.data.found ?? {})) {
+    const [, , x, y] = MAP.frames[f.idx[0]];
+    box.insertAdjacentHTML('beforeend', `<span class="tag" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%">${esc(f.q)}</span>`);
+  }
+  if (ui.view !== 'board' || !ui.isAuthority) return;
+  for (const [pid, l] of Object.entries(state.data.looks ?? {})) {
+    const key = `${pid}:${l.q}`;
+    if (lookAsked.has(key) || state.data.found?.[pid]?.q === l.q) continue;
+    lookAsked.add(key);
+    ui.service('ai.embed', { texts: [l.q] }).then(
+      (res) => ui.act('found', { pid, q: l.q, idx: nearest(Float32Array.from(res.vectors[0])) }),
+      () => lookAsked.delete(key),
+    );
+  }
+}
+
 function onUpdateAll(state, ui) {
+  DATA = String(ui.settings?.dataUrl || '').replace(/\/?$/, '/');
   if (ui.view === 'controller') return;
   showFan(state);
+  showMap(state, ui);
   showGuess(state);
   showTokens(state);
   showTemps(state);

@@ -23,7 +23,13 @@ const built = spawnSync('bun', ['build', join(here, 'host-entry.ts'), '--outfile
 if (built.status !== 0) throw new Error(`bun build failed: ${built.stderr || built.stdout}`);
 const hostJs = readFileSync(join(out, 'host.js'), 'utf8');
 const sdk = readFileSync(join(dirname(require.resolve('@memizy/plugin-sdk')), 'bundle/memizy-sdk.bundle.js'), 'utf8');
-const html = readFileSync(resolve(here, '../../pages/ai-pod-kapotou/index.html'), 'utf8');
+// A small map instead of the real one: four frames whose vectors are e0…e3 of the stand-in
+// ai.embed (a text with "auto" is e3, anything else e0).
+const testMap = { model: 'test', dim: 8, frames: [['01', 0, 0.1, 0.1], ['01', 2, 0.9, 0.1], ['02', 0, 0.1, 0.9], ['02', 2, 0.9, 0.9]],
+  scales: Buffer.from(new Float32Array(4).fill(1 / 127).buffer).toString('base64'),
+  data: Buffer.from(Int8Array.from({ length: 32 }, (_, i) => (i % 8 === Math.floor(i / 8) ? 127 : 0)).buffer).toString('base64') };
+const html = readFileSync(resolve(here, '../../pages/ai-pod-kapotou/index.html'), 'utf8')
+  .replace(/(<script type="application\/json" id="frame-map">)[\s\S]*?(<\/script>)/, (_, a, b) => a + JSON.stringify(testMap) + b);
 const nt = JSON.parse(/<script type="application\/json" id="next-token">([\s\S]*?)<\/script>/.exec(html)[1]);
 
 const browser = await chromium.launch({ channel: 'msedge' });
@@ -33,12 +39,13 @@ const shot = async (page, name) => { if (shots) await page.screenshot({ path: jo
 
 const context = await browser.newContext({ viewport: { width: 2440, height: 1120 } });
 await context.route('https://cdn.jsdelivr.net/npm/@memizy/**', (r) => r.fulfill({ body: sdk, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
+await context.route('https://gh.memizy.com/**', (r) => r.fulfill({ status: 204, body: '' }));
 await context.route('https://host.test/**', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="cs"><head><meta charset="utf-8"></head><body style="margin:0"><div id="app"></div><script>${hostJs.replace(/<\/script/g, '<\\/script')}</script></body></html>` }));
 
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|204/.test(m.text())) errors.push(m.text().slice(0, 300)); });
 await page.goto('https://host.test/');
 const players = [{ id: 'p1', name: 'Anna' }, { id: 'p2', name: 'Ben' }, { id: 'p3', name: 'Cyril' }];
 await page.evaluate(([h, o]) => window.runGame(h, o), [html, { players, settings: {}, noSet: true }]);
@@ -114,6 +121,15 @@ try {
   check('the board averages the cosines of the phones to "kočka" (1 and 0 → 0,50)', cos === '0,50', cos);
   check('a phone shows its own cosine', (await p1.locator('.angle-box .c').innerText()) === '1,00');
   await shot(page, 'deck-5-angle.png');
+  await next(); // map
+  check('the board lays out the frames of the map', (await board.locator('#map img').count()) === 4);
+  await p1.locator('input[name=q]').fill('červené auto');
+  await p1.getByRole('button', { name: 'Hledat' }).click();
+  await page.waitForTimeout(800);
+  const hit = await board.locator('#map img[src$="frames/02/0002.webp"]').getAttribute('class');
+  check('the text of a phone marks its nearest frame on the map', (hit ?? '').includes('hit') && (await board.locator('#map .tag').innerText()) === 'červené auto', hit ?? '');
+  check('the phone sees its nearest frames', (await p1.locator('.hits img').count()) === 3);
+  await shot(page, 'deck-6-map.png');
   await next(); // tokens-cost
   await next(); // rag
   await next(); // game
