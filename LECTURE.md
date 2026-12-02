@@ -69,6 +69,6 @@ it. Slide texts are in Czech; what the phones do is in *italics*.
 | Polls and phone parts | `definePresentation` (SDK 1.1), tested with 100 phones |
 | Tokens live (4, 5) | `ai.tokenize` in the App's model store – built 2026-12-02 (STU-2), on `dev` |
 | Live embedding of a text (14) | `ai.embed` – built 2026-12-02, on `dev`; the frames' vectors from the game's data |
-| Real next-token probabilities (3, 6) | **to compute**: a small open model run on the laptop beforehand (Qwen2.5 1.5B or Qwen3 1.7B, Apache-2.0 – licence checked when chosen), a tree of the most likely continuations of 2–3 sentences, stored in the deck |
-| The map of frames (14) | **to compute** from the index: a 2D projection (PCA, so a text can be projected by the same matrix) and a few hundred thumbnails |
-| Production | the model store is on `dev`; **`dev` → `main` needs the owner's word** before the seminar |
+| Real next-token probabilities (3, 6) | **done**: Qwen3-1.7B-Base (Apache-2.0, pinned) – the most likely whole next words of „Na Matfyzu se nejvíc“ (učí 5,9 %, používá, studují…) and real sentences it wrote at 0 / 0,7 / 1,2 / 2 for „Dnes ráno jsem si k snídani dal“ (`tools/next_token.py`) |
+| The map of frames (14) | **done**: t-SNE of 500 varied frames of the whole series (`tools/build_map.py`) |
+| Production | the model store is on `dev`; **`dev` → `main` needs the owner's word** before the seminar; the course repository must be public and pushed (frames through `gh.memizy.com` at the data commit 1360ebe) |
