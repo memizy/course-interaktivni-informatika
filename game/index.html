@@ -109,7 +109,9 @@ button:disabled { color: inherit; opacity: .45; }
 <div id="app"></div>
 
 <!-- The story and the tasks. Frames are [episode ID, second]; `answer` is the right one of
-     `choices` (shown as written). Edit freely: the rules read only this block. -->
+     `choices` (shown as written). A chapter with `radarDown` has no radar; its `archive` is the
+     one episode the archive offers (so it can be searched by hand in a few minutes) and
+     `archiveHint` says what it is. Edit freely: the rules read only this block. -->
 <script type="application/json" id="story">
 {
   "title": "Operace 2007",
@@ -133,7 +135,7 @@ button:disabled { color: inherit; opacity: .45; }
     { "place": "Kavárna", "title": "Snídaně", "story": "Ian tvrdí, že s Dawn nikdy nesnídal.", "kind": "vyslech",
       "statement": "„S Dawn jsem nikdy u jednoho stolu neseděl.“ – Ian", "question": "Co Iana usvědčuje ze lži?", "choices": ["Snídaně u jednoho stolu", "Společná jízda autem", "Fotka na pláži", "Nic, mluví pravdu"], "answer": "Snídaně u jednoho stolu", "frame": ["09", 55], "radarDown": false },
     { "place": "Trajekt", "title": "Radar mimo provoz", "story": "Nepřítel ruší signál. Radar nefunguje – zbývá archiv.", "kind": "stopa",
-      "question": "Jakou barvu měla podlaha na palubě trajektu?", "choices": ["Modrou", "Zelenou", "Červenou", "Dřevěnou"], "answer": "Modrou", "frame": ["14", 13], "radarDown": true },
+      "question": "Jakou barvu měla podlaha na palubě trajektu?", "choices": ["Modrou", "Zelenou", "Červenou", "Dřevěnou"], "answer": "Modrou", "frame": ["14", 13], "radarDown": true, "archive": "14", "archiveHint": "záznam z trajektu" },
     { "place": "Amsterdam", "title": "Muzeum", "story": "Stopa vede k muzeu.", "kind": "stopa",
       "question": "Jakou barvu má nápis na budově muzea?", "choices": ["Zelenou", "Červenou", "Zlatou", "Bílou"], "answer": "Zelenou", "frame": ["15", 0], "radarDown": false },
     { "place": "Finále", "title": "Kde je stroj?", "story": "Poslední stopa.", "kind": "stopa",
@@ -544,7 +546,7 @@ function renderBoard(state, ui) {
       <p class="big">${ch.story}</p>
       ${ch.statement ? ui.html`<div class="panel"><p class="big">${ch.statement}</p></div>` : ''}
       <div class="panel"><p class="muted">Úkol</p><h2>${ch.question}</h2></div>
-      ${ch.radarDown ? ui.html`<div class="banner">⚠ RADAR MIMO PROVOZ – jen archiv</div>` : ''}
+      ${ch.radarDown ? ui.html`<div class="banner">⚠ RADAR MIMO PROVOZ – stopa je v díle ${ch.archive ?? '?'}${ch.archiveHint ? ` (${ch.archiveHint})` : ''}. Projděte ho ručně.</div>` : ''}
       <div class="row between"><p class="qr-note">${radarLine(ui)}</p>${navButtons(ui)}</div>
     </div>`;
   }
@@ -555,7 +557,7 @@ function renderBoard(state, ui) {
     return ui.html`<div class="board">
       <div class="row between"><div class="tag">Kapitola ${state.ch + 1} · ${ch.place}</div><h2>${mmss(left)}</h2></div>
       <div class="timer"><div style="width:${Math.max(0, Math.min(100, (left / total) * 100))}%"></div></div>
-      ${ch.radarDown ? ui.html`<div class="banner">⚠ RADAR MIMO PROVOZ – nepřítel ruší signál. Zbývá archiv.</div>` : ''}
+      ${ch.radarDown ? ui.html`<div class="banner">⚠ RADAR MIMO PROVOZ – projděte ručně díl ${ch.archive ?? '?'}${ch.archiveHint ? ` (${ch.archiveHint})` : ''}.</div>` : ''}
       <div class="cols">
         <div style="display:grid;gap:1.5vw;align-content:start">
           ${ch.statement ? ui.html`<div class="panel"><p class="big">${ch.statement}</p></div>` : ''}
@@ -589,17 +591,24 @@ function renderBoard(state, ui) {
   // final: the winner, the ending slides, the numbers of the radar
   if (state.slide === 0) {
     const [first] = ranking(state);
-    const times = (radarDown) => {
+    // With and without the radar: how many of the teams found the clue, and how fast.
+    const stats = (radarDown) => {
       const ms = [];
-      CH.forEach((c, i) => { if (!!c.radarDown === radarDown && i <= state.ch) for (const t of Object.values(state.teams)) if (t.solved[i]) ms.push(t.solved[i].ms); });
-      return ms.length ? mmss(ms.reduce((a, b) => a + b, 0) / ms.length) : '–';
+      let chances = 0;
+      CH.forEach((c, i) => {
+        if (!!c.radarDown !== radarDown || i > state.ch) return;
+        for (const t of Object.values(state.teams)) { chances++; if (t.solved[i]) ms.push(t.solved[i].ms); }
+      });
+      if (!chances) return '–';
+      const pct = Math.round((100 * ms.length) / chances);
+      return ms.length ? `${pct} % týmů, průměrně za ${mmss(ms.reduce((a, b) => a + b, 0) / ms.length)}` : `${pct} % týmů`;
     };
     return ui.html`<div class="board">
       <div class="tag">Dawn nalezena</div>
       <div class="cols">
         <div style="display:grid;gap:1.5vw;align-content:start">
           ${first ? ui.html`<h1>${flag(ui, first[0], 120)}<br>${COUNTRY[first[0]].name}</h1><p class="big">${fmt(first[1].clues)} vodítek</p>` : ui.html`<h1>Konec</h1>`}
-          <div class="panel"><p class="muted">Průměrný čas na stopu</p><p class="big">s radarem ${times(false)} · bez radaru ${times(true)}</p></div>
+          <div class="panel"><p class="muted">Kdo stopu našel</p><p class="big">📡 s radarem: ${stats(false)}</p><p class="big">🗂 bez radaru: ${stats(true)}</p></div>
         </div>
         <div class="panel">${rankList(state, ui, players, 12)}</div>
       </div>
@@ -688,14 +697,16 @@ function radarTab(state, ui, c) {
 
 function archiveTab(state, ui) {
   if (!FRAMES) return ui.html`<div class="card muted">${ui.local.framesFailed ? 'Archiv se nenačetl.' : 'Načítám archiv…'}</div>`;
-  const e = ui.local.episode;
+  const ch = CH[state.ch];
+  const only = ch?.radarDown && ch.archive ? FRAMES.episodes.findIndex((ep) => ep.id === ch.archive) : -1;
+  const e = only >= 0 ? only : ui.local.episode;
   if (e === undefined || e === null) {
     return ui.html`<div class="card"><p class="muted" style="margin:0 0 8px">${FRAMES.episodes.length} dílů · klepněte na díl a projděte jeho záběry</p>
       <div class="choices">${FRAMES.episodes.map((ep, i) => ui.html`<button data-local="episode" data-payload=${i}>Díl ${ep.id} · ${ep.title} <span class="muted">(${time(ep.seconds)})</span></button>`)}</div></div>`;
   }
   const ep = FRAMES.episodes[e];
   const seconds = FRAMES.rows.filter((r) => r[0] === e).map((r) => r[1]);
-  return ui.html`<div class="card"><div class="row between"><b>Díl ${ep.id} · ${ep.title}</b><button class="btn ghost" data-local="episode" data-payload=${null}>‹ Díly</button></div>
+  return ui.html`<div class="card"><div class="row between"><b>Díl ${ep.id} · ${ep.title}</b>${only >= 0 ? ui.html`<span class="pill">${ch.archiveHint ?? 'jen tento díl'}</span>` : ui.html`<button class="btn ghost" data-local="episode" data-payload=${null}>‹ Díly</button>`}</div>
     <div class="grid" style="margin-top:10px">${seconds.map((s) => ui.html`<button class="thumb" data-local="open" data-payload=${{ e, s }}><img src="${frameUrl(ep.id, s)}" alt="" loading="lazy"><span>${time(s)}</span></button>`)}</div></div>`;
 }
 

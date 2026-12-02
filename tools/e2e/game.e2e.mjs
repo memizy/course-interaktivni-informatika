@@ -24,7 +24,8 @@ const built = spawnSync('bun', ['build', join(here, 'host-entry.ts'), '--outfile
 if (built.status !== 0) throw new Error(`bun build failed: ${built.stderr || built.stdout}`);
 const hostJs = readFileSync(join(out, 'host.js'), 'utf8');
 const sdk = readFileSync(join(dirname(require.resolve('@memizy/plugin-sdk')), 'bundle/memizy-sdk.bundle.js'), 'utf8');
-const html = readFileSync(resolve(here, '../../game/index.html'), 'utf8');
+// The chapter without the radar offers one episode of the test data (02).
+const html = readFileSync(resolve(here, '../../game/index.html'), 'utf8').replace(/"archive": "\w+"/, '"archive": "02"');
 const story = JSON.parse(/<script type="application\/json" id="story">([\s\S]*?)<\/script>/.exec(html)[1]);
 
 // Test data: two episodes, four frames; row r is the unit vector e_r (int8 127, scale 1/127).
@@ -133,12 +134,11 @@ try {
   await next(3 * (down - 1) + 1); // debrief(0) → brief(1) → … → brief(down)
   check('the brief warns that the radar is down', await board.getByText(/RADAR MIMO PROVOZ/).first().isVisible());
   await next();
-  await p1.getByText('Načítám archiv').or(p1.getByRole('button', { name: /Díl 01/ })).first().waitFor({ timeout: 5000 });
-  check('a phone opens the archive when the radar is down', await p1.getByRole('button', { name: /Díl 01/ }).isVisible());
+  await p1.locator('.thumb').first().waitFor({ timeout: 5000 });
+  check('without the radar a phone opens the one episode of the chapter at once', (await p1.locator('.card b', { hasText: 'Díl 02' }).count()) === 1 && (await p1.getByRole('button', { name: /Díl 01/ }).count()) === 0);
   await p1.getByRole('button', { name: 'Radar', exact: false }).first().click();
   check('… and its radar says it is jammed', await p1.getByText('Radar mimo provoz.').isVisible());
   await p1.getByRole('button', { name: /Archiv/ }).click();
-  await p1.getByRole('button', { name: /Díl 02/ }).click();
   check('an episode shows its frames in order', (await p1.locator('.thumb span').allInnerTexts()).join(',') === '0:00,0:02');
   await shot(page, '5-archive.png');
 
@@ -146,7 +146,8 @@ try {
   await next(1 + 3 * (story.chapters.length - 1 - down) + 1);
   await board.getByText('Dawn nalezena').waitFor({ timeout: 5000 });
   check('the final names the winner', (await board.locator('h1').innerText()).includes('Francie'));
-  check('… and compares the times with and without the radar', (await board.getByText('Průměrný čas na stopu').isVisible()));
+  const cmp = await board.locator('.panel', { hasText: 'Kdo stopu našel' }).innerText();
+  check('… and compares success and time with and without the radar (2 finds of 10 chances)', /s radarem: 20 % týmů, průměrně za/.test(cmp) && /bez radaru: 0 % týmů/.test(cmp), cmp.replace(/\s+/g, ' '));
   await shot(page, '6-final.png');
   await next(story.ending.length);
   check('the ending credits the series', (await board.locator('body').innerText()).includes('CC BY-SA 4.0'));
