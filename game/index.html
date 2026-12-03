@@ -394,6 +394,9 @@ const COUNTRIES = [
   ['no', 'Norsko', 'x:#BA0C2F,#fff,#00205B'], ['ch', 'Švýcarsko', 'ch'], ['ua', 'Ukrajina', 'h:#0057B7,#FFD700'],
 ].map(([id, name, spec]) => ({ id, name, spec }));
 const COUNTRY = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
+/** A verb in the past tense for a country: "Francie pronikla", "Česko proniklo" (only these are feminine). */
+const FEMININE = new Set(['fr', 'it', 'be', 'ua']);
+const did = (c, stem) => stem + (FEMININE.has(c) ? 'a' : 'o');
 
 function flagSvg(spec, w) {
   const h = Math.round((w * 2) / 3);
@@ -927,7 +930,7 @@ function castleHunt(state, ui, ch) {
   const inside = state.inside ?? [];
   return ui.html`<div class="castle">
     <div class="castle-text"><p class="big">${ch.story}</p><h2>${ch.question}</h2></div>
-    <div class="inside">${inside.map((c) => ui.html`<div class="in">${flag(ui, c, 56)} <b>${COUNTRY[c].name}</b> pronikla do úkrytu</div>`)}</div>
+    <div class="inside">${inside.map((c) => ui.html`<div class="in">${flag(ui, c, 56)} <b>${COUNTRY[c].name}</b> ${did(c, 'pronikl')} do úkrytu</div>`)}</div>
   </div>`;
 }
 /** After the time: countries enter the castle one by one, the fewest clues first, the winner last. */
@@ -938,7 +941,7 @@ function castleReveal(state, ui) {
     <div class="tag">Hrad prohledán</div>
     <div class="reveal-list">${order.map(([c, t], i) => {
       const win = i === order.length - 1;
-      return ui.html`<div class="${win ? 'enter win' : 'enter'}" style="animation-delay:${(1.2 * i).toFixed(1)}s">${flag(ui, c, win ? 110 : 56)} <span><b>${COUNTRY[c].name}</b> ${win ? 'našla stroj' : 'prohledala hrad'} s <b>${fmt(t.clues)}</b> vodítky</span></div>`;
+      return ui.html`<div class="${win ? 'enter win' : 'enter'}" style="animation-delay:${(1.2 * i).toFixed(1)}s">${flag(ui, c, win ? 110 : 56)} <span><b>${COUNTRY[c].name}</b> ${win ? `${did(c, 'našl')} stroj` : `${did(c, 'prohledal')} hrad`} s <b>${fmt(t.clues)}</b> vodítky</span></div>`;
     })}</div>
     ${navButtons(ui, true)}
   </div>`;

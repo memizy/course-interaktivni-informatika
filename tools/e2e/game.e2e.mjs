@@ -179,6 +179,7 @@ try {
   await page.waitForTimeout(3000);
   const entered = await board.locator('.enter').allInnerTexts();
   check('the reveal lets the countries in from the fewest clues, the winner last', entered.length === 2 && entered[1].includes('Francie') && entered[1].includes('našla stroj'), entered.join(' | '));
+  check('… each country with its own gender (Česko prohledalo, Francie našla)', entered[0].includes('Česko prohledalo'), entered[0]);
   check('the phones wait for the reveal', (await p4.locator('body').innerText()).includes('Hrad se prohledává'));
   await shot(page, '7-reveal.png');
   await board.getByRole('button', { name: '‹ Zpět' }).click();
