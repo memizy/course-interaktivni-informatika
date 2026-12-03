@@ -115,3 +115,33 @@ The deck's link, ready to open:
 back); a frozen board – reload the host page, the saved game comes back; no frames on the
 board – check `<G>/game/data/frames.json` opens in the browser (the proxy), otherwise the
 laptop's network.
+
+## How it went (2026-12-03, the owner's notes)
+
+About **30 students** and 2 teachers; the timing held, with **13 minutes left for Knight's March**
+at the end.
+
+- **Joining**: everyone joined without trouble, except those whose eduroam did not fully work –
+  they were stuck in the games and the searching.
+- **Engagement**: most answered; at least 20 marched in Knight's March. The first half (the deck)
+  made some sleepy; the team game and above all the game at the end woke them up. Noisy at first,
+  then better – for games it really works.
+- **The deck**: on the single-word slides and the picture guessing it lagged a little and sometimes
+  did not respond; later it was fine. Some clicked quickly through the poll options to make them
+  jump.
+- **iPhone**: on someone's iPhone the frames did not show at all (CONT-22).
+- **The game**: the difficulty was about right; the hints helped when needed. It started quickly,
+  then slowed down as they tried searching the video. A round could be 2–3 minutes shorter.
+  Explain better at the start that the radar is the way (not the archive). Some girls wanted
+  "růžová" for the microphones. Team forming: allow only pairs, no trios.
+- **Typed texts**: a few typed vulgar words into the search and elsewhere ("kurva", "woman ready
+  for sex"); the board shows what players type (CONT-22, PLUG-61). Funny: "komunisté" put a frame
+  with a bed in 10th place.
+- **Teachers**: liked it very much overall, Knight's March too (counting and questions at once).
+  One teacher has no time to build a program like the game but likes that it is ready; another
+  does not want ready-made history content – he wants what he teaches himself. One asked whether
+  it is freely available and free. A teacher's idea for Knight's March: harder modifiers
+  (÷ 0.5, fractions…) so students practise harder maths (PLUG-62). Someone asked whether it has
+  an end.
+- **Results**: the saved games hold the class's votes, words and the game's ranking; there is no
+  export yet (APP-53).
