@@ -39,7 +39,18 @@ const shot = async (page, name) => { if (shots) await page.screenshot({ path: jo
 
 const context = await browser.newContext({ viewport: { width: 2440, height: 1120 } });
 await context.route('https://cdn.jsdelivr.net/npm/@memizy/**', (r) => r.fulfill({ body: sdk, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
-await context.route('https://gh.memizy.com/**', (r) => r.fulfill({ status: 204, body: '' }));
+// The game's data for the secret frame and the radar test: the secret (51 3:22) is e0, the three
+// radar targets e1…e3. The stand-in ai.embed gives e3 for a text with "auto", e0 otherwise.
+const gameFrames = { model: 'test', dim: 8, step: 2, parts: ['emb-0.json'], episodes: [{ id: '51', title: 'A', seconds: 300, frames: 1 }, { id: '69', title: 'B', seconds: 60, frames: 1 }, { id: '16', title: 'C', seconds: 60, frames: 1 }, { id: '47', title: 'D', seconds: 300, frames: 1 }], rows: [[0, 202], [1, 16], [2, 46], [3, 210]] };
+const gameEmb = { start: 0, rows: 4, dim: 8, scales: Buffer.from(new Float32Array(4).fill(1 / 127).buffer).toString('base64'),
+  data: Buffer.from(Int8Array.from({ length: 32 }, (_, i) => (i % 8 === Math.floor(i / 8) ? 127 : 0)).buffer).toString('base64') };
+await context.route('https://gh.memizy.com/**', (r) => {
+  const url = r.request().url();
+  const cors = { 'access-control-allow-origin': '*' };
+  if (url.endsWith('/data/frames.json')) return r.fulfill({ json: gameFrames, headers: cors });
+  if (url.endsWith('/data/emb-0.json')) return r.fulfill({ json: gameEmb, headers: cors });
+  return r.fulfill({ status: 204, body: '', headers: cors });
+});
 await context.route('https://host.test/**', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="cs"><head><meta charset="utf-8"></head><body style="margin:0"><div id="app"></div><script>${hostJs.replace(/<\/script/g, '<\\/script')}</script></body></html>` }));
 
 const page = await context.newPage();
@@ -72,15 +83,19 @@ try {
     await board.getByRole('button', { name: 'Ukázat model' }).click();
     await page.waitForTimeout(400);
     check('the model\'s probabilities show after the click', (await board.locator('#model-bars .bar').count()) > 0);
+    check('the board names who imitated the model best', (await board.locator('#guess-best').innerText()).includes('Anna'));
+    check('a phone learns how likely its word is for the model', /Model by napsal „učí“ s pravděpodobností/.test(await p1.locator('body').innerText()));
   }
   await shot(page, 'deck-1-guess.png');
   await next(); // only
   await next(); // tokens
   await page.waitForTimeout(600);
   check('the examples are cut into tokens on the board', (await board.locator('#tok-examples .row').count()) === 3);
-  await send(p1, 'abcdefgh', 'Rozsekat');
+  await p1.locator('input[name=w]').fill('abcdefgh');
+  await p1.locator('input[name=g]').fill('3');
+  await p1.getByRole('button', { name: 'Rozsekat' }).click();
   await page.waitForTimeout(600);
-  check('a phone sees its word in tokens', (await p1.locator('body').innerText()).includes('3 tokenů'));
+  check('a phone sees its word in tokens and whether its guess hit', (await p1.locator('body').innerText()).includes('3 tokenů – trefili jste se'));
   check('the board ranks the class\'s words by tokens', (await board.locator('#tok-class').innerText()).includes('Anna'));
   await shot(page, 'deck-2-tokens.png');
   await next(); // strawberry
@@ -99,7 +114,29 @@ try {
     check('the board shows the sentences by temperature', (await board.locator('#temps p').count()) === 2);
     await shot(page, 'deck-3-temperature.png');
   }
-  for (let i = 0; i < 4; i++) await next(); // memory, reread, window, compact
+  await next(); // tguess1
+  if (nt) {
+    check('"Poznej teplotu" shows a real sentence of the model', (await board.locator('.tg-text[data-tg="0"]').innerText()).includes(nt.trees[1].start));
+    await p1.getByRole('button', { name: '2', exact: true }).click();
+    await board.getByRole('button', { name: 'Ukázat teplotu' }).first().click();
+    await page.waitForTimeout(400);
+    check('… and the temperature after the vote', (await board.locator('.tg-answer[data-tg="0"]').innerText()) === 'Teplota 2');
+  }
+  await next(); // tguess2
+  await next(); // tguess3
+  await next(); // memory
+  await next(); // reread
+  await next(); // chat
+  const chatSay = async (text) => { await p1.locator('.chat-box input').fill(text); await p1.locator('.chat-box .send').click(); };
+  await chatSay('Jmenuju se Anna');
+  await p1.locator('.chat-box .ask').click();
+  check('the chat knows the name while it is in the window', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('Jmenuješ se Anna'));
+  await chatSay(Array.from({ length: 30 }, (_, i) => `slovo${i}`).join(' '));
+  await p1.locator('.chat-box .ask').click();
+  check('… and forgets it when it falls out of the window', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('To nevím'));
+  await shot(page, 'deck-chat.png');
+  await next(); // window
+  await next(); // compact
   for (const p of [p1, p2]) {
     for (const fact of ['Mám alergii na ořechy.', 'Jmenuju se Petr.', 'Vlak jede v 7:12.']) await p.getByRole('button', { name: fact }).click();
     const submit = p.locator('button', { hasText: /Odeslat|Hlasovat|Potvrdit/ });
@@ -110,6 +147,17 @@ try {
   const kept = await board.locator('#facts p.kept').allInnerTexts();
   check('the summary keeps the three facts the class chose', kept.length === 3 && kept.includes('Mám alergii na ořechy.'), kept.join(' | '));
   await shot(page, 'deck-4-forgot.png');
+  await next(); // summary
+  await p1.locator('input[name=t]').fill('Petr, alergie na ořechy');
+  await p1.getByRole('button', { name: 'Odeslat' }).click();
+  await p2.locator('input[name=t]').fill('Petr jede v pátek vlakem do Prahy a spí u babičky');
+  await p2.getByRole('button', { name: 'Odeslat' }).click();
+  await page.waitForTimeout(800);
+  check('summaries are counted in tokens, too long ones marked', (await board.locator('#summs p.over').count()) === 1 && (await p2.locator('body').innerText()).includes('nevejde se'));
+  await board.getByRole('button', { name: 'Zeptat se' }).click();
+  await page.waitForTimeout(400);
+  check('the question shows which summary kept the allergy', (await board.locator('#summs p.knows').count()) === 1);
+  await shot(page, 'deck-summary.png');
   await next(); // think
   await next(); // paper
   check('the last slide of part 1 is shown', await board.getByText('psaní na papír').isVisible());
@@ -133,8 +181,32 @@ try {
   check('the text of a phone marks its nearest frame on the map', (hit ?? '').includes('hit') && (await board.locator('#map .tag').innerText()) === 'červené auto', hit ?? '');
   check('the phone sees its nearest frames', (await p1.locator('.hits img').count()) === 3);
   await shot(page, 'deck-6-map.png');
+  await next(); // secret
+  await p2.locator('input[name=q]').fill('loď na moři');
+  await p2.getByRole('button', { name: 'Zkusit' }).click();
+  await p3.locator('input[name=q]').fill('auto');
+  await p3.getByRole('button', { name: 'Zkusit' }).click();
+  await page.waitForTimeout(1200);
+  const hot = await board.locator('#hot p').allInnerTexts();
+  check('the secret frame: the guess nearest to it ranks first, the far one lower', hot.length === 2 && hot[0].includes('loď na moři') && hot[0].includes('1.') && hot[1].includes('auto') && !hot[1].includes(' 1.'), hot.join(' | '));
+  check('the board lists the hottest words', (await board.locator('#hot').innerText()).includes('loď na moři'));
+  await board.getByRole('button', { name: 'Odkrýt' }).click();
+  await page.waitForTimeout(300);
+  check('… and reveals the frame', (await board.locator('#secret').getAttribute('class')).includes('open'));
+  await shot(page, 'deck-secret.png');
+  await next(); // radar1
+  await p1.locator('input[name=q]').fill('auto na pláži');
+  await p1.getByRole('button', { name: 'Hledat' }).click();
+  await page.waitForTimeout(1200);
+  check('the radar test tells a phone where the target ranks', /cíl na \d+\. místě/.test(await p1.locator('body').innerText()));
+  check('the board ranks the best descriptions', (await board.locator('[data-best="0"]').innerText()).includes('Anna'));
+  await shot(page, 'deck-radar.png');
+  await next(); // radar2
+  await next(); // radar3
   await next(); // tokens-cost
   await next(); // rag
+  await next(); // pairs
+  check('the pairs slide tells the class to make pairs', await board.getByText('dvojic').first().isVisible());
   await next(); // game
   check('the deck ends with the title of the game', await board.getByText('Operace 2007').isVisible());
   check('no errors on any slide', errors.length === 0, errors.join(' | ').slice(0, 600));

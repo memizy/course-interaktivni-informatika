@@ -8,6 +8,7 @@
 { "version": "1.0", "id": "https://memizy.com/courses/ai-pod-kapotou/prednaska", "appName": "AI pod kapotou", "pluginVersion": "1.0.0",
   "appSpecific": { "memizy": { "protocol": "1.1", "set": "none",
     "services": ["ai.tokenize", "ai.embed"],
+    "permissions": { "network": ["https://gh.memizy.com"] },
     "settings": [{ "id": "dataUrl", "type": "text", "label": { "cs": "Adresa dat hry (snímky)", "en": "Address of the game's data (frames)" }, "default": "https://gh.memizy.com/gh/memizy/course-ai-pod-kapotou@2ab8947fafce48ac2e671f36c3fd90572cb07c53/game/" }],
     "modes": { "solo": {}, "multiplayer": { "players": { "min": 0, "max": 100 }, "hostAs": ["presenter"], "lateJoin": true } } } } }
 </script>
@@ -108,6 +109,27 @@ h1, h2, h3, p { margin: 0; }
 .phone-card .hits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .phone-card .hits img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 
+/* the class against the model; the temperature quiz; the summary; the secret frame; the radar test */
+.who-best { display: grid; gap: .5vw; margin-top: 1vw; }
+.who-best p { font-size: clamp(13px, 1.7vw, 32px); }
+.tg-answer { min-height: 1.2em; }
+.para { font-size: clamp(16px, 2.4vw, 46px); line-height: 1.35; max-width: 80vw; }
+.summs { display: grid; grid-template-columns: 1fr 1fr; gap: .8vw; }
+.summs p { font-size: clamp(12px, 1.6vw, 30px); padding: .45em .7em; border-radius: .5em; background: var(--card); border: 1px solid var(--line); }
+.summs p.over { border-color: var(--red); opacity: .6; }
+.summs p.knows { border-color: var(--mint); background: rgba(53,212,154,.14); }
+.summs p.lost { border-color: var(--red); background: rgba(255,90,110,.12); }
+.summs b { color: var(--amber); }
+.secret { position: relative; width: min(38vw, 720px); aspect-ratio: 4 / 3; border-radius: 1vw; overflow: hidden; background: #000; }
+.secret img { width: 100%; height: 100%; object-fit: cover; filter: blur(2.4vw) saturate(.6); transform: scale(1.15); transition: filter 1.2s, transform 1.2s; }
+.secret.open img { filter: none; transform: none; }
+.secret span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 8vw; font-weight: 900; color: rgba(255,255,255,.85); }
+.secret.open span { display: none; }
+.hot { display: grid; gap: .5vw; }
+.hot p { display: grid; grid-template-columns: 1fr 9em; gap: 1vw; font-size: clamp(13px, 1.7vw, 32px); padding: .35em .7em; border-radius: .5em; background: var(--card); }
+.hot p i { font-style: normal; text-align: right; }
+.target { width: min(40vw, 760px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1vw; outline: .3vw solid var(--amber); }
+
 /* polls: large on the board */
 [data-poll] .mz-pres-res { width: 100%; font-size: clamp(16px, 2.4vw, 46px); gap: .32em; }
 [data-poll] .mz-pres-row { grid-template-columns: minmax(0, 1fr) 2.4em; gap: .5em; }
@@ -127,6 +149,16 @@ h1, h2, h3, p { margin: 0; }
 .phone-card .toks span:nth-child(5n+1) { background: #ffd9b3; } .phone-card .toks span:nth-child(5n+2) { background: #cfe0ff; }
 .phone-card .toks span:nth-child(5n+3) { background: #c8f3e2; } .phone-card .toks span:nth-child(5n+4) { background: #e5dbff; } .phone-card .toks span:nth-child(5n+5) { background: #ffd1d8; }
 .phone-card .muted { color: #5b6470; }
+.phone-card .two { display: grid; grid-template-columns: 1fr 6em; gap: 8px; }
+.phone-card .list { display: grid; gap: 4px; font-size: 15px; }
+.phone-card .list div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f4f5f8; }
+.chat-box .msgs { display: grid; gap: 6px; max-height: 46vh; overflow-y: auto; }
+.chat-box .m { padding: 8px 10px; border-radius: 10px; background: #f1f3f8; font-size: 16px; }
+.chat-box .m.bot { background: #e7f0ff; }
+.chat-box .m i { font-style: normal; }
+.chat-box .m i.out { color: #b9bec9; text-decoration: line-through; }
+.chat-box .row2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+.chat-box .ask { margin-top: 8px; width: 100%; }
 </style>
 </head>
 <body>
@@ -150,6 +182,7 @@ h1, h2, h3, p { margin: 0; }
     <div><p class="lab">Vy</p><div class="bars" id="class-bars"><p class="lab">Pište na mobilu…</p></div></div>
     <div><p class="lab">Jazykový model</p><div class="bars" id="model-bars"></div><button class="btn-b" id="show-model" type="button" style="margin-top:1vw">Ukázat model</button></div>
   </div>
+  <div class="who-best" id="guess-best"></div>
 </section>
 
 <section data-slide="only">
@@ -177,6 +210,22 @@ h1, h2, h3, p { margin: 0; }
   <div class="temps" id="temps"></div>
 </section>
 
+<section data-slide="tguess1">
+  <div class="kicker">Poznej teplotu · 1 / 3</div>
+  <h2 class="say m tg-text" data-tg="0"></h2>
+  <div class="cols"><div data-poll="tg0"></div><div><p class="say hl tg-answer" data-tg="0"></p><button class="btn-b tg-show" type="button" data-tg="0">Ukázat teplotu</button></div></div>
+</section>
+<section data-slide="tguess2">
+  <div class="kicker">Poznej teplotu · 2 / 3</div>
+  <h2 class="say m tg-text" data-tg="1"></h2>
+  <div class="cols"><div data-poll="tg1"></div><div><p class="say hl tg-answer" data-tg="1"></p><button class="btn-b tg-show" type="button" data-tg="1">Ukázat teplotu</button></div></div>
+</section>
+<section data-slide="tguess3">
+  <div class="kicker">Poznej teplotu · 3 / 3</div>
+  <h2 class="say m tg-text" data-tg="2"></h2>
+  <div class="cols"><div data-poll="tg2"></div><div><p class="say hl tg-answer" data-tg="2"></p><button class="btn-b tg-show" type="button" data-tg="2">Ukázat teplotu</button></div></div>
+</section>
+
 <section data-slide="memory">
   <h2 class="say m">Pamatuje si AI, co jste jí psali včera?</h2>
   <div data-poll="memory"></div>
@@ -189,6 +238,12 @@ h1, h2, h3, p { margin: 0; }
     <div class="m ai read" style="animation-delay:.6s">Ahoj Petře!</div>
     <div class="m read" style="animation-delay:1s">Jak se jmenuju?</div>
   </div>
+</section>
+
+<section data-slide="chat">
+  <div class="kicker">Vyzkoušejte na mobilu</div>
+  <h2 class="say m">Okno na <span class="hl">25 slov</span>. Představte se – a pak pište dál.</h2>
+  <p class="big" style="color:var(--muted)">Až se zeptáte „Jak se jmenuju?“, model uvidí jen to, co je v okně.</p>
 </section>
 
 <section data-slide="window">
@@ -210,6 +265,14 @@ h1, h2, h3, p { margin: 0; }
   <h2 class="say m">Kompaktace: <span class="hl">shrnutí je kratší než originál.</span></h2>
   <div class="facts" id="facts"></div>
   <p class="big" style="color:var(--muted)">„Můžu si dát oříškový dort?“</p>
+</section>
+
+<section data-slide="summary">
+  <div class="kicker">Shrňte do 15 tokenů</div>
+  <p class="para" id="para"></p>
+  <div class="summs" id="summs"></div>
+  <p class="say m hl" id="summ-q" hidden></p>
+  <button class="btn-b" id="summ-ask" type="button">Zeptat se</button>
 </section>
 
 <section data-slide="think">
@@ -264,6 +327,27 @@ h1, h2, h3, p { margin: 0; }
   <p class="lab" id="map-note"></p>
 </section>
 
+<section data-slide="secret">
+  <div class="kicker">Uhodněte tajný snímek</div>
+  <div class="cols">
+    <div><div class="secret" id="secret"><img id="secret-img" alt=""><span>?</span></div><button class="btn-b" id="secret-open" type="button" style="margin-top:1vw">Odkrýt</button></div>
+    <div><p class="lab">Nejteplejší slova třídy</p><div class="hot" id="hot"></div></div>
+  </div>
+</section>
+
+<section data-slide="radar1">
+  <div class="kicker">Zkouška radaru · 1 / 3</div>
+  <div class="cols"><img class="target" data-round="0" alt=""><div><p class="lab">Popište snímek tak, aby ho radar našel mezi všemi snímky seriálu.</p><div class="hot" data-best="0"></div></div></div>
+</section>
+<section data-slide="radar2">
+  <div class="kicker">Zkouška radaru · 2 / 3</div>
+  <div class="cols"><img class="target" data-round="1" alt=""><div><p class="lab">Těžší: v seriálu je podobných scén víc.</p><div class="hot" data-best="1"></div></div></div>
+</section>
+<section data-slide="radar3">
+  <div class="kicker">Zkouška radaru · 3 / 3</div>
+  <div class="cols"><img class="target" data-round="2" alt=""><div><p class="lab">Nejtěžší: hotelových pokojů je v seriálu spousta.</p><div class="hot" data-best="2"></div></div></div>
+</section>
+
 <section data-slide="tokens-cost">
   <h2 class="say m">Proč to všechno nedat ChatGPT?</h2>
   <p class="say m"><span class="hl num">11 600 snímků</span> × ~100 tokenů = <span class="grad">přes milion tokenů</span>.</p>
@@ -272,6 +356,11 @@ h1, h2, h3, p { margin: 0; }
 
 <section data-slide="rag">
   <h2 class="say">Nejdřív <span class="hl">najít</span>, pak <span class="hl">číst</span>. <span class="grad">= RAG</span></h2>
+</section>
+
+<section data-slide="pairs">
+  <h2 class="say">Rozdělte se do <span class="hl">dvojic</span>.</h2>
+  <p class="big" style="color:var(--muted)">Dvojice = jedna země: oba si na mobilu vyberete stejnou. Lichý počet? Jedna trojice – dostává ×⅔ vodítek.</p>
 </section>
 
 <section data-slide="game">
@@ -317,6 +406,51 @@ const FACTS = ['Jmenuju se Petr.', 'Mám alergii na ořechy.', 'V pátek jedeme 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const norm = (w) => String(w ?? '').trim().toLocaleLowerCase('cs').replace(/[.,!?;:"„“]/g, '').split(/\s+/)[0]?.slice(0, 30) ?? '';
 
+// The game's frames and vectors (the board loads them for the radar test and the secret frame).
+let FR = null, ENG = null, loadingEng = null;
+function loadEngine() {
+  loadingEng ??= (async () => {
+    const r = await fetch(`${DATA}data/frames.json`);
+    if (!r.ok) throw new Error(r.status);
+    FR = await r.json();
+    const n = FR.rows.length;
+    const scales = new Float32Array(n), data = new Int8Array(n * FR.dim);
+    const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+    for (const name of FR.parts) {
+      const part = await (await fetch(`${DATA}data/${name}`)).json();
+      scales.set(new Float32Array(b64(part.scales).buffer), part.start);
+      data.set(new Int8Array(b64(part.data).buffer), part.start * FR.dim);
+    }
+    ENG = { scales, data, dim: FR.dim };
+  })();
+  loadingEng.catch(() => (loadingEng = null));
+  return loadingEng;
+}
+/** Where a frame ranks among all frames for a text's vector (1 = the radar would show it first). */
+function rankOf(vector, [ep, s]) {
+  const e = FR.episodes.findIndex((x) => x.id === ep);
+  const target = FR.rows.findIndex(([re, rs]) => re === e && rs === s);
+  if (target < 0) return null;
+  const { scales, data, dim } = ENG;
+  const sim = (r) => { let d = 0; for (let i = 0; i < dim; i++) d += data[r * dim + i] * vector[i]; return d * scales[r]; };
+  const t = sim(target);
+  let rank = 1;
+  for (let r = 0; r < FR.rows.length; r++) if (r !== target && sim(r) > t) rank++;
+  return rank;
+}
+const SECRET = ['51', 202];                                  // Ian and Dawn on a sailing boat
+const RADAR = [['69', 16], ['16', 46], ['47', 210]];          // a beach; a stall of football shirts; a hotel room
+const heat = (r) => (r <= 10 ? '🔥 horko' : r <= 100 ? '♨️ teplo' : r <= 1000 ? '🌤 vlažně' : '❄️ zima');
+// "Poznej teplotu": three real sentences of the model, the temperature to guess
+const TG = TEMP ? [['2', 0], ['0', 0], ['0.7', 2]].map(([t, i]) => ({ t, text: TEMP.samples?.[t]?.[i] ?? TEMP.samples?.[t]?.[0] ?? '' })) : [];
+const TG_OPTIONS = ['0', '0,7', '1,2', '2'];
+// the summary to squeeze into 15 tokens, and the question that shows what fell out
+const PARA = 'Petr jede v pátek v 7:12 vlakem z Ostravy do Prahy. Má alergii na ořechy. Na nádraží ho vyzvedne sestra Ema, spí u babičky na Žižkově a v sobotu chce vidět Matfyz.';
+const PARA_Q = 'Může si Petr dát babiččin ořechový koláč?';
+const PARA_KEY = /orech|alerg/;
+const SUMM_MAX = 15;
+const plain = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
 let last = null;  // the latest state on this device
 let uiNow = null;
 const asked = new Set(); // tokenize requests the board has sent
@@ -345,13 +479,21 @@ function showGuess(state) {
   btn.hidden = !!state.data.reveal || !GUESS;
   if (state.data.reveal && GUESS) bars(model, GUESS.words.slice(0, 7).map((x) => ({ w: x.w, v: x.p })), true);
   else model.innerHTML = GUESS ? '<p class="lab">?</p>' : '';
+  // who imitated the model best: their word's probability for the model
+  const best = document.getElementById('guess-best');
+  if (!state.data.reveal || !GUESS) { best.innerHTML = ''; return; }
+  const prob = Object.fromEntries(GUESS.words.map((x) => [x.w, x.p]));
+  const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
+  const top = Object.entries(state.data.words ?? {}).map(([pid, w]) => [names[pid] ?? '', w, prob[w] ?? 0]).filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 3);
+  best.innerHTML = top.length ? `<p class="lab">Nejlíp napodobili model:</p>${top.map(([n, w, p], i) => `<p>${['🥇', '🥈', '🥉'][i]} ${esc(n)} – „${esc(w)}“ ${(p * 100).toFixed(1).replace('.', ',')} %</p>`).join('')}` : '<p class="lab">Nikdo netrefil žádné z nejčastějších slov modelu.</p>';
 }
 function showTokens(state) {
   const ex = state.data.examples ?? {};
   document.getElementById('tok-examples').innerHTML = EXAMPLES.map((w) => ex[w] ? `<div class="row"><span class="n num">${ex[w].n}</span>${tokHtml(ex[w].pieces)}</div>` : '').join('');
   const mine = Object.entries(state.data.tokp ?? {}).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
   const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
-  document.getElementById('tok-class').innerHTML = mine.length ? mine.map(([pid, x]) => `<div class="row"><span class="n num">${x.n}</span>${tokHtml(x.pieces)}<span class="who">${esc(names[pid] ?? '')}</span></div>`).join('') : '<p class="lab">Pište na mobilu…</p>';
+  const tips = state.data.tokw ?? {};
+  document.getElementById('tok-class').innerHTML = mine.length ? mine.map(([pid, x]) => `<div class="row"><span class="n num">${x.n}</span>${tokHtml(x.pieces)}<span class="who">${esc(names[pid] ?? '')}${tips[pid]?.g ? ` · tip ${tips[pid].g} ${Number(tips[pid].g) === x.n ? '✓' : '✗'}` : ''}</span></div>`).join('') : '<p class="lab">Pište na mobilu…</p>';
   const s = ex.strawberry;
   document.getElementById('tok-straw').innerHTML = s && state.votes?.strawberry && Object.keys(state.votes.strawberry).length ? `<p class="lab">Model vidí:</p>${tokHtml(s.pieces)}` : '';
 }
@@ -366,6 +508,79 @@ function showFacts(state) {
   const count = FACTS.map((_, i) => votes.filter((v) => v === i).length);
   const kept = new Set([...count.keys()].sort((a, b) => count[b] - count[a]).slice(0, 3));
   document.getElementById('facts').innerHTML = FACTS.map((f, i) => `<p class="${kept.has(i) ? 'kept' : 'lost'}">${esc(f)}</p>`).join('');
+}
+
+function showTg(state) {
+  for (const el of document.querySelectorAll('.tg-text')) el.textContent = TG[el.dataset.tg] ? `„${TEMP.start}${TG[el.dataset.tg].text}“` : '';
+  for (const el of document.querySelectorAll('.tg-answer')) { const i = el.dataset.tg; el.textContent = state.data.tg?.[i] && TG[i] ? `Teplota ${TG[i].t.replace('.', ',')}` : ''; }
+  for (const el of document.querySelectorAll('.tg-show')) el.hidden = !!state.data.tg?.[el.dataset.tg];
+}
+function showSummary(state) {
+  document.getElementById('para').textContent = PARA;
+  const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
+  const asked = !!state.data.summQ;
+  const q = document.getElementById('summ-q');
+  q.hidden = !asked;
+  q.textContent = PARA_Q;
+  document.getElementById('summ-ask').hidden = asked;
+  document.getElementById('summs').innerHTML = Object.entries(state.data.summTok ?? {}).slice(-10).map(([pid, x]) => {
+    const over = x.n > SUMM_MAX;
+    const cls = over ? 'over' : asked ? (PARA_KEY.test(plain(x.t)) ? 'knows' : 'lost') : '';
+    return `<p class="${cls}">${esc(x.t)} <b>${x.n} tok.</b>${over ? ' – nevejde se' : ''} <span style="color:var(--faint)">· ${esc(names[pid] ?? '')}</span></p>`;
+  }).join('');
+}
+function showSecret(state) {
+  const box = document.getElementById('secret');
+  const img = document.getElementById('secret-img');
+  if (DATA && !img.getAttribute('src')) img.src = thumb(SECRET[0], SECRET[1]);
+  box.classList.toggle('open', !!state.data.sOpen);
+  document.getElementById('secret-open').hidden = !!state.data.sOpen;
+  const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
+  const all = Object.entries(state.data.sg ?? {}).flatMap(([pid, list]) => list.filter((g) => g.r).map((g) => ({ ...g, who: names[pid] ?? '' })));
+  all.sort((a, b) => a.r - b.r);
+  document.getElementById('hot').innerHTML = all.slice(0, 8).map((g) => `<p><span>„${esc(g.q)}“ · ${esc(g.who)}</span><i>${heat(g.r)} · ${g.r}.</i></p>`).join('') || '<p class="lab">Pište slova na mobilu…</p>';
+}
+function showRadarTest(state) {
+  for (const img of document.querySelectorAll('img.target')) if (DATA && !img.getAttribute('src')) img.src = thumb(...RADAR[img.dataset.round]);
+  const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
+  const n = FR?.rows.length ?? 0;
+  for (const el of document.querySelectorAll('[data-best]')) {
+    const round = state.data.rt?.[el.dataset.best] ?? {};
+    const list = Object.entries(round).filter(([, x]) => x.best).sort((a, b) => a[1].best - b[1].best).slice(0, 6);
+    el.innerHTML = list.map(([pid, x]) => `<p><span>${esc(names[pid] ?? '')} – „${esc(x.bq)}“</span><i>${x.best === 1 ? '🎯 1.' : `${x.best.toLocaleString('cs-CZ')}.`}${n ? ` z ${n.toLocaleString('cs-CZ')}` : ''}</i></p>`).join('') || '<p class="lab">Pište popisy na mobilu…</p>';
+  }
+}
+
+// The board turns the class's texts into vectors and ranks the frames (only the board runs services).
+const rankAsked = new Set();
+function rankNew(state, ui) {
+  if (ui.view !== 'board' || !ui.isAuthority) return;
+  const want = [];
+  for (const [pid, list] of Object.entries(state.data.sg ?? {})) for (const g of list) if (!g.r) want.push({ key: `s:${pid}:${g.q}`, q: g.q, pid, kind: 'secret', frame: SECRET });
+  for (const [round, players] of Object.entries(state.data.rt ?? {})) for (const [pid, x] of Object.entries(players)) if (x.q && !x.r) want.push({ key: `r${round}:${pid}:${x.q}`, q: x.q, pid, kind: 'radar', round: Number(round), frame: RADAR[round] });
+  if (!want.length) return;
+  loadEngine().then(() => {
+    for (const w of want) {
+      if (rankAsked.has(w.key)) continue;
+      rankAsked.add(w.key);
+      ui.service('ai.embed', { texts: [w.q] }).then(
+        (res) => ui.act('ranked', { kind: w.kind, pid: w.pid, q: w.q, round: w.round, r: rankOf(Float32Array.from(res.vectors[0]), w.frame) }),
+        () => rankAsked.delete(w.key),
+      );
+    }
+  }, () => undefined);
+}
+// The summaries' tokens (the same tokenizer as the token slide).
+const summAsked = new Set();
+function tokenizeSummaries(state, ui) {
+  if (ui.view !== 'board' || !ui.isAuthority) return;
+  for (const [pid, x] of Object.entries(state.data.summ ?? {})) {
+    if (state.data.summTok?.[pid]?.t === x.t) continue;
+    const key = `${pid}:${x.t}`;
+    if (summAsked.has(key)) continue;
+    summAsked.add(key);
+    ui.service('ai.tokenize', { text: x.t }).then((res) => ui.act('summTok', { pid, t: x.t, n: res.count }), () => summAsked.delete(key));
+  }
 }
 
 // The board asks the model store for the tokens of new words (only the board runs services).
@@ -392,21 +607,27 @@ definePresentation({
     memory: { question: 'Pamatuje si AI, co jste jí psali včera?', options: ['Ano, vždycky', 'Jen když jí to aplikace znovu vloží', 'Ne, nikdy'] },
     compact: { question: 'Vyberte 3 věci, které se vejdou do shrnutí', options: FACTS, multiple: true },
     ball: { question: 'Kolik stojí míček?', options: ['10 Kč', '5 Kč', '1 Kč', '55 Kč'] },
+    tg0: { question: 'Při jaké teplotě model napsal tuhle větu?', options: TG_OPTIONS },
+    tg1: { question: 'Při jaké teplotě model napsal tuhle větu?', options: TG_OPTIONS },
+    tg2: { question: 'Při jaké teplotě model napsal tuhle větu?', options: TG_OPTIONS },
   },
   phone: {
     title: phoneMsg('Jste připojeni 👋', 'Sledujte plátno – za chvíli budete hlasovat a psát.'),
     only: phoneMsg('Sledujte plátno', 'Model odhaduje další kousek textu – znovu a znovu.'),
     guess: (ui) => {
       const mine = last?.data?.words?.[ui.self?.id];
-      return ui.html`<div class="phone-card"><b>Na Matfyzu se nejvíc …</b>
+      const p = last?.data?.reveal && GUESS ? GUESS.words.find((x) => x.w === mine)?.p : undefined;
+      return ui.html`<div class="phone-card"><b>Na Matfyzu se nejvíc …</b><span class="muted">Napište slovo, které by napsal jazykový model. Body podle toho, jak pravděpodobné je pro model.</span>
         <form data-act="word"><input class="field" name="w" maxlength="30" placeholder="jedno slovo" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Odeslat</button></form>
-        ${mine ? ui.html`<span class="muted">Poslali jste: <b>${mine}</b></span>` : ''}</div>`;
+        ${mine ? ui.html`<span class="muted">Poslali jste: <b>${mine}</b></span>` : ''}
+        ${last?.data?.reveal && mine ? ui.html`<span>${p ? `Model by napsal „${mine}“ s pravděpodobností ${(p * 100).toFixed(1).replace('.', ',')} %.` : `„${mine}“ mezi nejčastějšími slovy modelu není.`}</span>` : ''}</div>`;
     },
     tokens: (ui) => {
       const mine = last?.data?.tokp?.[ui.self?.id];
-      return ui.html`<div class="phone-card"><b>Napište slovo – kolik má tokenů?</b>
-        <form data-act="tok"><input class="field" name="w" maxlength="40" placeholder="třeba nejneobhospodařovávatelnějšími" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Rozsekat</button></form>
-        ${mine ? ui.html`<span>${ui.raw(tokHtml(mine.pieces))}</span><span class="muted">${mine.n} tokenů</span>` : ''}</div>`;
+      const tip = last?.data?.tokw?.[ui.self?.id]?.g;
+      return ui.html`<div class="phone-card"><b>Napište slovo a tipněte, kolik má tokenů</b>
+        <form data-act="tok"><div class="two"><input class="field" name="w" maxlength="40" placeholder="slovo" autocomplete="off"><input class="field" name="g" type="number" min="1" max="40" placeholder="tip"></div><button class="go" style="width:100%;margin-top:8px">Rozsekat</button></form>
+        ${mine ? ui.html`<span>${ui.raw(tokHtml(mine.pieces))}</span><span class="muted">${mine.n} tokenů${tip ? (Number(tip) === mine.n ? ' – trefili jste se! 🎯' : ` – tipovali jste ${tip}`) : ''}</span>` : ''}</div>`;
     },
     temperature: (ui) => {
       const mine = last?.data?.samples?.[ui.self?.id];
@@ -415,6 +636,13 @@ definePresentation({
         ${mine ? ui.html`<span><b>${TEMP?.start ?? ''}</b>${mine.text}</span>` : ''}</div>`;
     },
     reread: phoneMsg('Sledujte plátno', 'Při každé odpovědi model čte celou konverzaci od začátku.'),
+    chat: (ui) => ui.html`<div class="phone-card chat-box" data-keep></div>`,
+    summary: (ui) => {
+      const mine = last?.data?.summTok?.[ui.self?.id];
+      return ui.html`<div class="phone-card"><b>Shrňte text z plátna do ${SUMM_MAX} tokenů</b>
+        <form data-act="summ"><input class="field" name="t" maxlength="120" placeholder="shrnutí" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Odeslat</button></form>
+        ${mine ? ui.html`<span class="muted">${mine.n} tokenů${mine.n > SUMM_MAX ? ' – nevejde se, zkraťte to' : ' – vejde se ✓'}</span>` : ''}</div>`;
+    },
     window: phoneMsg('Sledujte plátno', 'Co se nevejde do okna, model nevidí.'),
     forgot: phoneMsg('Sledujte plátno', 'Co nebylo ve shrnutí, model už neví.'),
     paper: phoneMsg('Sledujte plátno', 'Mezikroky pomáhají – i modelu.'),
@@ -427,6 +655,16 @@ definePresentation({
         <form data-act="look"><input class="field" name="q" maxlength="80" placeholder="popis scény" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Hledat</button></form>
         ${mine ? ui.html`<span class="muted">Nejblíž k „${mine.q}“:</span><div class="hits">${mine.idx.map((i) => ui.html`<img src="${thumb(MAP.frames[i][0], MAP.frames[i][1])}" alt="">`)}</div>` : ''}</div>`;
     },
+    secret: (ui) => {
+      const mine = last?.data?.sg?.[ui.self?.id] ?? [];
+      return ui.html`<div class="phone-card"><b>Co je na tajném snímku?</b><span class="muted">Pište slova – radar řekne, jak jste blízko.</span>
+        <form data-act="sguess"><input class="field" name="q" maxlength="60" placeholder="slovo nebo popis" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Zkusit</button></form>
+        <div class="list">${mine.slice().reverse().map((g) => ui.html`<div><span>${g.q}</span><b>${g.r ? heat(g.r) : '…'}</b></div>`)}</div></div>`;
+    },
+    radar1: (ui) => radarPhone(ui, 0),
+    radar2: (ui) => radarPhone(ui, 1),
+    radar3: (ui) => radarPhone(ui, 2),
+    pairs: phoneMsg('Najděte si parťáka', 'Dvojice = jedna země. Ve hře si oba vyberete stejnou zemi.'),
     'tokens-cost': phoneMsg('Sledujte plátno', 'Celý seriál by se do okna nevešel.'),
     rag: phoneMsg('Sledujte plátno', 'Najít, pak číst.'),
     game: phoneMsg('Připravte se', 'Za chvíli si vyberete zemi.'),
@@ -439,7 +677,41 @@ definePresentation({
     reveal(state, _p, ctx) { if (ctx.fromHost) state.data.reveal = true; },
     tok(state, p, ctx) {
       const w = String(p?.w ?? '').trim().slice(0, 40);
-      if (ctx.playerId && w) (state.data.tokw ??= {})[ctx.playerId] = { w };
+      const g = Math.round(Number(p?.g));
+      if (ctx.playerId && w) (state.data.tokw ??= {})[ctx.playerId] = { w, ...(g >= 1 && g <= 99 ? { g } : {}) };
+    },
+    tgShow(state, p, ctx) { if (ctx.fromHost && [0, 1, 2].includes(p?.i)) (state.data.tg ??= {})[p.i] = true; },
+    summ(state, p, ctx) {
+      const t = String(p?.t ?? '').trim().slice(0, 120);
+      if (ctx.playerId && t) (state.data.summ ??= {})[ctx.playerId] = { t };
+    },
+    summTok(state, p, ctx) {
+      if (ctx.fromHost && p?.pid && state.data.summ?.[p.pid]?.t === p.t) (state.data.summTok ??= {})[p.pid] = { t: p.t, n: Number(p.n) || 0 };
+    },
+    summAsk(state, _p, ctx) { if (ctx.fromHost) state.data.summQ = true; },
+    sguess(state, p, ctx) {
+      const q = String(p?.q ?? '').trim().slice(0, 60);
+      if (!ctx.playerId || !q) return;
+      const list = ((state.data.sg ??= {})[ctx.playerId] ??= []);
+      if (!list.some((g) => g.q === q)) list.push({ q });
+      if (list.length > 6) list.shift();
+    },
+    sOpen(state, _p, ctx) { if (ctx.fromHost) state.data.sOpen = true; },
+    rguess(state, p, ctx) {
+      const q = String(p?.q ?? '').trim().slice(0, 80);
+      const r = Number(p?.round);
+      if (!ctx.playerId || !q || ![0, 1, 2].includes(r)) return;
+      const round = ((state.data.rt ??= {})[r] ??= {});
+      const prev = round[ctx.playerId] ?? {};
+      round[ctx.playerId] = { q, ...(prev.best ? { best: prev.best, bq: prev.bq } : {}) };
+    },
+    ranked(state, p, ctx) {
+      if (!ctx.fromHost || !p?.pid || !(p.r > 0)) return;
+      if (p.kind === 'secret') { const g = state.data.sg?.[p.pid]?.find((x) => x.q === p.q); if (g) g.r = p.r; return; }
+      const x = state.data.rt?.[p.round]?.[p.pid];
+      if (!x || x.q !== p.q) return;
+      x.r = p.r;
+      if (!x.best || p.r < x.best) { x.best = p.r; x.bq = p.q; }
     },
     tokens(state, p, ctx) {
       if (!ctx.fromHost || typeof p?.w !== 'string' || !Array.isArray(p.pieces)) return;
@@ -556,6 +828,13 @@ function onUpdateAll(state, ui) {
   if (ui.view === 'controller') return;
   showFan(state);
   showMap(state, ui);
+  showTg(state);
+  showSummary(state);
+  showSecret(state);
+  showRadarTest(state);
+  rankNew(state, ui);
+  tokenizeSummaries(state, ui);
+  if (ui.view === 'board' && ui.isAuthority && !FR) loadEngine().then(() => uiNow?.redrawIn?.(0), () => undefined);
   showGuess(state);
   showTokens(state);
   showTemps(state);
@@ -563,6 +842,50 @@ function onUpdateAll(state, ui) {
   tokenizeNew(state, ui);
 }
 document.getElementById('show-model').addEventListener('click', () => uiNow?.act('reveal'));
+for (const b of document.querySelectorAll('.tg-show')) b.addEventListener('click', () => uiNow?.act('tgShow', { i: Number(b.dataset.tg) }));
+document.getElementById('summ-ask').addEventListener('click', () => uiNow?.act('summAsk'));
+document.getElementById('secret-open').addEventListener('click', () => uiNow?.act('sOpen'));
+
+/** A phone in the radar test: its description, the target's place for it, its best. */
+function radarPhone(ui, round) {
+  const mine = last?.data?.rt?.[round]?.[ui.self?.id];
+  return ui.html`<div class="phone-card"><b>Popište snímek z plátna</b><span class="muted">Tak, aby ho radar našel mezi všemi snímky seriálu.</span>
+    <form data-act="rguess"><input type="hidden" name="round" value="${round}"><input class="field" name="q" maxlength="80" placeholder="popis" autocomplete="off"><button class="go" style="width:100%;margin-top:8px">Hledat</button></form>
+    ${mine?.q ? ui.html`<span>${mine.r ? `„${mine.q}“: cíl na ${mine.r}. místě` : `„${mine.q}“: radar hledá…`}</span>` : ''}
+    ${mine?.best ? ui.html`<span class="muted">Váš nejlepší: ${mine.best}. místo${mine.best === 1 ? ' 🎯' : ''}</span>` : ''}</div>`;
+}
+
+// The chat with a window of 25 words, on each phone by itself (nothing is sent anywhere).
+const WINDOW = 25;
+function mountChat() {
+  for (const box of document.querySelectorAll('.chat-box:not([data-built])')) {
+    box.dataset.built = '1';
+    box.innerHTML = `<b>Chat s oknem na ${WINDOW} slov</b><span class="muted" style="font-size:14px">Začněte „Jmenuju se …“ a pak pište dál. Přeškrtnutá slova už model nevidí.</span>
+      <div class="msgs"></div><div class="row2"><input class="field" maxlength="120" placeholder="zpráva" autocomplete="off"><button class="go send">Poslat</button></div>
+      <button class="go ask" style="background:#cfe0ff">Zeptat se: Jak se jmenuju?</button>`;
+    const msgs = [];
+    const list = box.querySelector('.msgs'), input = box.querySelector('input');
+    const draw = () => {
+      const words = msgs.flatMap((m) => m.text.split(/\s+/).filter(Boolean));
+      const start = Math.max(0, words.length - WINDOW);
+      let k = 0;
+      list.innerHTML = msgs.map((m) => `<div class="m${m.bot ? ' bot' : ''}">${m.bot ? '🤖 ' : ''}${m.text.split(/\s+/).filter(Boolean).map((w) => `<i class="${k++ < start ? 'out' : ''}">${esc(w)}</i>`).join(' ')}</div>`).join('');
+      list.scrollTop = list.scrollHeight;
+      return words.slice(start).join(' ');
+    };
+    const send = () => { const t = input.value.trim(); if (!t) return; msgs.push({ text: t }); input.value = ''; draw(); };
+    box.querySelector('.send').addEventListener('click', send);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+    box.querySelector('.ask').addEventListener('click', () => {
+      const seen = draw();
+      const name = /jmenuj[ui] se\s+([\p{L}-]+)/iu.exec(seen)?.[1];
+      msgs.push({ text: 'Jak se jmenuju?' });
+      msgs.push({ bot: true, text: name ? `Jmenuješ se ${name}.` : 'To nevím – tvoje jméno už v okně není.' });
+      draw();
+    });
+  }
+}
+new MutationObserver(mountChat).observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
 </html>
