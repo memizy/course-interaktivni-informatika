@@ -1,7 +1,9 @@
-# Course: AI pod kapotou
+# Course: Interaktivní informatika
 
-A seminar for secondary-school students (Wichterlovo gymnázium Ostrava, at MFF UK,
-2026-12-03): how a language model writes (tokens, the next token, temperature, the context
+Informatics to try on one's own phone: lectures and seminars with polls, simulations and games
+for a whole class, one lesson each (owner, 2026-12-03: no chapters yet). The first lesson,
+"AI pod kapotou" – a seminar for secondary-school students (Wichterlovo gymnázium Ostrava, at
+MFF UK, 2026-12-03): how a language model writes (tokens, the next token, temperature, the context
 window, compaction, thinking) and how AI searches (meaning as a vector, similarity, search
 in video), then a detective game in teams – "Operace 2007" – that searches a whole TV series
 by meaning. Content is in Czech.

@@ -40,7 +40,7 @@ const browser = await chromium.launch({ channel: 'msedge', headless: false, args
 const context = await browser.newContext({ viewport: null });
 await context.route('https://cdn.jsdelivr.net/npm/@memizy/**', (r) => r.fulfill({ body: sdk, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
 await context.route('https://host.test/**', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Náhled – ${which}</title></head><body style="margin:0;background:#ddd"><div id="app"></div><script>${hostJs.replace(/<\/script/g, '<\\/script')}</script></body></html>` }));
-// gh.memizy.com/gh/memizy/course-ai-pod-kapotou@<commit>/<path> → this repository's file
+// gh.memizy.com/gh/memizy/course-interaktivni-informatika@<commit>/<path> → this repository's file
 await context.route('https://gh.memizy.com/**', (r) => {
   const path = decodeURIComponent(new URL(r.request().url()).pathname).replace(/^\/gh\/[^/]+\/[^/@]+@[0-9a-f]+\//, '');
   const file = join(course, path);

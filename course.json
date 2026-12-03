@@ -4,8 +4,8 @@
   "meta": {
     "id": "01a237c6-338c-7001-9000-000000001eef",
     "language": "cs",
-    "title": "AI pod kapotou",
-    "description": "Jak jazykový model píše a jak AI hledá podle významu – a detektivka Operace 2007, ve které třída prohledává celý seriál podle popisu. Seminář pro středoškoláky, stačí mobil.",
+    "title": "Interaktivní informatika",
+    "description": "Informatika, kterou si vyzkoušíte na vlastním mobilu: přednášky a semináře s hlasováním, simulacemi a hrami pro celou třídu. První lekce: AI pod kapotou – jak jazykový model píše, jak AI hledá podle významu a detektivka Operace 2007.",
     "goals": [
       "Vysvětlit, co je token a jak model vybírá další",
       "Říct, co je kontextové okno a kompaktace",
@@ -24,13 +24,14 @@
     ],
     "subject": "Informatika",
     "tags": [
+      "informatika",
       "AI",
       "jazykové modely",
       "RAG",
       "embeddingy",
-      "detektivka"
+      "přednášky"
     ],
-    "order": "guided",
+    "order": "free",
     "aiGenerated": true
   },
   "sets": [
@@ -52,8 +53,8 @@
     {
       "kind": "lesson",
       "id": "01a237cf-13f3-706e-9000-0000000d4ab2",
-      "title": "Jak AI píše a hledá",
-      "goal": "Vysvětlíš, co je token, teplota, kontextové okno a kompaktace, a jak se hledá podle významu.",
+      "title": "AI pod kapotou",
+      "goal": "Jak jazykový model píše, jak AI hledá podle významu – a detektivka, ve které to celé vyzkoušíte.",
       "steps": [
         {
           "kind": "page",
@@ -62,15 +63,7 @@
           "page": "01a237cf-13e9-7064-9000-0000000c155c",
           "audience": "class",
           "minutes": 35
-        }
-      ]
-    },
-    {
-      "kind": "lesson",
-      "id": "01a237c6-3395-700a-9000-000000013556",
-      "title": "Operace 2007",
-      "goal": "Najdete agentku Dawn dřív než ostatní země – hledáním podle významu v celém seriálu.",
-      "steps": [
+        },
         {
           "kind": "practise",
           "id": "01a237c6-3396-700b-9000-000000015445",
@@ -88,15 +81,7 @@
           },
           "audience": "class",
           "minutes": 45
-        }
-      ]
-    },
-    {
-      "kind": "lesson",
-      "id": "01a23b44-e4eb-7082-a000-0000000fb55e",
-      "title": "Knight's March",
-      "goal": "Kdo dojde se svou armádou nejdál – s otázkami z dneška.",
-      "steps": [
+        },
         {
           "kind": "practise",
           "id": "01a23b44-e4ec-7083-a000-0000000fd44d",
@@ -111,15 +96,7 @@
           },
           "audience": "class",
           "minutes": 15
-        }
-      ]
-    },
-    {
-      "kind": "lesson",
-      "id": "01a237cf-13fd-7078-9000-0000000e8008",
-      "title": "Závěr",
-      "goal": "Zkusíš si vlastní prezentaci s AI.",
-      "steps": [
+        },
         {
           "kind": "page",
           "id": "01a237cf-13fe-7079-9000-0000000e9ef7",
@@ -127,15 +104,7 @@
           "page": "01a237cf-13ea-7065-9000-0000000c344b",
           "audience": "class",
           "minutes": 7
-        }
-      ]
-    },
-    {
-      "kind": "lesson",
-      "id": "01a237c6-339f-7014-9000-000000026aac",
-      "title": "Šifry centrály",
-      "goal": "Zopakuješ si tokeny, teplotu, kontext, embeddingy a RAG.",
-      "steps": [
+        },
         {
           "kind": "practise",
           "id": "01a237c6-33a0-7015-9000-00000002899b",

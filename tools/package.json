@@ -1,5 +1,5 @@
 {
-  "name": "course-ai-pod-kapotou-tools",
+  "name": "course-interaktivni-informatika-tools",
   "private": true,
   "type": "module",
   "description": "Scripts that build the game's data and test the game. Versions follow the App (platform/apps/app): @huggingface/transformers pinned to the App's, so texts are encoded exactly as the App encodes them; the SDKs and playwright-core as the App's tests use them. playwright-core stays at 1.65.1: 1.65.2 is from 2026-12-01, younger than two weeks.",
