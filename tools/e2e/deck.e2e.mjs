@@ -184,12 +184,14 @@ try {
   await next(); // arrows
   await shot(page, 'deck-arrows.png');
   await next(); // angle
-  await p1.locator('.angle-box input[type=range]').fill('60');
-  await p2.locator('.angle-box input[type=range]').fill('150');
+  await p1.getByRole('button', { name: 'kočka' }).click();
+  await p2.getByRole('button', { name: 'krásná slečna' }).click();
   await page.waitForTimeout(800);
-  const cos = await board.locator('#cos-avg').innerText();
-  check('the board averages the cosines of the phones to "kočka" (1 and 0 → 0,50)', cos === '0,50', cos);
-  check('a phone shows its own cosine', (await p1.locator('.angle-box .c').innerText()) === '1,00');
+  check('the board counts the picks before showing the directions', (await board.locator('#angle-opts .n').allInnerTexts()).filter(Boolean).length === 2 && (await board.locator('#fan text').count()) === 1);
+  await board.getByRole('button', { name: 'Ukázat směry' }).click();
+  await page.waitForTimeout(400);
+  check('… then the six arrows, the nearest first', (await board.locator('#fan text').count()) === 7 && (await board.locator('#angle-opts .opt').first().innerText()).includes('kočka'));
+  check('a phone learns the cosine of its pick', (await p2.locator('.phone-card').innerText()).includes('krásná slečna: kosinus 0,61') && (await p1.locator('.phone-card').innerText()).includes('nejblíž'));
   await shot(page, 'deck-5-angle.png');
   await next(); // map
   check('the board lays out the frames of the map', (await board.locator('#map img').count()) === 4);

@@ -136,6 +136,14 @@ h1, h2, h3, p { margin: 0; }
 .dice i { aspect-ratio: 1; border-radius: .2vw; background: var(--card); border: 1px solid var(--line); }
 .dice i.g { background: var(--mint); } .dice i.r { background: var(--red); } .dice i.s { background: var(--sky); }
 
+.opts { display: grid; gap: .5vw; }
+.opts .opt { display: grid; grid-template-columns: 2.2em 1fr 3em 3em; align-items: center; gap: .6vw; font-size: clamp(14px, 1.9vw, 34px); padding: .25em .6em; border-radius: .5em; background: var(--card); border: 1px solid var(--line); }
+.opts .opt .emo { font-size: 1.4em; } .opts .opt .n { color: var(--muted); } .opts .opt b { text-align: right; }
+.opts .opt.best { border-color: var(--mint); background: rgba(53,212,154,.14); }
+.phone-card .row.opts3 { grid-template-columns: repeat(3, 1fr); }
+.phone-card .row.opts3 button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; }
+.phone-card .row.opts3 .emo { font-size: 34px; } .phone-card .row.opts3 small { font-size: 12px; font-weight: 600; }
+
 /* polls: large on the board */
 [data-poll] .mz-pres-res { width: 100%; font-size: clamp(16px, 2.4vw, 46px); gap: .32em; }
 [data-poll] .mz-pres-row { grid-template-columns: minmax(0, 1fr) 2.4em; gap: .5em; }
@@ -346,11 +354,13 @@ h1, h2, h3, p { margin: 0; }
 </section>
 
 <section data-slide="angle">
-  <div class="kicker">Natočte svou šipku</div>
+  <div class="kicker">Dotaz: „kočka“ · co je nejblíž?</div>
   <h2 class="say m">Podobný význam = <span class="hl">podobný směr.</span></h2>
   <div class="cols">
-    <svg id="fan" viewBox="-20 -320 340 340" style="width:min(36vw,620px)" aria-hidden="true"></svg>
-    <div><p class="lab">Kosinus úhlu ke „kočce“</p><p class="say num" id="cos-avg">–</p><p class="lab">1 = stejný směr · 0 = kolmo · −1 = opačně</p></div>
+    <svg id="fan" viewBox="-340 -340 680 370" style="width:min(44vw,760px)" aria-hidden="true"></svg>
+    <div><div class="opts" id="angle-opts"></div>
+      <button class="btn-b" id="angle-show" type="button" style="margin-top:1vw">Ukázat směry</button>
+      <p class="lab" id="angle-note" hidden>Kosinus úhlu k dotazu: 1 = stejný směr · 0 = kolmo. „Kočka“ je i krásná slečna – slovo má víc významů. (Čísla jsou ilustrační.)</p></div>
   </div>
 </section>
 
@@ -686,7 +696,13 @@ definePresentation({
     paper: phoneMsg('Sledujte plátno', 'Mezikroky pomáhají – i modelu.'),
     video: phoneMsg('Sledujte plátno', 'Ve videu nejsou slova – jen obraz.'),
     arrows: phoneMsg('Sledujte plátno', 'Podobné věci = podobné šipky. I obrázek a slovo.'),
-    angle: (ui) => ui.html`<div class="phone-card"><b>Natočte šipku</b><span class="muted">Co nejblíž ke „kočce“ – nebo schválně opačně.</span><div class="angle-box" data-keep></div></div>`,
+    angle: (ui) => {
+      const mine = last?.data?.picks?.[ui.self?.id];
+      const shown = last?.data?.angleShown;
+      return ui.html`<div class="phone-card"><b>Dotaz: „kočka“</b><span class="muted">Který obrázek je významem nejblíž? Ťukněte.</span>
+        <div class="row opts3">${OPTS.map((o, i) => ui.html`<button data-act="pick" data-payload=${{ o: i }} class=${mine === i ? 'on' : ''} aria-label=${o.name}><span class="emo">${o.e}</span><small>${o.name}</small></button>`)}</div>
+        ${mine !== undefined && shown ? ui.html`<span>${OPTS[mine].e} ${OPTS[mine].name}: kosinus <b>${cosText(OPTS[mine].cos)}</b>${mine === BEST ? ' – nejblíž! 🎯' : ''}</span>` : ''}</div>`;
+    },
     map: (ui) => {
       const mine = last?.data?.found?.[ui.self?.id];
       return ui.html`<div class="phone-card"><b>Co chcete v seriálu najít?</b><span class="muted">Popište scénu – třeba „muž na pláži u moře“.</span>
@@ -766,10 +782,11 @@ definePresentation({
       if (!ctx.fromHost || !p?.pid || state.data.looks?.[p.pid]?.q !== p.q || !Array.isArray(p.idx)) return;
       (state.data.found ??= {})[p.pid] = { q: p.q, idx: p.idx.slice(0, 3).map((i) => i | 0).filter((i) => i >= 0 && i < MAP.frames.length) };
     },
-    angle(state, p, ctx) {
-      const a = Math.round(Number(p?.a));
-      if (ctx.playerId && Number.isFinite(a)) (state.data.angles ??= {})[ctx.playerId] = Math.max(0, Math.min(180, a));
+    pick(state, p, ctx) {
+      const o = Number(p?.o);
+      if (ctx.playerId && Number.isInteger(o) && o >= 0 && o < OPTS.length) (state.data.picks ??= {})[ctx.playerId] = o;
     },
+    angleShow(state, _p, ctx) { if (ctx.fromHost) state.data.angleShown = true; },
     temp(state, p, ctx) {
       if (!ctx.playerId || !TEMP || !TEMPS.includes(p?.t)) return;
       (state.data.samples ??= {})[ctx.playerId] = { t: p.t, text: sample(TEMP, p.t, ctx.random) };
@@ -792,42 +809,40 @@ definePresentation({
   },
 });
 
-// The angle slide: "kočka" points at 60°; each phone turns its own arrow (0–180°).
-const CAT = 60;
+// The angle slide: the text "kočka" points up; six pictures at made-up cosines to it (one of
+// them "a pretty girl" – "kočka" in Czech slang – to show that a word has several meanings).
+const OPTS = [
+  { e: '🐶', name: 'pes', cos: 0.45, side: 1 },
+  { e: '💃', name: 'krásná slečna', cos: 0.61, side: -1 },
+  { e: '🚗', name: 'auto', cos: 0.04, side: 1 },
+  { e: '🐱', name: 'kočka', cos: 0.93, side: -1 },
+  { e: '🧶', name: 'klubko', cos: 0.3, side: -1 },
+  { e: '🐯', name: 'tygr', cos: 0.74, side: 1 },
+];
+const BEST = OPTS.reduce((b, o, i) => (o.cos > OPTS[b].cos ? i : b), 0);
+const cosText = (c) => c.toFixed(2).replace('.', ',');
 const rad = (d) => (d * Math.PI) / 180;
 function showFan(state) {
   const svg = document.getElementById('fan');
-  const angles = Object.values(state.data.angles ?? {});
-  const arrow = (d, color, w) => `<line x1="0" y1="0" x2="${(280 * Math.cos(rad(d))).toFixed(1)}" y2="${(-280 * Math.sin(rad(d))).toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-  svg.innerHTML = angles.map((d) => arrow(d, 'rgba(110,168,255,.55)', 4)).join('') + arrow(CAT, '#ff7a00', 9) + `<text x="${(300 * Math.cos(rad(CAT))).toFixed(0)}" y="${(-300 * Math.sin(rad(CAT))).toFixed(0)}" fill="#ff7a00" font-size="28" font-weight="800">kočka</text>`;
-  const avg = angles.length ? angles.reduce((a, d) => a + Math.cos(rad(d - CAT)), 0) / angles.length : null;
-  document.getElementById('cos-avg').textContent = avg === null ? '–' : avg.toFixed(2).replace('.', ',');
-}
-
-// A phone's own arrow: a slider and its cosine, reported at most four times a second.
-let angleSent = null, angleAt = 0, angleTimer = 0;
-function mountAngle() {
-  for (const box of document.querySelectorAll('.angle-box:not([data-built])')) {
-    box.dataset.built = '1';
-    box.innerHTML = `<svg viewBox="-20 -170 200 180" style="width:100%"><line class="cat" x1="0" y1="0" stroke="#ff7a00" stroke-width="6" stroke-linecap="round"/><line class="me" x1="0" y1="0" stroke="#3b6fd8" stroke-width="6" stroke-linecap="round"/></svg>
-      <input type="range" min="0" max="180" value="150" style="width:100%" aria-label="Úhel šipky"><p class="muted" style="margin:0">kosinus: <b class="c"></b></p>`;
-    const range = box.querySelector('input'), me = box.querySelector('.me'), cat = box.querySelector('.cat'), c = box.querySelector('.c');
-    cat.setAttribute('x2', 150 * Math.cos(rad(CAT))); cat.setAttribute('y2', -150 * Math.sin(rad(CAT)));
-    const draw = (report) => {
-      const d = Number(range.value);
-      me.setAttribute('x2', 150 * Math.cos(rad(d))); me.setAttribute('y2', -150 * Math.sin(rad(d)));
-      c.textContent = Math.cos(rad(d - CAT)).toFixed(2).replace('.', ',');
-      if (!report) return; // the starting position is not the person's choice
-      const send = () => { angleTimer = 0; if (angleSent !== d && uiNow?.view === 'controller') { angleSent = d; angleAt = Date.now(); uiNow.act('angle', { a: d }); } };
-      clearTimeout(angleTimer);
-      const wait = 250 - (Date.now() - angleAt);
-      if (wait <= 0) send(); else angleTimer = setTimeout(send, wait);
-    };
-    range.addEventListener('input', () => draw(true));
-    draw(false);
+  const shown = !!state.data.angleShown;
+  const picks = Object.values(state.data.picks ?? {});
+  const votes = OPTS.map((_, i) => picks.filter((x) => x === i).length);
+  const at = (deg, r) => [(r * Math.cos(rad(deg))).toFixed(1), (-r * Math.sin(rad(deg))).toFixed(1)];
+  const line = (deg, color, w, dash = '') => { const [x, y] = at(deg, 250); return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${dash}/>`; };
+  let html = '';
+  if (shown) for (const o of OPTS) {
+    const deg = 90 + o.side * (Math.acos(o.cos) * 180) / Math.PI;
+    const [x, y] = at(deg, 290);
+    html += line(deg, 'rgba(110,168,255,.6)', 5) + `<text x="${x}" y="${y}" font-size="44" text-anchor="middle" dominant-baseline="middle">${o.e}</text>`;
   }
+  const [qx, qy] = at(90, 290);
+  html += line(90, '#ff7a00', 9) + `<text x="${qx}" y="${Number(qy) - 4}" fill="#ff7a00" font-size="30" font-weight="800" text-anchor="middle">„kočka“</text>`;
+  svg.innerHTML = html;
+  const order = shown ? [...OPTS.keys()].sort((a, b) => OPTS[b].cos - OPTS[a].cos) : [...OPTS.keys()];
+  document.getElementById('angle-opts').innerHTML = order.map((i) => `<div class="opt${shown && i === BEST ? ' best' : ''}"><span class="emo">${OPTS[i].e}</span><span>${OPTS[i].name}</span><span class="n">${votes[i] ? `${votes[i]}×` : ''}</span><b>${shown ? cosText(OPTS[i].cos) : ''}</b></div>`).join('');
+  document.getElementById('angle-show').hidden = shown;
+  document.getElementById('angle-note').hidden = !shown;
 }
-new MutationObserver(mountAngle).observe(document.body, { childList: true, subtree: true });
 
 // The map: the frames by meaning; each phone's text marks its three nearest frames.
 let mapBuilt = false;
@@ -883,6 +898,7 @@ function onUpdateAll(state, ui) {
 }
 document.getElementById('show-model').addEventListener('click', () => uiNow?.act('reveal'));
 document.getElementById('straw-show').addEventListener('click', () => uiNow?.act('strawShow'));
+document.getElementById('angle-show').addEventListener('click', () => uiNow?.act('angleShow'));
 // The dice (board only, nothing shared): 100 steps of a model, each one drawn by its chances.
 function rollDice() {
   const grid = (id, pick) => { const el = document.getElementById(id); el.innerHTML = Array.from({ length: 100 }, () => `<i class="${pick(Math.random())}"></i>`).join(''); return el; };
