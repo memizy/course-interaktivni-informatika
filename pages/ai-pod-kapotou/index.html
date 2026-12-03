@@ -132,6 +132,10 @@ h1, h2, h3, p { margin: 0; }
 
 .opus { width: min(86vw, 1600px); border-radius: 1vw; box-shadow: 0 1vw 3vw rgba(0,0,0,.5); }
 
+.dice { display: grid; grid-template-columns: repeat(20, 1fr); gap: .25vw; margin: 1vw 0 .6vw; }
+.dice i { aspect-ratio: 1; border-radius: .2vw; background: var(--card); border: 1px solid var(--line); }
+.dice i.g { background: var(--mint); } .dice i.r { background: var(--red); } .dice i.s { background: var(--sky); }
+
 /* polls: large on the board */
 [data-poll] .mz-pres-res { width: 100%; font-size: clamp(16px, 2.4vw, 46px); gap: .32em; }
 [data-poll] .mz-pres-row { grid-template-columns: minmax(0, 1fr) 2.4em; gap: .5em; }
@@ -188,7 +192,7 @@ h1, h2, h3, p { margin: 0; }
 
 <section data-slide="strawberry">
   <h2 class="say m">Kolik písmen <span class="hl">r</span> je v anglickém překladu slova jahoda?</h2>
-  <div class="cols"><div data-poll="strawberry"></div><div class="toklist" id="tok-straw"></div></div>
+  <div class="cols"><div data-poll="strawberry"></div><div><div class="toklist" id="tok-straw"></div><button class="btn-b" id="straw-show" type="button">Ukázat, co vidí model</button></div></div>
 </section>
 
 <section data-slide="guess">
@@ -215,6 +219,27 @@ h1, h2, h3, p { margin: 0; }
   <h2 class="say m">Mělo být „<span class="hl">ne</span>instaluji“. Jeden kousek jinak – a věta říká opak.</h2>
 </section>
 
+<section data-slide="dice">
+  <div class="kicker">Každé slovo je hod kostkou</div>
+  <h2 class="say m">Malá šance × hodně kroků = <span class="hl">skoro jistota.</span></h2>
+  <div class="cols">
+    <div>
+      <p class="lab">Model, který je v každém kroku na 99 % hodný</p>
+      <div class="bars"><div class="bar"><span class="w">hodný</span><span class="track"><span class="fill" style="display:block;width:99%;background:var(--mint)"></span></span><span class="p">99 %</span></div><div class="bar"><span class="w">zlý</span><span class="track"><span class="fill" style="display:block;width:1%;background:var(--red)"></span></span><span class="p">1 %</span></div></div>
+      <div class="dice" id="dice-a"></div>
+      <p class="lab" id="dice-a-note">Po 100 krocích: šance, že aspoň jednou zazlobí = 1 − 0,99<sup>100</sup> ≈ <b>63 %</b></p>
+    </div>
+    <div id="dice-back" hidden>
+      <p class="lab">A naopak: model, který se „rozhodl“ ovládnout lidstvo</p>
+      <div class="bars"><div class="bar"><span class="w">zlý</span><span class="track"><span class="fill" style="display:block;width:70%;background:var(--red)"></span></span><span class="p">70 %</span></div><div class="bar"><span class="w">hodný</span><span class="track"><span class="fill" style="display:block;width:25%;background:var(--mint)"></span></span><span class="p">25 %</span></div><div class="bar"><span class="w">výčitky – vypne se</span><span class="track"><span class="fill" style="display:block;width:5%;background:var(--sky)"></span></span><span class="p">5 %</span></div></div>
+      <div class="dice" id="dice-b"></div>
+      <p class="lab" id="dice-b-note">Aby zlý plán vyšel, musí zlá volba padnout 100× za sebou: 0,7<sup>100</sup> ≈ <b>0,000 000 000 000 03 %</b></p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:1vw"><button class="btn-b" id="dice-roll" type="button">Hodit 100×</button><button class="btn-b" id="dice-flip" type="button">A naopak?</button>
+  <span class="lab" style="font-size:clamp(11px,1.2vw,22px)">Čísla jsou ilustrační: skutečný model volí z tisíců možností a každý krok závisí na těch předchozích.</span></div>
+</section>
+
 <section data-slide="temperature">
   <div class="kicker">Vyberte teplotu</div>
   <h2 class="say m">Teplota = <span class="hl">kolik náhody</span>.</h2>
@@ -224,21 +249,10 @@ h1, h2, h3, p { margin: 0; }
 </section>
 
 <section data-slide="tguess1">
-  <div class="kicker">Poznej teplotu · 1 / 3</div>
+  <div class="kicker">Poznej teplotu</div>
   <h2 class="say m tg-text" data-tg="0"></h2>
   <div class="cols"><div data-poll="tg0"></div><div><p class="say hl tg-answer" data-tg="0"></p><button class="btn-b tg-show" type="button" data-tg="0">Ukázat teplotu</button></div></div>
 </section>
-<section data-slide="tguess2">
-  <div class="kicker">Poznej teplotu · 2 / 3</div>
-  <h2 class="say m tg-text" data-tg="1"></h2>
-  <div class="cols"><div data-poll="tg1"></div><div><p class="say hl tg-answer" data-tg="1"></p><button class="btn-b tg-show" type="button" data-tg="1">Ukázat teplotu</button></div></div>
-</section>
-<section data-slide="tguess3">
-  <div class="kicker">Poznej teplotu · 3 / 3</div>
-  <h2 class="say m tg-text" data-tg="2"></h2>
-  <div class="cols"><div data-poll="tg2"></div><div><p class="say hl tg-answer" data-tg="2"></p><button class="btn-b tg-show" type="button" data-tg="2">Ukázat teplotu</button></div></div>
-</section>
-
 <section data-slide="memory">
   <h2 class="say m">Pamatuje si AI, co jste jí psali včera?</h2>
   <div data-poll="memory"></div>
@@ -456,7 +470,7 @@ const SECRET = ['51', 202];                                  // Ian and Dawn on 
 const RADAR = [['69', 16], ['16', 46], ['47', 210]];          // a beach; a stall of football shirts; a hotel room
 const heat = (r) => (r <= 10 ? '🔥 horko' : r <= 100 ? '♨️ teplo' : r <= 1000 ? '🌤 vlažně' : '❄️ zima');
 // "Poznej teplotu": three real sentences of the model, the temperature to guess
-const TG = TEMP ? [['2', 1], ['0', 0], ['1.2', 0]].map(([t, i]) => ({ t, text: TEMP.samples?.[t]?.[i] ?? TEMP.samples?.[t]?.[0] ?? '' })) : [];
+const TG = TEMP ? [['2', 1]].map(([t, i]) => ({ t, text: TEMP.samples?.[t]?.[i] ?? TEMP.samples?.[t]?.[0] ?? '' })) : [];
 const TG_OPTIONS = ['0', '0,7', '1,2', '2'];
 // the summary to squeeze into 15 tokens, and the question that shows what fell out
 const PARA = 'Petr jede v pátek v 7:12 vlakem z Ostravy do Prahy. Má alergii na ořechy. Na nádraží ho vyzvedne sestra Ema, spí u babičky na Žižkově a v sobotu chce vidět Matfyz.';
@@ -509,8 +523,9 @@ function showTokens(state) {
   const tips = state.data.tokw ?? {};
   document.getElementById('tok-class').innerHTML = mine.length ? mine.map(([pid, x]) => `<div class="row"><span class="n num">${x.n}</span>${tokHtml(x.pieces)}<span class="who">${esc(names[pid] ?? '')}${tips[pid]?.g ? ` · tip ${tips[pid].g} ${Number(tips[pid].g) === x.n ? '✓' : '✗'}` : ''}</span></div>`).join('') : '<p class="lab">Pište na mobilu…</p>';
   const s = ex.strawberry;
-  document.getElementById('tok-straw').innerHTML = s && state.votes?.strawberry && Object.keys(state.votes.strawberry).length ? `<p class="lab">Model vidí:</p>${tokHtml(s.pieces)}` : '';
+  document.getElementById('tok-straw').innerHTML = s && state.data.straw ? `<p class="lab">Model vidí:</p>${tokHtml(s.pieces)}` : '';
 }
+function showStraw(state) { document.getElementById('straw-show').hidden = !!state.data.straw; }
 function showTemps(state) {
   document.getElementById('temp-start').textContent = TEMP ? `„${TEMP.start} …“` : '';
   const by = Object.fromEntries(TEMPS.map((t) => [t, []]));
@@ -622,13 +637,12 @@ definePresentation({
     compact: { question: 'Vyberte 3 věci, které se vejdou do shrnutí', options: FACTS, multiple: true },
     ball: { question: 'Kolik stojí míček?', options: ['10 Kč', '5 Kč', '1 Kč', '55 Kč'] },
     tg0: { question: 'Při jaké teplotě model napsal tuhle větu?', options: TG_OPTIONS },
-    tg1: { question: 'Při jaké teplotě model napsal tuhle větu?', options: TG_OPTIONS },
-    tg2: { question: 'Při jaké teplotě model napsal tuhle větu?', options: TG_OPTIONS },
   },
   phone: {
     title: phoneMsg('Jste připojeni 👋', 'Sledujte plátno – za chvíli budete hlasovat a psát.'),
     only: phoneMsg('Sledujte plátno', 'Model odhaduje další kousek textu – znovu a znovu.'),
     opus: phoneMsg('Sledujte plátno', 'I velký model občas vybere špatný kousek.'),
+    dice: phoneMsg('Sledujte plátno', 'Malá šance v každém kroku × hodně kroků = skoro jistota.'),
     guess: (ui) => {
       const mine = last?.data?.words?.[ui.self?.id];
       const p = last?.data?.reveal && GUESS ? GUESS.words.find((x) => x.w === mine)?.p : undefined;
@@ -690,12 +704,13 @@ definePresentation({
       if (ctx.playerId && w) (state.data.words ??= {})[ctx.playerId] = w;
     },
     reveal(state, _p, ctx) { if (ctx.fromHost) state.data.reveal = true; },
+    strawShow(state, _p, ctx) { if (ctx.fromHost) state.data.straw = true; },
     tok(state, p, ctx) {
       const w = String(p?.w ?? '').trim().slice(0, 40);
       const g = Math.round(Number(p?.g));
       if (ctx.playerId && w) (state.data.tokw ??= {})[ctx.playerId] = { w, ...(g >= 1 && g <= 99 ? { g } : {}) };
     },
-    tgShow(state, p, ctx) { if (ctx.fromHost && [0, 1, 2].includes(p?.i)) (state.data.tg ??= {})[p.i] = true; },
+    tgShow(state, p, ctx) { if (ctx.fromHost && p?.i === 0) (state.data.tg ??= {})[p.i] = true; },
     summ(state, p, ctx) {
       const t = String(p?.t ?? '').trim().slice(0, 120);
       if (ctx.playerId && t) (state.data.summ ??= {})[ctx.playerId] = { t };
@@ -853,10 +868,24 @@ function onUpdateAll(state, ui) {
   showGuess(state);
   showTokens(state);
   showTemps(state);
+  showStraw(state);
   showFacts(state);
   tokenizeNew(state, ui);
 }
 document.getElementById('show-model').addEventListener('click', () => uiNow?.act('reveal'));
+document.getElementById('straw-show').addEventListener('click', () => uiNow?.act('strawShow'));
+// The dice (board only, nothing shared): 100 steps of a model, each one drawn by its chances.
+function rollDice() {
+  const grid = (id, pick) => { const el = document.getElementById(id); el.innerHTML = Array.from({ length: 100 }, () => `<i class="${pick(Math.random())}"></i>`).join(''); return el; };
+  const a = grid('dice-a', (r) => (r < 0.01 ? 'r' : 'g'));
+  const bad = a.querySelectorAll('.r').length;
+  document.getElementById('dice-a-note').innerHTML = `Teď: <b>${bad}×</b> zlý krok ze 100. Šance, že aspoň jednou = 1 − 0,99<sup>100</sup> ≈ <b>63 %</b>`;
+  const b = grid('dice-b', (r) => (r < 0.7 ? 'r' : r < 0.95 ? 'g' : 's'));
+  const broke = [...b.children].findIndex((x) => !x.classList.contains('r'));
+  document.getElementById('dice-b-note').innerHTML = `Teď se zlý plán zlomil v <b>${broke + 1}. kroku</b>. Vyjít musí 100× za sebou: 0,7<sup>100</sup> ≈ <b>0,000 000 000 000 03 %</b>`;
+}
+document.getElementById('dice-roll').addEventListener('click', rollDice);
+document.getElementById('dice-flip').addEventListener('click', () => { document.getElementById('dice-back').hidden = false; document.getElementById('dice-flip').hidden = true; });
 for (const b of document.querySelectorAll('.tg-show')) b.addEventListener('click', () => uiNow?.act('tgShow', { i: Number(b.dataset.tg) }));
 document.getElementById('summ-ask').addEventListener('click', () => uiNow?.act('summAsk'));
 document.getElementById('secret-open').addEventListener('click', () => uiNow?.act('sOpen'));

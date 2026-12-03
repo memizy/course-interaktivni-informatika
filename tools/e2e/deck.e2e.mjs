@@ -84,7 +84,10 @@ try {
   await next(); // strawberry
   await p2.getByRole('button', { name: '3', exact: true }).click();
   await page.waitForTimeout(500);
-  check('strawberry\'s tokens show after the first vote', (await board.locator('#tok-straw .toks span').count()) === 4);
+  check('strawberry\'s tokens stay hidden after a vote', (await board.locator('#tok-straw .toks span').count()) === 0);
+  await board.getByRole('button', { name: 'Ukázat, co vidí model' }).click();
+  await page.waitForTimeout(400);
+  check('… and show when the presenter asks', (await board.locator('#tok-straw .toks span').count()) === 4);
   await next(); // guess
   await send(p1, 'Učí!', 'Odeslat');
   await send(p2, 'učí', 'Odeslat');
@@ -104,6 +107,12 @@ try {
   await next(); // only
   await next(); // opus
   check('the slide from Opus shows its photo', await board.locator('img.opus').isVisible());
+  await next(); // dice
+  await board.getByRole('button', { name: 'Hodit 100×' }).click();
+  check('the dice draw 100 steps', (await board.locator('#dice-a i').count()) === 100);
+  await board.getByRole('button', { name: 'A naopak?' }).click();
+  check('… and the other way round shows the evil plan', await board.locator('#dice-back').isVisible() && (await board.locator('#dice-b i').count()) === 100);
+  await shot(page, 'deck-dice.png');
   await next(); // temperature
   if (nt) {
     await p1.getByRole('button', { name: '🧊 0' }).click();
@@ -124,8 +133,6 @@ try {
     await page.waitForTimeout(400);
     check('… and the temperature after the vote', (await board.locator('.tg-answer[data-tg="0"]').innerText()) === 'Teplota 2');
   }
-  await next(); // tguess2
-  await next(); // tguess3
   await next(); // memory
   await next(); // reread
   await next(); // chat
