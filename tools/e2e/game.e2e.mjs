@@ -78,9 +78,17 @@ try {
   await shot(page, '1-join.png');
 
   console.log('— the intro and the first chapter');
+  await next(); // intro(0)
+  await board.getByRole('button', { name: '‹ Zpět' }).click();
+  await page.waitForTimeout(200);
+  check('the host goes back from the intro to the countries', await board.getByText('Připojte se a vyberte svou zemi.').isVisible());
   await next(1 + story.intro.length);
   const ch0 = story.chapters[0];
   check('the brief shows the first task on the board', await board.getByText(ch0.question).first().isVisible());
+  await board.getByRole('button', { name: '‹ Zpět' }).click();
+  await page.waitForTimeout(200);
+  check('… and from the first brief back to the intro', await board.getByText(story.intro.at(-1).title).first().isVisible());
+  await next();
   await next();
   await p1.locator('input[name=text]').waitFor({ timeout: 5000 });
 
@@ -136,6 +144,7 @@ try {
   const trio = await p2.locator('p', { hasText: 'Stopa nalezena!' }).innerText();
   check('another accepted answer (diacritics ignored) gets the second place, a trio ×⅔', trio.includes('2. místo') && trio.includes('+6,7'), trio);
   check('the board shows who found the clue, in order', (await board.locator('.panel').nth(1).innerText()).match(/1\.\s*Francie[\s\S]*2\.\s*Česko/) !== null);
+  check('when every country has it, the last 30 s start by themselves', (await board.locator('h2.last').count()) === 1);
   await shot(page, '4-hunt.png');
 
   await next();
@@ -148,14 +157,20 @@ try {
   await p1.getByRole('button', { name: /Díl 02/ }).click();
   check('the archive lists the episodes, an episode shows its frames in order', (await p1.locator('.thumb span').allInnerTexts()).join(',') === '0:00,0:02');
   await shot(page, '5-archive.png');
+  await board.getByRole('button', { name: '⏱ Posledních 30 s' }).click();
+  await page.waitForTimeout(300);
+  check('the last 30 s of the host show on the board', /Konec za 0:(30|29|28)/.test(await board.locator('h2.last').innerText()));
+  await board.getByText('řešení').first().waitFor({ timeout: 35000 });
+  check('… and end the round after them', true);
 
   console.log('— the castle');
   const last = story.chapters.length - 1;
-  await next(3 * (last - 1)); // hunt(1) → debrief(1) → brief(2) → … → hunt(last)
+  await next(3 * (last - 1) - 1); // debrief(1) → brief(2) → … → hunt(last)
   await board.locator('.castle').waitFor({ timeout: 5000 });
   check('the final hides the clues and the ranking on the board', !(await board.locator('body').innerText()).includes('Vodítka'));
+  check('… and the place: no picture, no castle until the solution', !/hrad/i.test(await board.locator('body').innerText()) && (await board.locator('.castle').evaluate((el) => getComputedStyle(el).backgroundImage)) === 'none');
   await typeAnswer(p4, 'bílá');
-  await board.getByText('pronikla do hradu').waitFor({ timeout: 5000 });
+  await board.getByText('pronikla do úkrytu').waitFor({ timeout: 5000 });
   check('the board announces who got into the castle, without numbers', (await board.locator('.inside').innerText()).includes('Francie') && !/\d/.test(await board.locator('.inside').innerText()));
   await shot(page, '6-castle.png');
   await next(); // debrief(last)
@@ -166,11 +181,19 @@ try {
   check('the reveal lets the countries in from the fewest clues, the winner last', entered.length === 2 && entered[1].includes('Francie') && entered[1].includes('našla stroj'), entered.join(' | '));
   check('the phones wait for the reveal', (await p4.locator('body').innerText()).includes('Hrad se prohledává'));
   await shot(page, '7-reveal.png');
+  await board.getByRole('button', { name: '‹ Zpět' }).click();
+  await page.waitForTimeout(200);
+  check('the host goes back from the reveal to the last solution', (await board.locator('body').innerText()).includes('1 z 2 zemí'));
+  await next(); // the reveal again
   await next(); // the numbers
   check('then the numbers', await board.getByText('Vaše čísla').isVisible());
   check('… and now the phones know their place', (await p4.locator('body').innerText()).includes('Našli jste stroj první'));
   await next(story.ending.length);
   check('the ending credits the series', (await board.locator('body').innerText()).includes('CC BY-SA 4.0'));
+  check('… and its button says it ends the game', await board.getByRole('button', { name: 'Ukončit hru ✓' }).isVisible());
+  await board.getByRole('button', { name: '‹ Zpět' }).click();
+  await page.waitForTimeout(200);
+  check('… and the host can still go back', !(await board.locator('body').innerText()).includes('CC BY-SA 4.0'));
 
   const problems = [...errors, ...(await page.evaluate(() => window.sessionEvents.filter((e) => e.startsWith('pluginError') || e.startsWith('rejected'))))];
   check('no errors in the game', problems.length === 0, problems.join(' | ').slice(0, 600));

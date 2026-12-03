@@ -26,13 +26,17 @@ the last part of the seminar).
 
 1. **The join** – countries fill up; the board also asks the teacher's computer for the AI
    model (the App's consent dialog), so the radar is ready before the first chapter.
-2. **The intro** – slides of the story and the characters (the teacher moves them).
+2. **The intro** – slides of the story and the characters (the teacher moves them, also back
+   to the countries; a late player picks a country in any phase).
 3. **Six chapters**, each one place of Dawn's journey, about 5 minutes (a setting):
    - *brief* – the board tells the chapter and shows the task (also on the phones);
-   - *hunt* – teams search and answer; the round ends by time or by the teacher;
+   - *hunt* – teams search and answer; the round ends after 5 minutes at most, by the
+     teacher's "Další", or 30 s after the teacher's "⏱ Posledních 30 s" – which starts by
+     itself when every playing country has the answer (owner, 2026-12-03);
    - *debrief* – the right answer with its scene, the order, the ranking of countries.
-   - **The last chapter, the castle**, is a normal round, but the board hides the clues and
-     the ranking and only announces "🇫🇷 Francie pronikla do hradu"; after the time the
+   - **The last chapter, the castle**, is a normal round ("Úkryt"), but the board hides the
+     clues, the ranking and the place itself (no picture, no word "castle" until the solution)
+     and only announces "🇫🇷 Francie pronikla do úkrytu"; after the time the
      countries enter the castle one by one, the fewest clues first, the winner last.
 4. **The final** – the winner, the ranking, the ending, and the class's own numbers: how
    many clues were found and how fast, how many questions the radar took (each one through

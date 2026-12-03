@@ -90,6 +90,7 @@ button:disabled { color: inherit; opacity: .45; }
 .board .rank { display: grid; gap: .6vw; }
 .board .rank > div { display: flex; align-items: center; gap: 1vw; font-size: 2vw; padding: .5vw 1vw; border-radius: .8vw; background: #1d2a3a; }
 .board .rank b { margin-left: auto; color: var(--accent); }
+.board h2.last { color: #ff6b6b; }
 .board .timer { height: 1.2vw; border-radius: 1vw; background: #24313f; overflow: hidden; }
 .board .timer > div { height: 100%; background: var(--accent); transition: width .25s linear; }
 .board .banner { background: var(--red); color: #fff; font-weight: 800; font-size: 2.6vw; padding: 1vw 2vw; border-radius: 1vw; text-align: center; letter-spacing: .05em; }
@@ -224,9 +225,9 @@ button:disabled { color: inherit; opacity: .45; }
     {
       "place": "Na cestě",
       "title": "Náklad",
-      "story": "Dawn ujíždí fialovým autem. Na jednom záběru veze na střeše něco, co tam rozhodně nepatří.",
+      "story": "Dawn ujíždí fialovým autem. Na jednom záběru má auto na střeše i na kapotě něco, co tam rozhodně nepatří.",
       "kind": "stopa",
-      "question": "Co vezlo fialové auto na střeše?",
+      "question": "Co mělo fialové auto na střeše a na kapotě?",
       "answer": "seno (sláma)",
       "answers": [
         "seno",
@@ -248,7 +249,7 @@ button:disabled { color: inherit; opacity: .45; }
     {
       "place": "Přístav",
       "title": "Zásilka",
-      "story": "Ian u výslechu tvrdí, že na trajekt nastoupil úplně normálně.",
+      "story": "V přístavu trajektů. Ian u výslechu tvrdí, že na trajekt nastoupil úplně normálně.",
       "kind": "vyslech",
       "statement": "„Na trajekt jsem nastoupil jako normální pasažér.“ – Ian",
       "question": "Do čeho byl Ian ve skutečnosti zabalený?",
@@ -334,7 +335,7 @@ button:disabled { color: inherit; opacity: .45; }
     },
     {
       "place": "Finále",
-      "title": "Hrad",
+      "title": "Úkryt",
       "final": true,
       "story": "Dostali jsme informaci, že tajný stroj je na místě s vlajkou jednoho z alpských států. Najděte ho.",
       "kind": "stopa",
@@ -542,6 +543,14 @@ function search(vector) {
 
 // --- the game --------------------------------------------------------------------------------
 const chapterMs = (ctx) => (Number(ctx.settings.chapterMinutes) || 5) * 60000;
+const LAST_CALL = 30000;
+/** Time left in a round: its 5 minutes, or the host's last 30 s. */
+function startLastCall(state, ctx) {
+  const ms = Math.min(LAST_CALL, Math.max(0, (state.phaseEndsAt ?? Infinity) - ctx.now));
+  state.lastCall = ctx.now + ms;
+  ctx.after(ms, 'timeUp', null, { key: 'lastCall' });
+}
+const roundLeft = (state, ui) => Math.min(ui.timeLeft(), state.lastCall ? ui.timeLeft(state.lastCall) : Infinity);
 
 defineGame({
   root: document.getElementById('app'),
@@ -557,13 +566,13 @@ defineGame({
     brief: { actions: ['pickCountry'] },
     hunt: {
       seconds: (state, ctx) => chapterMs(ctx) / 1000,
-      actions: ['pickCountry', 'search', 'answer', 'quizAnswer', 'quizNext', 'repairAnswer', 'repairNext'],
+      actions: ['pickCountry', 'search', 'answer', 'quizAnswer', 'quizNext', 'repairAnswer', 'repairNext', 'lastCall', 'timeUp'],
       // a new chapter starts with every radar working
-      onEnter(state, ctx) { state.chStart = ctx.now; state.queue = []; state.results = {}; state.repair = {}; },
+      onEnter(state, ctx) { state.chStart = ctx.now; state.queue = []; state.results = {}; state.repair = {}; state.lastCall = null; },
       onTimeout: 'debrief',
     },
-    debrief: { onEnter(state) { state.queue = []; } },
-    final: {},
+    debrief: { actions: ['pickCountry'], onEnter(state) { state.queue = []; } },
+    final: { actions: ['pickCountry'] },
   },
 
   actions: {
@@ -591,7 +600,16 @@ defineGame({
     back(state, p, ctx) {
       if (!ctx.fromHost) return;
       if ((state.phase === 'intro' || state.phase === 'final') && state.slide > 0) state.slide--;
+      else if (state.phase === 'intro') ctx.goto('join'); // back to the countries
+      else if (state.phase === 'brief' && state.ch === 0) { state.slide = STORY.intro.length - 1; ctx.goto('intro'); }
+      else if (state.phase === 'final') ctx.goto('debrief'); // from the reveal back to the last solution
     },
+    /** The host sees most teams have it: the round ends in 30 s (or at its end, if sooner). */
+    lastCall(state, p, ctx) {
+      if (!ctx.fromHost || state.lastCall) return;
+      startLastCall(state, ctx);
+    },
+    timeUp(state, p, ctx) { if (state.lastCall && ctx.now >= state.lastCall - 50) ctx.goto('debrief'); },
     search(state, p, ctx) {
       const pid = ctx.playerId;
       if (!pid || !state.team[pid] || state.repair?.[state.team[pid]]) return; // a jammed radar does not search
@@ -633,6 +651,9 @@ defineGame({
       team.clues = round2(team.clues + gain);
       team.solved[ch] = { ms: ctx.now - state.chStart, rank: solvedBefore + 1, gain };
       if (CH[ch].final) (state.inside ??= []).push(c); // the board announces who got into the castle
+      // every playing country has it: the round ends in 30 s
+      const playing = [...new Set(ctx.players.map((pl) => state.team[pl.id]).filter(Boolean))];
+      if (!state.lastCall && playing.every((x) => state.teams[x]?.solved[ch])) startLastCall(state, ctx);
       const q = state.quiz[c];
       if (!q.cur && !q.wrong) nextQuestion(state, c, ctx);
     },
@@ -778,8 +799,8 @@ function rankList(state, ui, players, limit = 15) {
     return ui.html`<div>${flag(ui, c, 44)} ${COUNTRY[c].name}${n >= 3 ? ui.html` <span class="muted">×⅔</span>` : ''}<b>${fmt(t.clues)}</b></div>`;
   })}</div>`;
 }
-function navButtons(ui, back = false) {
-  return ui.html`<div class="nav">${back ? ui.html`<button class="ghost" data-act="back">‹ Zpět</button>` : ''}<button data-act="next">Další ›</button></div>`;
+function navButtons(ui, back = false, label = 'Další ›') {
+  return ui.html`<div class="nav">${back ? ui.html`<button class="ghost" data-act="back">‹ Zpět</button>` : ''}<button data-act="next">${label}</button></div>`;
 }
 function sceneImg(ui, frame, cls = 'scene') {
   return frame ? ui.html`<img class="${cls}" src="${frameUrl(frame[0], frame[1])}" alt="">` : '';
@@ -828,15 +849,15 @@ function renderBoard(state, ui) {
       <p class="big">${ch.story}</p>
       ${ch.statement ? ui.html`<div class="panel"><p class="big">${ch.statement}</p></div>` : ''}
       <div class="panel"><p class="muted">Úkol</p><h2>${ch.question}</h2></div>
-      <div class="row between"><p class="qr-note">${radarLine(ui)}</p>${navButtons(ui)}</div>
+      <div class="row between"><p class="qr-note">${radarLine(ui)}</p>${navButtons(ui, state.ch === 0)}</div>
     </div>`;
   }
   if (state.phase === 'hunt') {
-    const left = ui.timeLeft();
+    const left = roundLeft(state, ui);
     const total = state.phaseEndsAt ? state.phaseEndsAt - state.chStart : 1;
     const solved = Object.entries(state.teams).filter(([, t]) => t.solved[state.ch]).sort((a, b) => a[1].solved[state.ch].rank - b[1].solved[state.ch].rank);
     return ui.html`<div class="board">
-      <div class="row between"><div class="tag">Kapitola ${state.ch + 1} · ${ch.place}</div><h2>${mmss(left)}</h2></div>
+      <div class="row between"><div class="tag">Kapitola ${state.ch + 1} · ${ch.place}</div><h2 class="${state.lastCall ? 'last' : ''}">${state.lastCall ? 'Konec za ' : ''}${mmss(left)}</h2></div>
       <div class="timer"><div style="width:${Math.max(0, Math.min(100, (left / total) * 100))}%"></div></div>
       ${ch.final ? castleHunt(state, ui, ch) : ui.html`<div class="cols">
         <div style="display:grid;gap:1.5vw;align-content:start">
@@ -849,7 +870,7 @@ function renderBoard(state, ui) {
         </div>
         <div class="panel"><p class="muted">Vodítka</p>${rankList(state, ui, players, 10)}</div>
       </div>`}
-      ${navButtons(ui)}
+      <div class="nav">${state.lastCall ? '' : ui.html`<button class="ghost" data-act="lastCall">⏱ Posledních 30 s</button>`}<button data-act="next">Další ›</button></div>
     </div>`;
   }
   if (state.phase === 'debrief') {
@@ -889,23 +910,23 @@ function renderBoard(state, ui) {
         </div>
         <div class="panel">${rankList(state, ui, players, 12)}</div>
       </div>
-      ${navButtons(ui)}
+      ${navButtons(ui, true)}
     </div>`;
   }
   const e = STORY.ending[state.slide - 2];
   return ui.html`<div class="board">
     <div class="tag">${e.tag}</div><h1>${e.title}</h1><p class="big muted">${e.text}</p>
     ${state.slide === STORY.ending.length + 1 ? ui.html`<p class="qr-note">${STORY.credits}</p>` : ''}
-    ${navButtons(ui, true)}
+    ${navButtons(ui, true, state.slide === STORY.ending.length + 1 ? 'Ukončit hru ✓' : 'Další ›')}
   </div>`;
 }
 
 // The final chapter on the board: the castle, the task, who got in – no clues, no ranking.
 function castleHunt(state, ui, ch) {
   const inside = state.inside ?? [];
-  return ui.html`<div class="castle" style="background-image:url('${frameUrl(ch.frame[0], 20)}')">
+  return ui.html`<div class="castle">
     <div class="castle-text"><p class="big">${ch.story}</p><h2>${ch.question}</h2></div>
-    <div class="inside">${inside.map((c) => ui.html`<div class="in">${flag(ui, c, 56)} <b>${COUNTRY[c].name}</b> pronikla do hradu</div>`)}</div>
+    <div class="inside">${inside.map((c) => ui.html`<div class="in">${flag(ui, c, 56)} <b>${COUNTRY[c].name}</b> pronikla do úkrytu</div>`)}</div>
   </div>`;
 }
 /** After the time: countries enter the castle one by one, the fewest clues first, the winner last. */
@@ -918,7 +939,7 @@ function castleReveal(state, ui) {
       const win = i === order.length - 1;
       return ui.html`<div class="${win ? 'enter win' : 'enter'}" style="animation-delay:${(1.2 * i).toFixed(1)}s">${flag(ui, c, win ? 110 : 56)} <span><b>${COUNTRY[c].name}</b> ${win ? 'našla stroj' : 'prohledala hrad'} s <b>${fmt(t.clues)}</b> vodítky</span></div>`;
     })}</div>
-    ${navButtons(ui)}
+    ${navButtons(ui, true)}
   </div>`;
 }
 
@@ -940,7 +961,7 @@ function header(state, ui, c) {
   const n = members(state, ui.players, c).length;
   return ui.html`<div class="row between"><span class="pill">${flag(ui, c, 26)} ${COUNTRY[c].name}${n >= 3 ? ' ×⅔' : ''}</span>
     <span class="pill">🔑 ${fmt(t?.clues ?? 0)}</span>
-    ${state.phase === 'hunt' ? ui.html`<span class="pill">⏱ ${mmss(ui.timeLeft())}</span>` : ''}</div>`;
+    ${state.phase === 'hunt' ? ui.html`<span class="pill">⏱ ${mmss(roundLeft(state, ui))}</span>` : ''}</div>`;
 }
 
 function taskCard(state, ui, c) {
@@ -953,7 +974,7 @@ function taskCard(state, ui, c) {
     <p class="muted" style="margin:0">Kapitola ${state.ch + 1} · ${ch.place}</p>
     ${ch.statement ? ui.html`<p style="font-style:italic">${ch.statement}</p>` : ''}
     <h3 style="margin:6px 0 10px">${ch.question}</h3>
-    ${done ? ui.html`<p><b>${ch.final ? 'Jste v hradu!' : 'Stopa nalezena!'}</b> ${done.rank}. místo, +${fmt(done.gain)} vodítek. Teď šifry centrály ↓</p>`
+    ${done ? ui.html`<p><b>${ch.final ? 'Jste uvnitř!' : 'Stopa nalezena!'}</b> ${done.rank}. místo, +${fmt(done.gain)} vodítek. Teď šifry centrály ↓</p>`
       : ui.html`<form data-act="answer" class="row"><input class="field" name="a" maxlength="60" placeholder="Napište odpověď" autocomplete="off"><button class="btn">Odeslat</button></form>
         ${team.tried ? ui.html`<p class="muted" style="margin:6px 0 0">Minule jste zkusili: „${team.tried}“</p>` : ''}`}
   </div>`;
@@ -1003,6 +1024,7 @@ function radarTab(state, ui, c) {
   const pending = mine && mine.hits === null;
   return ui.html`<div class="card">
     <form data-act="search" class="row"><input class="field" name="text" maxlength="${MAX_QUERY}" placeholder="Popište, co hledáte" autocomplete="off" ${pending ? ui.raw('disabled') : ''}><button class="btn" ${pending ? ui.raw('disabled') : ''}>Hledat</button></form>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Tip: radar rozumí nejlíp anglicky.</p>
     ${pending ? ui.html`<p class="muted">📡 Radar zpracovává „${mine.q}“…${state.queuePos > 0 ? ` před vámi ${state.queuePos}` : ''}</p>` : ''}
     ${mine?.err ? ui.html`<p class="muted">Radar teď neodpověděl. Zkuste to znovu, nebo použijte archiv.</p>` : ''}
     ${mine?.hits?.length ? ui.html`<p class="muted" style="margin:8px 0">Nejblíž k „${mine.q}“:</p><div class="grid">${mine.hits.map(([e, s]) => {
