@@ -140,7 +140,9 @@ try {
   check('the chat starts with a conversation with the player name', (await p1.locator('.chat-box .msgs').innerText()).includes('jmenuju se Anna'));
   await p1.locator('.chat-box .ask').click();
   check('the chat knows the name while it is in the window', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('Jmenuješ se Anna'));
-  await p1.locator('.chat-box .more').click();
+  await p1.locator('.chat-box .ask').click();
+  check('… also when the name is only in its own answer', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('Jmenuješ se Anna'));
+  for (let i = 0; i < 3; i++) await p1.locator('.chat-box .more').click();
   await p1.locator('.chat-box .ask').click();
   check('… and forgets it when it falls out of the window', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('To nevím'));
   await chatSay('Jmenuju se Ben');

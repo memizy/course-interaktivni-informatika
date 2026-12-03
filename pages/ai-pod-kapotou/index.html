@@ -906,7 +906,7 @@ const WINDOW = 25;
 function mountChat() {
   for (const box of document.querySelectorAll('.chat-box:not([data-built])')) {
     box.dataset.built = '1';
-    box.innerHTML = `<b>Chat s oknem na ${WINDOW} slov</b><span class="muted" style="font-size:14px">Okno je plné. Zeptejte se na jméno, pak pošlete další zprávu – a zeptejte se znovu. Přeškrtnutá slova už model nevidí.</span>
+    box.innerHTML = `<b>Chat s oknem na ${WINDOW} slov</b><span class="muted" style="font-size:14px">Okno je plné. Zeptejte se na jméno, pak pošlete pár dalších zpráv – a zeptejte se znovu. Přeškrtnutá slova už model nevidí.</span>
       <div class="msgs"></div>
       <button class="go ask" style="background:#cfe0ff">Zeptat se: Jak se jmenuju?</button>
       <button class="go more" style="margin-top:8px;width:100%">Poslat další zprávu</button>
@@ -919,7 +919,7 @@ function mountChat() {
       { text: 'Jak dlouho si pamatuješ, co ti píšu?' },
       { bot: true, text: 'Vidím jen posledních 25 slov. Starší nevidím.' },
     ];
-    const MORE = ['Co je to token?', 'A proč neumíš spočítat písmena r v jahodě?', 'Napiš mi básničku o Ostravě.', 'Kolik slov se ti vejde do okna?'];
+    const MORE = ['Co je to vlastně token a proč ho počítáš místo slov?', 'Napiš mi krátkou básničku o Ostravě, o Matfyzu a o zimě.', 'Proč neumíš spočítat písmena r v anglickém slově pro jahodu?', 'Kolik slov se ti vejde do okna a co se stane s těmi ostatními?'];
     let more = 0;
     const list = box.querySelector('.msgs'), input = box.querySelector('input');
     const draw = () => {
@@ -935,8 +935,10 @@ function mountChat() {
     box.querySelector('.more').addEventListener('click', () => { msgs.push({ text: MORE[more++ % MORE.length] }); draw(); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
     box.querySelector('.ask').addEventListener('click', () => {
-      const seen = draw();
-      const name = /jmenuj[ui] se\s+([\p{L}-]+)/iu.exec(seen)?.[1];
+      // The model knows the name when the name is anywhere in the window (also in its own answer).
+      const seen = draw().toLocaleLowerCase('cs').split(/[^\p{L}-]+/u);
+      const said = msgs.filter((m) => !m.bot).map((m) => /jmenuj[ui] se\s+([\p{L}-]+)/iu.exec(m.text)?.[1]).filter(Boolean).at(-1);
+      const name = said && seen.includes(said.toLocaleLowerCase('cs')) ? said : null;
       msgs.push({ text: 'Jak se jmenuju?' });
       msgs.push({ bot: true, text: name ? `Jmenuješ se ${name}.` : 'To nevím – tvoje jméno už v okně není.' });
       draw();
