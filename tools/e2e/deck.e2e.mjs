@@ -176,6 +176,7 @@ try {
 
   await next(); // video
   await next(); // arrows
+  await shot(page, 'deck-arrows.png');
   await next(); // angle
   await p1.locator('.angle-box input[type=range]').fill('60');
   await p2.locator('.angle-box input[type=range]').fill('150');

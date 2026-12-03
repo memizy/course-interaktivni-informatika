@@ -326,16 +326,18 @@ h1, h2, h3, p { margin: 0; }
 
 <section data-slide="arrows">
   <h2 class="say m">Význam jde zapsat jako <span class="grad">šipku</span>.</h2>
-  <svg viewBox="0 0 600 340" style="width:min(70vw,1100px)" aria-hidden="true">
-    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+  <svg viewBox="0 0 640 340" style="width:min(70vw,1100px)" aria-hidden="true">
+    <defs><marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ff7a00"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffb547"/></marker><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#6ea8ff"/></marker><marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#35d49a"/></marker></defs>
     <g stroke-width="5" fill="none">
-      <line x1="60" y1="300" x2="330" y2="80" stroke="#ff7a00" color="#ff7a00" marker-end="url(#ah)"/>
-      <line x1="60" y1="300" x2="370" y2="120" stroke="#ffb547" color="#ffb547" marker-end="url(#ah)"/>
-      <line x1="60" y1="300" x2="540" y2="270" stroke="#6ea8ff" color="#6ea8ff" marker-end="url(#ah)"/>
+      <line x1="60" y1="300" x2="250" y2="50" stroke="#ff7a00" marker-end="url(#ah1)"/>
+      <line x1="60" y1="300" x2="430" y2="150" stroke="#ffb547" marker-end="url(#ah2)"/>
+      <line x1="60" y1="300" x2="560" y2="290" stroke="#6ea8ff" marker-end="url(#ah3)"/>
+      <line x1="60" y1="300" x2="259" y2="148" stroke="#35d49a" stroke-dasharray="14 8" marker-end="url(#ah4)"/>
     </g>
-    <g font-size="30" font-weight="800" fill="#f3f5ff"><text x="290" y="65">kočka</text><text x="380" y="118">pes</text><text x="480" y="250">auto</text></g>
+    <g font-size="52" dominant-baseline="middle"><text x="258" y="34">🐱</text><text x="440" y="140">🐶</text><text x="570" y="286">🚗</text></g>
+    <text x="272" y="140" font-size="30" font-weight="800" fill="#35d49a">„zvíře“</text>
   </svg>
-  <p class="lab">Zjednodušeně ve 2D. Model, který bude hledat ve hře, používá 768 čísel.</p>
+  <p class="lab">Obrázky i text jsou šipky v jednom prostoru: dotaz <b style="color:#35d49a">„zvíře“</b> míří mezi kočku a psa, daleko od auta.<br>Zjednodušeně ve 2D – model, který bude hledat ve hře, používá 768 čísel.</p>
 </section>
 
 <section data-slide="angle">
@@ -676,7 +678,7 @@ definePresentation({
     forgot: phoneMsg('Sledujte plátno', 'Co nebylo ve shrnutí, model už neví.'),
     paper: phoneMsg('Sledujte plátno', 'Mezikroky pomáhají – i modelu.'),
     video: phoneMsg('Sledujte plátno', 'Ve videu nejsou slova – jen obraz.'),
-    arrows: phoneMsg('Sledujte plátno', 'Podobné věci = podobné šipky.'),
+    arrows: phoneMsg('Sledujte plátno', 'Podobné věci = podobné šipky. I obrázek a slovo.'),
     angle: (ui) => ui.html`<div class="phone-card"><b>Natočte šipku</b><span class="muted">Co nejblíž ke „kočce“ – nebo schválně opačně.</span><div class="angle-box" data-keep></div></div>`,
     map: (ui) => {
       const mine = last?.data?.found?.[ui.self?.id];
