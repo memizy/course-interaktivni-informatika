@@ -79,4 +79,37 @@ nearest to "pizza"), so the secret is a frame, not a word.
 | Live embedding of a text (14) | `ai.embed` – built 2026-12-02, on `dev`; the frames' vectors from the game's data |
 | Real next-token probabilities (3, 6) | **done**: Qwen3-1.7B-Base (Apache-2.0, pinned) – the most likely whole next words of „Na Matfyzu se nejvíc“ (učí 5,9 %, používá, studují…) and real sentences it wrote at 0 / 0,7 / 1,2 / 2 for „Dnes ráno jsem si k snídani dal“ (`tools/next_token.py`) |
 | The map of frames (14) | **done**: t-SNE of 500 varied frames of the whole series (`tools/build_map.py`) |
-| Production | the model store is on `dev`; **`dev` → `main` needs the owner's word** before the seminar; the course repository must be public and pushed (frames through `gh.memizy.com` at the data commit 1360ebe) |
+| Production | the model store goes to memizy.com with the platform's `main` (merged 2026-12-03 on the owner's word, the owner pushes); the course is public on GitHub, its files come through `gh.memizy.com` (the frames at the data commit 2ab8947, the cache warmed on 2026-12-03) |
+
+## Running it on memizy.com
+
+The App cannot yet start a course's own game from the course (CONT-21 in the platform's
+backlog), so the seminar runs from the host with addresses. `G` below is
+`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@bccad55b19888122e2a6e411d27b6322c9856e33`.
+
+**Before (at home and again in the room):**
+
+1. On the laptop, `memizy.com/app/account` → "Modely AI v tomto zařízení": download both
+   models (the text model of SigLIP 2, about 100 MB, and GPT-4o's tokenizer). They run on the
+   laptop only; the phones send their texts to it.
+2. Open the deck's link (below): the lobby has the deck as the game and the set of questions
+   (Šifry centrály) chosen. Join with one phone; go through a few slides (the tokens, the map,
+   the radar test) – the first use loads the models.
+3. Phone's data as a backup for eduroam: the laptop on the phone's hotspot.
+
+**The run (one room all the time – the phones stay joined):**
+
+| Part | In the host |
+|---|---|
+| Deck | `memizy.com/app/host?pluginUrl=<G>/pages/ai-pod-kapotou/index.html&setUrl=<G>/sets/sifry/index.json` (URL-encoded below) → start |
+| Operace 2007 | the deck's end → "Zpět do lobby" → in "Hra", paste `<G>/game/index.html` into the address field → "Načíst" → start (the set stays) |
+| Knight's March | "Zpět do lobby" → "Knight's March / Rytířský pochod" in the list → start |
+| Closing deck | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → start |
+
+The deck's link, ready to open:
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40bccad55b19888122e2a6e411d27b6322c9856e33%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40bccad55b19888122e2a6e411d27b6322c9856e33%2Fsets%2Fsifry%2Findex.json`
+
+**When something fails:** a phone that drops rejoins with the room's PIN (it gets its seat
+back); a frozen board – reload the host page, the saved game comes back; no frames on the
+board – check `<G>/game/data/frames.json` opens in the browser (the proxy), otherwise the
+laptop's network.
