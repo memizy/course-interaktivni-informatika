@@ -1972,6 +1972,979 @@
    "tags": [
     "obtiznost-2"
    ]
+  },
+  {
+   "id": "01a2377b-f457-7057-8000-000000000057",
+   "type": "mcq-single",
+   "question": "Který model ve hře hledal ve videu podle popisu?",
+   "options": [
+    {
+     "id": "a",
+     "text": "SigLIP 2"
+    },
+    {
+     "id": "b",
+     "text": "GPT-4o"
+    },
+    {
+     "id": "c",
+     "text": "Whisper"
+    },
+    {
+     "id": "d",
+     "text": "ChatGPT"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "SigLIP 2 umí převést obrázek i text na vektor ve stejném prostoru – proto šlo hledat snímky popisem.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f458-7058-8000-000000000058",
+   "type": "true-false",
+   "question": "Jazykový model musí být připojený k internetu, aby mohl odpovídat.",
+   "correctAnswer": false,
+   "explanation": "Model je soubor naučených čísel a odpovídá i bez internetu. Internet potřebuje jen tehdy, když má něco vyhledat.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f459-7059-8000-000000000059",
+   "type": "mcq-single",
+   "question": "Co je prompt?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Zadání pro model"
+    },
+    {
+     "id": "b",
+     "text": "Odpověď, kterou model napíše"
+    },
+    {
+     "id": "c",
+     "text": "Zvláštní druh tokenu"
+    },
+    {
+     "id": "d",
+     "text": "Část grafické karty"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Prompt je text, kterým modelu zadáváte úkol. Model ho čte jako začátek kontextu.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f45a-705a-8000-00000000005a",
+   "type": "true-false",
+   "question": "Přesnější a podrobnější zadání obvykle vede k lepší odpovědi.",
+   "correctAnswer": true,
+   "explanation": "Čím víc model ví, co chcete, tím méně musí hádat. Pomůže cíl, kontext, příklad i forma odpovědi.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f45b-705b-8000-00000000005b",
+   "type": "mcq-single",
+   "question": "Proč se mu říká „velký“ jazykový model?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Má miliardy naučených čísel"
+    },
+    {
+     "id": "b",
+     "text": "Zabírá celou velkou serverovnu"
+    },
+    {
+     "id": "c",
+     "text": "Umí psát jen velkými písmeny"
+    },
+    {
+     "id": "d",
+     "text": "Mluví hlasitěji než ostatní modely"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Velký kvůli počtu parametrů – naučených čísel. Malý model z přednášky jich měl 1,7 miliardy, velké modely stovky miliard.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f45c-705c-8000-00000000005c",
+   "type": "true-false",
+   "question": "Během konverzace se model učí a mění svá naučená čísla.",
+   "correctAnswer": false,
+   "explanation": "Parametry se při konverzaci nemění. Co „ví“ o vás, je jen v kontextu – a ten po konverzaci zmizí.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f45d-705d-8000-00000000005d",
+   "type": "mcq-single",
+   "question": "Co dělá tokenizér?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Rozseká text na tokeny"
+    },
+    {
+     "id": "b",
+     "text": "Vymýšlí odpovědi"
+    },
+    {
+     "id": "c",
+     "text": "Kreslí obrázky"
+    },
+    {
+     "id": "d",
+     "text": "Ukládá staré konverzace"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Tokenizér převede text na tokeny (a ty na čísla), se kterými model počítá. Model sám vidí jen ta čísla.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f45e-705e-8000-00000000005e",
+   "type": "true-false",
+   "question": "Jedno emoji může zabrat víc než jeden token.",
+   "correctAnswer": true,
+   "explanation": "Na slajdu s tokeny zabrala kočička 🐱 dva tokeny – tokenizér ji rozložil na menší kousky.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f45f-705f-8000-00000000005f",
+   "type": "mcq-single",
+   "question": "Chcete od modelu kreativnější odpověď. Co změníte?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Zvýším teplotu"
+    },
+    {
+     "id": "b",
+     "text": "Zmenším okno"
+    },
+    {
+     "id": "c",
+     "text": "Smažu tokenizér"
+    },
+    {
+     "id": "d",
+     "text": "Vypnu embeddingy"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Vyšší teplota dá šanci i méně pravděpodobným slovům – odpovědi jsou pestřejší (a občas ujedou).",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f460-7060-8000-000000000060",
+   "type": "true-false",
+   "question": "Kosinová podobnost dvou vektorů může být záporná.",
+   "correctAnswer": true,
+   "explanation": "Když vektory míří opačně, kosinus je záporný – až −1 pro úplně opačný směr.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f461-7061-8000-000000000061",
+   "type": "mcq-single",
+   "question": "Co je „index“ při hledání podle významu?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Předem spočítané vektory dokumentů"
+    },
+    {
+     "id": "b",
+     "text": "Seznam slov, která se při hledání nesmí použít"
+    },
+    {
+     "id": "c",
+     "text": "Obsah na konci knihy"
+    },
+    {
+     "id": "d",
+     "text": "Číslo stránky"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Index jsou vektory všeho, v čem se hledá, spočítané dopředu. Při hledání se pak počítá jen vektor dotazu.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f462-7062-8000-000000000062",
+   "type": "mcq-single",
+   "question": "Co je „chunk“ v RAGu?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Hledaný kousek dokumentu"
+    },
+    {
+     "id": "b",
+     "text": "Chyba, kterou model udělá při psaní"
+    },
+    {
+     "id": "c",
+     "text": "Druh grafické karty"
+    },
+    {
+     "id": "d",
+     "text": "Zvláštní emoji"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Dokumenty se dělí na kousky (chunky), aby se do kontextu vložilo jen to, co s otázkou souvisí.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f463-7063-8000-000000000063",
+   "type": "true-false",
+   "question": "Radar ve hře porovnával dotaz jen s několika náhodnými snímky, aby byl rychlý.",
+   "correctAnswer": false,
+   "explanation": "Porovnával se všemi 11 000 snímky – i to stihne za zlomek sekundy. Obří systémy s miliony dokumentů používají přibližné indexy.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f464-7064-8000-000000000064",
+   "type": "mcq-single",
+   "question": "Co je systémový prompt?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Skryté pokyny od aplikace"
+    },
+    {
+     "id": "b",
+     "text": "Heslo, kterým se přihlásíte do počítače"
+    },
+    {
+     "id": "c",
+     "text": "Chybová hláška systému"
+    },
+    {
+     "id": "d",
+     "text": "Seznam všech tokenů"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Aplikace modelu před vaší zprávou vloží pokyny (jak se chovat, co nesmí). Model je čte jako text v kontextu.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f465-7065-8000-000000000065",
+   "type": "true-false",
+   "question": "Systémový prompt zabírá místo v kontextovém okně.",
+   "correctAnswer": true,
+   "explanation": "Je to obyčejný text v kontextu, takže zabírá tokeny jako všechno ostatní.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f466-7066-8000-000000000066",
+   "type": "mcq-single",
+   "question": "Co model při odpovědi „vidí“?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Celou tuhle konverzaci"
+    },
+    {
+     "id": "b",
+     "text": "Jen vaši poslední zprávu"
+    },
+    {
+     "id": "c",
+     "text": "Vaši obrazovku a kameru"
+    },
+    {
+     "id": "d",
+     "text": "Všechny vaše minulé chaty a e-maily"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Vidí celý kontext této konverzace – nic víc, pokud mu aplikace něco dalšího nevloží.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f467-7067-8000-000000000067",
+   "type": "mcq-single",
+   "question": "Model zná jen věci do data, kdy se učil. Co mu pomůže odpovědět o novinkách?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Vložit aktuální zdroj do kontextu"
+    },
+    {
+     "id": "b",
+     "text": "Zvýšit teplotu"
+    },
+    {
+     "id": "c",
+     "text": "Zeptat se dvakrát po sobě"
+    },
+    {
+     "id": "d",
+     "text": "Napsat kratší otázku"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "RAG: najít aktuální zdroj (třeba článek) a dát ho modelu do kontextu. Sám o novinkách neví.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f468-7068-8000-000000000068",
+   "type": "true-false",
+   "question": "Model ví, jaké je dnes datum, i když mu ho nikdo neřekne.",
+   "correctAnswer": false,
+   "explanation": "Datum zná, jen když mu ho aplikace vloží do kontextu. Jinak hádá podle toho, kdy se učil.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f469-7069-8000-000000000069",
+   "type": "mcq-single",
+   "question": "Co znamená, že model je multimodální?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Zvládá text, obraz i zvuk"
+    },
+    {
+     "id": "b",
+     "text": "Má najednou víc teplot"
+    },
+    {
+     "id": "c",
+     "text": "Běží na víc počítačích zároveň"
+    },
+    {
+     "id": "d",
+     "text": "Umí jen jeden jazyk"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Multimodální model zpracuje víc druhů vstupu. SigLIP je jednoduchý příklad: rozumí textu i obrázkům.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f46a-706a-8000-00000000006a",
+   "type": "true-false",
+   "question": "Embeddingy se dají použít i na hledání podobných obrázků nebo písniček.",
+   "correctAnswer": true,
+   "explanation": "Vektor se dá spočítat skoro pro cokoli – obrázek, zvuk, text. Pak stačí hledat nejbližší vektory.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f46b-706b-8000-00000000006b",
+   "type": "mcq-single",
+   "question": "Proč model píše česky hůř než anglicky?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Učil se hlavně z anglických textů"
+    },
+    {
+     "id": "b",
+     "text": "Čeština nemá žádné tokeny"
+    },
+    {
+     "id": "c",
+     "text": "Českou diakritiku nejde zapsat do počítače"
+    },
+    {
+     "id": "d",
+     "text": "Češtinu neumí vůbec"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Anglických textů je na internetu nejvíc. Česky se model naučil méně – a česká slova má rozsekaná na víc kousků.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f46c-706c-8000-00000000006c",
+   "type": "true-false",
+   "question": "Dva různé modely můžou stejné slovo rozsekat na jiné tokeny.",
+   "correctAnswer": true,
+   "explanation": "Každý model má vlastní tokenizér. Proto se tokeny nedají porovnávat mezi modely jedna k jedné.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f46d-706d-8000-00000000006d",
+   "type": "mcq-single",
+   "question": "Co se stane, když model při vysoké teplotě vybere hodně nepravděpodobný token?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Další tokeny na něj navážou"
+    },
+    {
+     "id": "b",
+     "text": "Model se hned zastaví a smaže text"
+    },
+    {
+     "id": "c",
+     "text": "Token se sám smaže"
+    },
+    {
+     "id": "d",
+     "text": "Nic, model ho přeskočí"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Každý další token se počítá z dosavadního textu. Jeden divný token tak stáhne i ty další – proto při teplotě 2 vznikl nesmysl.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f46e-706e-8000-00000000006e",
+   "type": "mcq-single",
+   "question": "Proč šlo radar ovládat česky, i když se model učil hlavně s anglickými popisy?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Textová část se učila mnoho jazyků"
+    },
+    {
+     "id": "b",
+     "text": "Hra vše tajně překládala"
+    },
+    {
+     "id": "c",
+     "text": "Snímky měly české titulky"
+    },
+    {
+     "id": "d",
+     "text": "Čeština má stejné tokeny jako angličtina"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "SigLIP 2 má vícejazyčnou textovou část: české i anglické věty o téže věci míří podobným směrem.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f46f-706f-8000-00000000006f",
+   "type": "true-false",
+   "question": "Když dáte modelu do kontextu podklady, nemůže si už nic vymyslet.",
+   "correctAnswer": false,
+   "explanation": "Podklady halucinace výrazně omezí, ale model se v nich může splést nebo je špatně shrnout. Kontrola zůstává na vás.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f470-7070-8000-000000000070",
+   "type": "mcq-single",
+   "question": "Proč se ve velkých vyhledávačích nepočítá podobnost dotazu úplně se vším?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Dokumentů jsou miliardy"
+    },
+    {
+     "id": "b",
+     "text": "Bylo by to nepřesné"
+    },
+    {
+     "id": "c",
+     "text": "Zakazuje to zákon o ochraně dat"
+    },
+    {
+     "id": "d",
+     "text": "Vektory jsou tajné"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Pro 11 000 snímků stačí porovnat vše. Pro miliardy dokumentů se používají přibližné indexy, které hledají jen v nadějných oblastech prostoru.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f471-7071-8000-000000000071",
+   "type": "true-false",
+   "question": "Kompaktaci konverzace dělá obvykle opět jazykový model.",
+   "correctAnswer": true,
+   "explanation": "Shrnutí staré části konverzace napíše zase model – proto se při kompaktaci může ztratit i něco důležitého.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f472-7072-8000-000000000072",
+   "type": "mcq-single",
+   "question": "Model vám dá zdroj, který neexistuje. Jak se tomu říká?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Halucinace"
+    },
+    {
+     "id": "b",
+     "text": "Kompaktace"
+    },
+    {
+     "id": "c",
+     "text": "Tokenizace"
+    },
+    {
+     "id": "d",
+     "text": "Teplota"
+    }
+   ],
+   "correctId": "a",
+   "explanation": "Vymyšlený zdroj nebo citace je typická halucinace: zní věrohodně, protože je to pravděpodobný text.",
+   "tags": [
+    "obtiznost-3"
+   ]
+  },
+  {
+   "id": "01a2377b-f473-7073-8000-000000000073",
+   "type": "numeric-input",
+   "question": "Kolik čísel měl vektor jednoho snímku ve hře?",
+   "correctAnswer": 768,
+   "explanation": "SigLIP 2 base popisuje obrázek i text 768 čísly.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f474-7074-8000-000000000074",
+   "type": "numeric-input",
+   "question": "Kolik dílů seriálu jste měli v archivu?",
+   "correctAnswer": 96,
+   "explanation": "92 dílů (dva rozdělené na dvě části) a dvě sady out-takes – dohromady 96 záznamů.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f475-7075-8000-000000000075",
+   "type": "numeric-input",
+   "question": "Jaká je kosinová podobnost dvou vektorů, které míří úplně stejně?",
+   "correctAnswer": 1,
+   "explanation": "Úhel 0°, kosinus 1 – nejpodobnější, jak to jde.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f476-7076-8000-000000000076",
+   "type": "numeric-input",
+   "question": "Pálka a míček stojí dohromady 110 Kč. Pálka je o 100 Kč dražší než míček. Kolik stojí míček?",
+   "correctAnswer": 5,
+   "unit": "Kč",
+   "explanation": "Míček x, pálka x + 100: x + x + 100 = 110, takže x = 5 Kč. Kdo odpoví hned, často řekne 10.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f477-7077-8000-000000000077",
+   "type": "numeric-input",
+   "question": "Kolik tokenů má pro GPT-4o věta „The cat sat on the mat“?",
+   "correctAnswer": 6,
+   "explanation": "Šest: The, cat, sat, on, the, mat. Česká „Kočka sedí na rohožce“ jich má devět.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f478-7078-8000-000000000078",
+   "type": "numeric-input",
+   "question": "Kolik tokenů má pro GPT-4o věta „Kočka sedí na rohožce“?",
+   "correctAnswer": 9,
+   "explanation": "Devět – česká slova se sekají na víc kousků: Ko|čka sed|í na ro|ho|ž|ce.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f479-7079-8000-000000000079",
+   "type": "numeric-input",
+   "question": "Na kolik slov bylo okno v chatu na mobilu?",
+   "correctAnswer": 25,
+   "explanation": "Okno mělo 25 slov – když jste napsali víc, vaše jméno z něj vypadlo a model ho „zapomněl“.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f47a-707a-8000-00000000007a",
+   "type": "numeric-input",
+   "question": "Po kolika sekundách jsme ze seriálu brali snímek do hledání?",
+   "correctAnswer": 2,
+   "unit": "s",
+   "explanation": "Snímek každé 2 sekundy – za tu dobu se scéna skoro nezmění a radar stačí porovnat s 11 000 snímky.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f47b-707b-8000-00000000007b",
+   "type": "sort-items",
+   "question": "Seřaďte kroky RAGu od prvního:",
+   "items": [
+    {
+     "id": "s0",
+     "text": "Rozsekat dokumenty na kousky"
+    },
+    {
+     "id": "s1",
+     "text": "Spočítat vektory kousků"
+    },
+    {
+     "id": "s2",
+     "text": "Převést dotaz na vektor"
+    },
+    {
+     "id": "s3",
+     "text": "Najít nejbližší kousky"
+    },
+    {
+     "id": "s4",
+     "text": "Vložit je do kontextu a odpovědět"
+    }
+   ],
+   "correctOrder": [
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "explanation": "Nejdřív se připraví index (kousky a jejich vektory), pak se hledá podle vektoru dotazu a nalezené kousky jdou do kontextu.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f47c-707c-8000-00000000007c",
+   "type": "sort-items",
+   "question": "Seřaďte, co dělá model, když píše odpověď:",
+   "items": [
+    {
+     "id": "s0",
+     "text": "Přečte celý kontext"
+    },
+    {
+     "id": "s1",
+     "text": "Spočítá pravděpodobnosti dalšího tokenu"
+    },
+    {
+     "id": "s2",
+     "text": "Vybere jeden token"
+    },
+    {
+     "id": "s3",
+     "text": "Přidá ho a pokračuje znovu"
+    }
+   ],
+   "correctOrder": [
+    "s0",
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "explanation": "Tohle se opakuje pro každý token odpovědi – znovu a znovu.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f47d-707d-8000-00000000007d",
+   "type": "sort-items",
+   "question": "Seřaďte teploty od nejnudnějších po nejbláznivější odpovědi:",
+   "items": [
+    {
+     "id": "s0",
+     "text": "0"
+    },
+    {
+     "id": "s1",
+     "text": "0,7"
+    },
+    {
+     "id": "s2",
+     "text": "1,2"
+    },
+    {
+     "id": "s3",
+     "text": "2"
+    }
+   ],
+   "correctOrder": [
+    "s0",
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "explanation": "Čím vyšší teplota, tím víc náhody: od pořád stejné věty až po nesmysly s cizími znaky.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f47e-707e-8000-00000000007e",
+   "type": "sort-items",
+   "question": "Seřaďte kosinové podobnosti od nejpodobnějšího směru:",
+   "items": [
+    {
+     "id": "s0",
+     "text": "1"
+    },
+    {
+     "id": "s1",
+     "text": "0,5"
+    },
+    {
+     "id": "s2",
+     "text": "0"
+    },
+    {
+     "id": "s3",
+     "text": "−1"
+    }
+   ],
+   "correctOrder": [
+    "s0",
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "explanation": "1 = stejný směr, 0 = kolmo, −1 = úplně opačně.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f47f-707f-8000-00000000007f",
+   "type": "match-pairs",
+   "question": "Spojte pojem s tím, co znamená:",
+   "prompts": [
+    {
+     "id": "p0",
+     "text": "Token"
+    },
+    {
+     "id": "p1",
+     "text": "Embedding"
+    },
+    {
+     "id": "p2",
+     "text": "Teplota"
+    },
+    {
+     "id": "p3",
+     "text": "Kontextové okno"
+    },
+    {
+     "id": "p4",
+     "text": "Kompaktace"
+    }
+   ],
+   "matches": [
+    {
+     "id": "m0",
+     "text": "Kousek textu"
+    },
+    {
+     "id": "m1",
+     "text": "Vektor významu"
+    },
+    {
+     "id": "m2",
+     "text": "Kolik náhody"
+    },
+    {
+     "id": "m3",
+     "text": "Co model vidí najednou"
+    },
+    {
+     "id": "m4",
+     "text": "Shrnutí staré konverzace"
+    }
+   ],
+   "pairs": {
+    "p0": "m0",
+    "p1": "m1",
+    "p2": "m2",
+    "p3": "m3",
+    "p4": "m4"
+   },
+   "explanation": "Pět pojmů z přednášky – a všechno, co model dělá, se dá popsat jimi.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f480-7080-8000-000000000080",
+   "type": "match-pairs",
+   "question": "Spojte nástroj ze hry s tím, jak hledá:",
+   "prompts": [
+    {
+     "id": "p0",
+     "text": "Radar"
+    },
+    {
+     "id": "p1",
+     "text": "Archiv"
+    },
+    {
+     "id": "p2",
+     "text": "Ctrl+F"
+    }
+   ],
+   "matches": [
+    {
+     "id": "m0",
+     "text": "Podle významu"
+    },
+    {
+     "id": "m1",
+     "text": "Ručně díl po dílu"
+    },
+    {
+     "id": "m2",
+     "text": "Přesná slova"
+    }
+   ],
+   "pairs": {
+    "p0": "m0",
+    "p1": "m1",
+    "p2": "m2"
+   },
+   "explanation": "Radar porovnával vektory, archiv jste procházeli sami a Ctrl+F by ve videu nenašlo nic – nejsou v něm slova.",
+   "tags": [
+    "obtiznost-1"
+   ]
+  },
+  {
+   "id": "01a2377b-f481-7081-8000-000000000081",
+   "type": "match-pairs",
+   "question": "Spojte teplotu s větou, kterou model opravdu napsal po „Dnes ráno jsem si k snídani dal…“:",
+   "prompts": [
+    {
+     "id": "p0",
+     "text": "0"
+    },
+    {
+     "id": "p1",
+     "text": "0,7"
+    },
+    {
+     "id": "p2",
+     "text": "2"
+    }
+   ],
+   "matches": [
+    {
+     "id": "m0",
+     "text": "1/2 čokolády."
+    },
+    {
+     "id": "m1",
+     "text": "zmrzlinu."
+    },
+    {
+     "id": "m2",
+     "text": "marc뷔))))1 ."
+    }
+   ],
+   "pairs": {
+    "p0": "m0",
+    "p1": "m1",
+    "p2": "m2"
+   },
+   "explanation": "Při nule pokaždé stejná věta, při 0,7 rozumná a pestrá, při 2 nesmysl i s cizími znaky.",
+   "tags": [
+    "obtiznost-2"
+   ]
+  },
+  {
+   "id": "01a2377b-f482-7082-8000-000000000082",
+   "type": "match-pairs",
+   "question": "Spojte kosinovou podobnost s úhlem mezi vektory:",
+   "prompts": [
+    {
+     "id": "p0",
+     "text": "1"
+    },
+    {
+     "id": "p1",
+     "text": "0"
+    },
+    {
+     "id": "p2",
+     "text": "−1"
+    }
+   ],
+   "matches": [
+    {
+     "id": "m0",
+     "text": "0°"
+    },
+    {
+     "id": "m1",
+     "text": "90°"
+    },
+    {
+     "id": "m2",
+     "text": "180°"
+    }
+   ],
+   "pairs": {
+    "p0": "m0",
+    "p1": "m1",
+    "p2": "m2"
+   },
+   "explanation": "Kosinus úhlu: 0° → 1, 90° → 0, 180° → −1.",
+   "tags": [
+    "obtiznost-2"
+   ]
   }
  ]
 }

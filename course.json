@@ -93,6 +93,29 @@
     },
     {
       "kind": "lesson",
+      "id": "01a23b44-e4eb-7082-a000-0000000fb55e",
+      "title": "Knight's March",
+      "goal": "Kdo dojde se svou armádou nejdál – s otázkami z dneška.",
+      "steps": [
+        {
+          "kind": "practise",
+          "id": "01a23b44-e4ec-7083-a000-0000000fd44d",
+          "title": "Knight's March s otázkami z přednášky",
+          "sets": [
+            {
+              "set": "01a2377b-f400-7000-8000-000000000000"
+            }
+          ],
+          "game": {
+            "id": "https://memizy.com/plugins/knights-march"
+          },
+          "audience": "class",
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
       "id": "01a237cf-13fd-7078-9000-0000000e8008",
       "title": "Závěr",
       "goal": "Zkusíš si vlastní prezentaci s AI.",

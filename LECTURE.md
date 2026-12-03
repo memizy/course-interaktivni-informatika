@@ -10,10 +10,18 @@ it. Slide texts are in Czech; what the phones do is in *italics*.
 | Min | What |
 |---|---|
 | 0–5 | Joining (the room's QR), the warm-up poll |
-| 5–25 | **Part 1 – how AI writes** (deck 1) |
-| 25–38 | **Part 2 – how AI searches** (deck 2), leading into the game |
-| 38–83 | **Operace 2007** (the game, GAME.md): 6 chapters of ~5 min + intro and debriefs |
-| 83–90 | The ending, "make your own presentation" (only if there is time), the feedback poll |
+| 5–40 | **The deck** – how AI writes and how it searches, most of it done on the phones (below) |
+| 40–80 | **Operace 2007** (GAME.md): 6 chapters of ~5 min + intro and debriefs |
+| 80–88 | **Knight's March** with the day's questions (the same room; who gets furthest) |
+| 88–90 | The closing deck: the feedback poll, thanks |
+
+The deck grew on 2026-12-03 (the owner: too short, the interactivity should be on their phones):
+points for imitating the model's next word, a guess of a word's tokens, "Poznej teplotu" (3
+real sentences of the model), a chat with a 25-word window on each phone, a summary within 15
+tokens (the real tokenizer counts), the secret frame (the class's words ranked against a hidden
+frame), the radar test (3 rounds: describe a frame, see where it ranks among all frames), and
+"Rozdělte se do dvojic" before the game. Text-to-text similarity of SigLIP is poor ("auto" came
+nearest to "pizza"), so the secret is a frame, not a word.
 
 ## Deck 1 – Jak AI píše (~20 min)
 

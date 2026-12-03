@@ -123,13 +123,7 @@ h1, h2, h3, p { margin: 0; }
 </style>
 </head>
 <body>
-<!-- The end of the seminar, after the game: try it yourselves (only with time to spare), and the feedback. -->
-<section data-slide="made">
-  <div class="kicker">Jak tohle vzniklo</div>
-  <h2 class="say">Tuhle prezentaci i hru jsem udělal <span class="grad">s AI</span>.</h2>
-  <p class="big" style="color:var(--muted)">Až budete ve škole prezentovat, zkuste to taky – na mobilu teď hned.</p>
-</section>
-
+<!-- The end of the seminar, after the games (Operace 2007, then Knight's March): the feedback and thanks. -->
 <section data-slide="feedback">
   <h2 class="say m">Jak se vám to líbilo?</h2>
   <div class="cols"><div data-poll="stars"></div><div data-poll="best"></div></div>
@@ -137,7 +131,7 @@ h1, h2, h3, p { margin: 0; }
 
 <section data-slide="thanks">
   <h2 class="say">Díky!</h2>
-  <p class="big" style="color:var(--muted)">memizy.com</p>
+  <p class="big" style="color:var(--muted)">Přednášku, detektivku i hry jsem dělal s AI – vyzkoušejte si to na <span class="hl">memizy.com</span>.</p>
 </section>
 
 <script type="module">
@@ -148,9 +142,7 @@ definePresentation({
     best: { question: 'Co bylo nejzajímavější?', options: ['Tokeny a další slovo', 'Teplota', 'Kontext a kompaktace', 'Vektory a hledání', 'Detektivka'] },
   },
   phone: {
-    made: (ui) => ui.html`<div class="phone-card"><b>Vytvořte si prezentaci</b><span class="muted">Napište téma, které znáte – AI z něj za pár vteřin udělá prezentaci s anketou a simulací.</span>
-      <a class="cta" href="https://memizy.com/app/presentation?ref=juk-ostrava" target="_blank" rel="noopener">Vytvořit prezentaci</a><span class="muted" style="font-size:13px">Zdarma, bez registrace</span></div>`,
-    thanks: (ui) => ui.html`<div class="phone-card"><b>Díky, že jste hráli!</b><span class="muted">memizy.com</span></div>`,
+    thanks: (ui) => ui.html`<div class="phone-card"><b>Díky, že jste hráli!</b><span class="muted">Vyzkoušejte si to doma:</span><a class="cta" href="https://memizy.com/cs/?ref=juk-ostrava" target="_blank" rel="noopener">memizy.com</a></div>`,
   },
 });
 </script>

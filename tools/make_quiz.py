@@ -1,8 +1,9 @@
 # Writes the question set of the game's ciphers (sets/sifry/index.json, OQSE 1.0) from the list
 # below. IDs are UUIDv7 made from a fixed time and the question's number, so they stay the same
 # when the set is written again (progress is kept by item IDs): add new questions at the end.
-# Tags obtiznost-1/2/3 are the game's tiers; the first option is the right one here, the game
-# and Memizy shuffle them.
+# Tags obtiznost-1/2/3 are the game's tiers (the game asks choices and true/false; numbers,
+# sorting and pairs are for other games, e.g. Knight's March); the first option is the right one
+# here, the game and Memizy shuffle them.
 # Usage: python tools/make_quiz.py
 import json
 import os
@@ -194,17 +195,120 @@ Q = [
      'Teplota mění jen to, jak se vybírá z pravděpodobností. Znalosti modelu zůstávají stejné.'),
     (2, 'mcq', 'Co pomůže modelu u složité slovní úlohy?', ['Nechat ho psát postup krok za krokem', 'Zakázat mu mezikroky', 'Zvýšit teplotu na maximum', 'Napsat zadání velkými písmeny'],
      'Mezikroky jsou tokeny, o které se další tokeny opírají – jako výpočet na papíře.'),
+    # --- doplněno 2026-12-03 (Knight's March na konci: víc otázek a víc typů) -------------------
+    (1, 'mcq', 'Který model ve hře hledal ve videu podle popisu?', ['SigLIP 2', 'GPT-4o', 'Whisper', 'ChatGPT'],
+     'SigLIP 2 umí převést obrázek i text na vektor ve stejném prostoru – proto šlo hledat snímky popisem.'),
+    (1, 'tf', 'Jazykový model musí být připojený k internetu, aby mohl odpovídat.', False,
+     'Model je soubor naučených čísel a odpovídá i bez internetu. Internet potřebuje jen tehdy, když má něco vyhledat.'),
+    (1, 'mcq', 'Co je prompt?', ['Zadání pro model', 'Odpověď, kterou model napíše', 'Zvláštní druh tokenu', 'Část grafické karty'],
+     'Prompt je text, kterým modelu zadáváte úkol. Model ho čte jako začátek kontextu.'),
+    (1, 'tf', 'Přesnější a podrobnější zadání obvykle vede k lepší odpovědi.', True,
+     'Čím víc model ví, co chcete, tím méně musí hádat. Pomůže cíl, kontext, příklad i forma odpovědi.'),
+    (1, 'mcq', 'Proč se mu říká „velký“ jazykový model?', ['Má miliardy naučených čísel', 'Zabírá celou velkou serverovnu', 'Umí psát jen velkými písmeny', 'Mluví hlasitěji než ostatní modely'],
+     'Velký kvůli počtu parametrů – naučených čísel. Malý model z přednášky jich měl 1,7 miliardy, velké modely stovky miliard.'),
+    (1, 'tf', 'Během konverzace se model učí a mění svá naučená čísla.', False,
+     'Parametry se při konverzaci nemění. Co „ví“ o vás, je jen v kontextu – a ten po konverzaci zmizí.'),
+    (1, 'mcq', 'Co dělá tokenizér?', ['Rozseká text na tokeny', 'Vymýšlí odpovědi', 'Kreslí obrázky', 'Ukládá staré konverzace'],
+     'Tokenizér převede text na tokeny (a ty na čísla), se kterými model počítá. Model sám vidí jen ta čísla.'),
+    (1, 'tf', 'Jedno emoji může zabrat víc než jeden token.', True,
+     'Na slajdu s tokeny zabrala kočička 🐱 dva tokeny – tokenizér ji rozložil na menší kousky.'),
+    (1, 'mcq', 'Chcete od modelu kreativnější odpověď. Co změníte?', ['Zvýším teplotu', 'Zmenším okno', 'Smažu tokenizér', 'Vypnu embeddingy'],
+     'Vyšší teplota dá šanci i méně pravděpodobným slovům – odpovědi jsou pestřejší (a občas ujedou).'),
+    (1, 'tf', 'Kosinová podobnost dvou vektorů může být záporná.', True,
+     'Když vektory míří opačně, kosinus je záporný – až −1 pro úplně opačný směr.'),
+    (2, 'mcq', 'Co je „index“ při hledání podle významu?', ['Předem spočítané vektory dokumentů', 'Seznam slov, která se při hledání nesmí použít', 'Obsah na konci knihy', 'Číslo stránky'],
+     'Index jsou vektory všeho, v čem se hledá, spočítané dopředu. Při hledání se pak počítá jen vektor dotazu.'),
+    (2, 'mcq', 'Co je „chunk“ v RAGu?', ['Hledaný kousek dokumentu', 'Chyba, kterou model udělá při psaní', 'Druh grafické karty', 'Zvláštní emoji'],
+     'Dokumenty se dělí na kousky (chunky), aby se do kontextu vložilo jen to, co s otázkou souvisí.'),
+    (2, 'tf', 'Radar ve hře porovnával dotaz jen s několika náhodnými snímky, aby byl rychlý.', False,
+     'Porovnával se všemi 11 000 snímky – i to stihne za zlomek sekundy. Obří systémy s miliony dokumentů používají přibližné indexy.'),
+    (2, 'mcq', 'Co je systémový prompt?', ['Skryté pokyny od aplikace', 'Heslo, kterým se přihlásíte do počítače', 'Chybová hláška systému', 'Seznam všech tokenů'],
+     'Aplikace modelu před vaší zprávou vloží pokyny (jak se chovat, co nesmí). Model je čte jako text v kontextu.'),
+    (2, 'tf', 'Systémový prompt zabírá místo v kontextovém okně.', True,
+     'Je to obyčejný text v kontextu, takže zabírá tokeny jako všechno ostatní.'),
+    (2, 'mcq', 'Co model při odpovědi „vidí“?', ['Celou tuhle konverzaci', 'Jen vaši poslední zprávu', 'Vaši obrazovku a kameru', 'Všechny vaše minulé chaty a e-maily'],
+     'Vidí celý kontext této konverzace – nic víc, pokud mu aplikace něco dalšího nevloží.'),
+    (2, 'mcq', 'Model zná jen věci do data, kdy se učil. Co mu pomůže odpovědět o novinkách?', ['Vložit aktuální zdroj do kontextu', 'Zvýšit teplotu', 'Zeptat se dvakrát po sobě', 'Napsat kratší otázku'],
+     'RAG: najít aktuální zdroj (třeba článek) a dát ho modelu do kontextu. Sám o novinkách neví.'),
+    (2, 'tf', 'Model ví, jaké je dnes datum, i když mu ho nikdo neřekne.', False,
+     'Datum zná, jen když mu ho aplikace vloží do kontextu. Jinak hádá podle toho, kdy se učil.'),
+    (2, 'mcq', 'Co znamená, že model je multimodální?', ['Zvládá text, obraz i zvuk', 'Má najednou víc teplot', 'Běží na víc počítačích zároveň', 'Umí jen jeden jazyk'],
+     'Multimodální model zpracuje víc druhů vstupu. SigLIP je jednoduchý příklad: rozumí textu i obrázkům.'),
+    (2, 'tf', 'Embeddingy se dají použít i na hledání podobných obrázků nebo písniček.', True,
+     'Vektor se dá spočítat skoro pro cokoli – obrázek, zvuk, text. Pak stačí hledat nejbližší vektory.'),
+    (3, 'mcq', 'Proč model píše česky hůř než anglicky?', ['Učil se hlavně z anglických textů', 'Čeština nemá žádné tokeny', 'Českou diakritiku nejde zapsat do počítače', 'Češtinu neumí vůbec'],
+     'Anglických textů je na internetu nejvíc. Česky se model naučil méně – a česká slova má rozsekaná na víc kousků.'),
+    (3, 'tf', 'Dva různé modely můžou stejné slovo rozsekat na jiné tokeny.', True,
+     'Každý model má vlastní tokenizér. Proto se tokeny nedají porovnávat mezi modely jedna k jedné.'),
+    (3, 'mcq', 'Co se stane, když model při vysoké teplotě vybere hodně nepravděpodobný token?', ['Další tokeny na něj navážou', 'Model se hned zastaví a smaže text', 'Token se sám smaže', 'Nic, model ho přeskočí'],
+     'Každý další token se počítá z dosavadního textu. Jeden divný token tak stáhne i ty další – proto při teplotě 2 vznikl nesmysl.'),
+    (3, 'mcq', 'Proč šlo radar ovládat česky, i když se model učil hlavně s anglickými popisy?', ['Textová část se učila mnoho jazyků', 'Hra vše tajně překládala', 'Snímky měly české titulky', 'Čeština má stejné tokeny jako angličtina'],
+     'SigLIP 2 má vícejazyčnou textovou část: české i anglické věty o téže věci míří podobným směrem.'),
+    (3, 'tf', 'Když dáte modelu do kontextu podklady, nemůže si už nic vymyslet.', False,
+     'Podklady halucinace výrazně omezí, ale model se v nich může splést nebo je špatně shrnout. Kontrola zůstává na vás.'),
+    (3, 'mcq', 'Proč se ve velkých vyhledávačích nepočítá podobnost dotazu úplně se vším?', ['Dokumentů jsou miliardy', 'Bylo by to nepřesné', 'Zakazuje to zákon o ochraně dat', 'Vektory jsou tajné'],
+     'Pro 11 000 snímků stačí porovnat vše. Pro miliardy dokumentů se používají přibližné indexy, které hledají jen v nadějných oblastech prostoru.'),
+    (3, 'tf', 'Kompaktaci konverzace dělá obvykle opět jazykový model.', True,
+     'Shrnutí staré části konverzace napíše zase model – proto se při kompaktaci může ztratit i něco důležitého.'),
+    (3, 'mcq', 'Model vám dá zdroj, který neexistuje. Jak se tomu říká?', ['Halucinace', 'Kompaktace', 'Tokenizace', 'Teplota'],
+     'Vymyšlený zdroj nebo citace je typická halucinace: zní věrohodně, protože je to pravděpodobný text.'),
+    (2, 'num', 'Kolik čísel měl vektor jednoho snímku ve hře?', (768, 0, ''),
+     'SigLIP 2 base popisuje obrázek i text 768 čísly.'),
+    (1, 'num', 'Kolik dílů seriálu jste měli v archivu?', (96, 0, ''),
+     '92 dílů (dva rozdělené na dvě části) a dvě sady out-takes – dohromady 96 záznamů.'),
+    (1, 'num', 'Jaká je kosinová podobnost dvou vektorů, které míří úplně stejně?', (1, 0, ''),
+     'Úhel 0°, kosinus 1 – nejpodobnější, jak to jde.'),
+    (1, 'num', 'Pálka a míček stojí dohromady 110 Kč. Pálka je o 100 Kč dražší než míček. Kolik stojí míček?', (5, 0, 'Kč'),
+     'Míček x, pálka x + 100: x + x + 100 = 110, takže x = 5 Kč. Kdo odpoví hned, často řekne 10.'),
+    (2, 'num', 'Kolik tokenů má pro GPT-4o věta „The cat sat on the mat“?', (6, 0, ''),
+     'Šest: The, cat, sat, on, the, mat. Česká „Kočka sedí na rohožce“ jich má devět.'),
+    (2, 'num', 'Kolik tokenů má pro GPT-4o věta „Kočka sedí na rohožce“?', (9, 0, ''),
+     'Devět – česká slova se sekají na víc kousků: Ko|čka sed|í na ro|ho|ž|ce.'),
+    (1, 'num', 'Na kolik slov bylo okno v chatu na mobilu?', (25, 0, ''),
+     'Okno mělo 25 slov – když jste napsali víc, vaše jméno z něj vypadlo a model ho „zapomněl“.'),
+    (1, 'num', 'Po kolika sekundách jsme ze seriálu brali snímek do hledání?', (2, 0, 's'),
+     'Snímek každé 2 sekundy – za tu dobu se scéna skoro nezmění a radar stačí porovnat s 11 000 snímky.'),
+    (2, 'sort', 'Seřaďte kroky RAGu od prvního:', ['Rozsekat dokumenty na kousky', 'Spočítat vektory kousků', 'Převést dotaz na vektor', 'Najít nejbližší kousky', 'Vložit je do kontextu a odpovědět'],
+     'Nejdřív se připraví index (kousky a jejich vektory), pak se hledá podle vektoru dotazu a nalezené kousky jdou do kontextu.'),
+    (1, 'sort', 'Seřaďte, co dělá model, když píše odpověď:', ['Přečte celý kontext', 'Spočítá pravděpodobnosti dalšího tokenu', 'Vybere jeden token', 'Přidá ho a pokračuje znovu'],
+     'Tohle se opakuje pro každý token odpovědi – znovu a znovu.'),
+    (1, 'sort', 'Seřaďte teploty od nejnudnějších po nejbláznivější odpovědi:', ['0', '0,7', '1,2', '2'],
+     'Čím vyšší teplota, tím víc náhody: od pořád stejné věty až po nesmysly s cizími znaky.'),
+    (2, 'sort', 'Seřaďte kosinové podobnosti od nejpodobnějšího směru:', ['1', '0,5', '0', '−1'],
+     '1 = stejný směr, 0 = kolmo, −1 = úplně opačně.'),
+    (1, 'pairs', 'Spojte pojem s tím, co znamená:', [('Token', 'Kousek textu'), ('Embedding', 'Vektor významu'), ('Teplota', 'Kolik náhody'), ('Kontextové okno', 'Co model vidí najednou'), ('Kompaktace', 'Shrnutí staré konverzace')],
+     'Pět pojmů z přednášky – a všechno, co model dělá, se dá popsat jimi.'),
+    (1, 'pairs', 'Spojte nástroj ze hry s tím, jak hledá:', [('Radar', 'Podle významu'), ('Archiv', 'Ručně díl po dílu'), ('Ctrl+F', 'Přesná slova')],
+     'Radar porovnával vektory, archiv jste procházeli sami a Ctrl+F by ve videu nenašlo nic – nejsou v něm slova.'),
+    (2, 'pairs', 'Spojte teplotu s větou, kterou model opravdu napsal po „Dnes ráno jsem si k snídani dal…“:', [('0', '1/2 čokolády.'), ('0,7', 'zmrzlinu.'), ('2', 'marc뷔))))1 .')],
+     'Při nule pokaždé stejná věta, při 0,7 rozumná a pestrá, při 2 nesmysl i s cizími znaky.'),
+    (2, 'pairs', 'Spojte kosinovou podobnost s úhlem mezi vektory:', [('1', '0°'), ('0', '90°'), ('−1', '180°')],
+     'Kosinus úhlu: 0° → 1, 90° → 0, 180° → −1.'),
 ]
 
 items = []
 for n, (tier, kind, question, answer, explanation) in enumerate(Q, 1):
-    item = {'id': uuid7(n), 'type': 'true-false' if kind == 'tf' else 'mcq-single', 'question': question}
+    kinds = {'tf': 'true-false', 'mcq': 'mcq-single', 'num': 'numeric-input', 'sort': 'sort-items', 'pairs': 'match-pairs'}
+    item = {'id': uuid7(n), 'type': kinds[kind], 'question': question}
     if kind == 'tf':
         item['correctAnswer'] = answer
-    else:
-        opts = [{'id': f'{chr(97 + i)}', 'text': t} for i, t in enumerate(answer)]
-        item['options'] = opts
+    elif kind == 'mcq':
+        item['options'] = [{'id': f'{chr(97 + i)}', 'text': t} for i, t in enumerate(answer)]
         item['correctId'] = 'a'
+    elif kind == 'num':
+        value, tolerance, unit = answer
+        item['correctAnswer'] = value
+        if tolerance:
+            item['tolerance'] = tolerance
+        if unit:
+            item['unit'] = unit
+    elif kind == 'sort':
+        item['items'] = [{'id': f's{i}', 'text': t} for i, t in enumerate(answer)]
+        item['correctOrder'] = [f's{i}' for i in range(len(answer))]
+    else:
+        item['prompts'] = [{'id': f'p{i}', 'text': a} for i, (a, _) in enumerate(answer)]
+        item['matches'] = [{'id': f'm{i}', 'text': b} for i, (_, b) in enumerate(answer)]
+        item['pairs'] = {f'p{i}': f'm{i}' for i in range(len(answer))}
     item['explanation'] = explanation
     item['tags'] = [f'obtiznost-{tier}']
     items.append(item)
