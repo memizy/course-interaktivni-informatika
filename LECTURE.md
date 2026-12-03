@@ -90,7 +90,7 @@ backlog), so the seminar runs from the host with addresses. `G` below is
 **Before (at home and again in the room):**
 
 1. On the laptop, `memizy.com/app/account` → "Modely AI v tomto zařízení": download both
-   models (the text model of SigLIP 2, about 100 MB, and GPT-4o's tokenizer). They run on the
+   models (the text model of SigLIP 2, about 320 MB, and GPT-4o's tokenizer, 10 MB). They run on the
    laptop only; the phones send their texts to it.
 2. Open the deck's link (below): the lobby has the deck as the game and the set of questions
    (Šifry centrály) chosen. Join with one phone; go through a few slides (the tokens, the map,
