@@ -291,7 +291,12 @@ h1, h2, h3, p { margin: 0; }
 <section data-slide="forgot">
   <h2 class="say m">Kompaktace: <span class="hl">shrnutí je kratší než originál.</span></h2>
   <div class="facts" id="facts"></div>
-  <p class="big" style="color:var(--muted)">„Můžu si dát oříškový dort?“</p>
+</section>
+
+<section data-slide="cake">
+  <div class="kicker">Konverzace pokračuje</div>
+  <h2 class="say">„Můžu si dát <span class="hl">oříškový dort</span>?“</h2>
+  <div class="facts"></div>
 </section>
 
 <section data-slide="summary">
@@ -538,7 +543,8 @@ function showFacts(state) {
   const votes = Object.values(state.votes?.compact ?? {}).flat();
   const count = FACTS.map((_, i) => votes.filter((v) => v === i).length);
   const kept = new Set([...count.keys()].sort((a, b) => count[b] - count[a]).slice(0, 3));
-  document.getElementById('facts').innerHTML = FACTS.map((f, i) => `<p class="${kept.has(i) ? 'kept' : 'lost'}">${esc(f)}</p>`).join('');
+  const html = FACTS.map((f, i) => `<p class="${kept.has(i) ? 'kept' : 'lost'}">${esc(f)}</p>`).join('');
+  for (const el of document.querySelectorAll('.facts')) el.innerHTML = html;
 }
 
 function showTg(state) {
@@ -675,7 +681,8 @@ definePresentation({
         ${mine ? ui.html`<span class="muted">${mine.n} tokenů${mine.n > SUMM_MAX ? ' – nevejde se, zkraťte to' : ' – vejde se ✓'}</span>` : ''}</div>`;
     },
     window: phoneMsg('Sledujte plátno', 'Co se nevejde do okna, model nevidí.'),
-    forgot: phoneMsg('Sledujte plátno', 'Co nebylo ve shrnutí, model už neví.'),
+    forgot: phoneMsg('Sledujte plátno', 'Tohle si model nechal – zbytek zahodil.'),
+    cake: phoneMsg('Sledujte plátno', 'Co nebylo ve shrnutí, model už neví.'),
     paper: phoneMsg('Sledujte plátno', 'Mezikroky pomáhají – i modelu.'),
     video: phoneMsg('Sledujte plátno', 'Ve videu nejsou slova – jen obraz.'),
     arrows: phoneMsg('Sledujte plátno', 'Podobné věci = podobné šipky. I obrázek a slovo.'),

@@ -161,6 +161,10 @@ try {
   const kept = await board.locator('#facts p.kept').allInnerTexts();
   check('the summary keeps the three facts the class chose', kept.length === 3 && kept.includes('Mám alergii na ořechy.'), kept.join(' | '));
   await shot(page, 'deck-4-forgot.png');
+  check('the summary slide does not ask about the cake yet', !(await board.locator('section[data-slide="forgot"]').innerText()).includes('dort'));
+  await next(); // cake
+  check('the next slide asks, with the summary under it', (await board.locator('section[data-slide="cake"] .facts p.lost').count()) === 5);
+  await shot(page, 'deck-cake.png');
   await next(); // summary
   await p1.locator('input[name=t]').fill('Petr, alergie na ořechy');
   await p1.getByRole('button', { name: 'Odeslat' }).click();
