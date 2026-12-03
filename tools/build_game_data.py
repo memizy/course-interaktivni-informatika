@@ -1,5 +1,6 @@
 # Builds the data of the game "Operace 2007" from the frame index (index_frames.py):
-#   game/frames/<episode>/<second:04d>.webp   a frame every `step` seconds, 160×120 (phones show these)
+#   game/frames/<episode>/<second:04d>.webp   a frame every `step` seconds, 320×240 – the series' own size,
+#                                             so details (a number on a door, a chimney) can be read
 #   game/data/frames.json                     episodes and, per row, [episode index, second]
 #   game/data/emb-<n>.json                    the rows' SigLIP 2 base embeddings, int8 with a scale
 #                                             per row (base64), in parts under the proxy's 5 MB
@@ -70,7 +71,7 @@ for e_i, ep in enumerate(index['episodes']):
         if excluded(ep['id'], s) or boring(img):
             skipped += 1
             continue
-        img.resize((160, 120), Image.LANCZOS).save(os.path.join(folder, f'{s:04d}.webp'), quality=55, method=6)
+        img.save(os.path.join(folder, f'{s:04d}.webp'), quality=70, method=6)
         rows.append([e_i, s])
         vectors.append(emb[ep['row'] + s])
         kept += 1

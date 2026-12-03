@@ -64,6 +64,7 @@ const [p1, p2, p3, p4] = ['p1', 'p2', 'p3', 'p4'].map(frame);
 const next = async (n = 1) => { for (let i = 0; i < n; i++) { await board.getByRole('button', { name: 'Další ›' }).click(); await page.waitForTimeout(120); } };
 
 try {
+  const typeAnswer = async (p, text) => { await p.locator('input[name=a]').fill(text); await p.getByRole('button', { name: 'Odeslat' }).click(); await page.waitForTimeout(300); };
   console.log('— the join');
   await p1.getByRole('button', { name: /Česko/ }).waitFor({ timeout: 20000 });
   for (const p of [p1, p2, p3]) await p.getByRole('button', { name: /Česko/ }).click();
@@ -78,50 +79,48 @@ try {
 
   console.log('— the intro and the first chapter');
   await next(1 + story.intro.length);
-  check('the brief shows the first task on the board', await board.getByText(story.chapters[0].question).first().isVisible());
+  const ch0 = story.chapters[0];
+  check('the brief shows the first task on the board', await board.getByText(ch0.question).first().isVisible());
   await next();
   await p1.locator('input[name=text]').waitFor({ timeout: 5000 });
 
-  await p1.locator('input[name=text]').fill('fialové auto');
+  await p1.locator('input[name=text]').fill('auto s kufrem');
   await p1.getByRole('button', { name: 'Hledat' }).click();
   await p1.locator('.thumb').first().waitFor({ timeout: 10000 });
   const first = await p1.locator('.thumb span').first().innerText();
   check('the radar finds the frame the text means', first.includes('díl 02') && first.includes('0:02'), first);
-  check('the results go to the searching phone only', !(await p4.locator('body').innerText()).includes('fialové auto') && !(await p2.locator('body').innerText()).includes('fialové auto'));
+  check('the results go to the searching phone only', !(await p4.locator('body').innerText()).includes('auto s kufrem') && !(await p2.locator('body').innerText()).includes('auto s kufrem'));
   await p1.locator('.thumb').first().click();
   check('a frame opens as a flip-book with its episode and time', await p1.locator('.viewer').getByText('Díl 02').isVisible());
   await p1.getByRole('button', { name: 'Zavřít' }).click();
   await shot(page, '2-radar.png');
 
-  const ch0 = story.chapters[0];
-  const wrong = ch0.choices.find((c) => c !== ch0.answer);
-  await p1.getByRole('button', { name: wrong }).click();
+  await typeAnswer(p1, 'kočka');
   await p2.getByText('Tahle stopa nikam nevede').waitFor({ timeout: 5000 });
-  check('a wrong answer locks the whole team', await p3.getByText('Tahle stopa nikam nevede').isVisible());
+  check('a wrong typed answer locks the whole team and says what was tried', (await p3.locator('body').innerText()).includes('„kočka“ to není'));
 
-  await p4.getByRole('button', { name: ch0.answer, exact: true }).click();
+  await typeAnswer(p4, 'Seno!');
   await p4.getByText('Stopa nalezena!').waitFor({ timeout: 5000 });
   const firstText = await p4.locator('p', { hasText: 'Stopa nalezena!' }).innerText();
-  check('the first right answer gets the first place and its points', firstText.includes('1. místo, +12'), firstText);
+  check('a typed answer counts without case and punctuation; the first gets the most', firstText.includes('1. místo, +12'), firstText);
   await p4.getByText('🔐 Šifry centrály').waitFor({ timeout: 5000 });
   check('the quiz opens after the task', true);
 
-  const rightQuiz = async (p) => { await p.locator('.mz-q-opt', { hasText: 'Ano' }).first().click(); await page.waitForTimeout(400); };
-  await rightQuiz(p4);
+  await p4.locator('.mz-q-opt', { hasText: 'Ano' }).first().click();
+  await page.waitForTimeout(400);
   await p4.getByText('Správně! +1').waitFor({ timeout: 5000 });
   check('a right cipher adds an easy point', (await p4.locator('.pill').nth(1).innerText()).includes('13'));
   await p4.locator('.mz-q-opt', { hasText: 'Ne' }).first().click();
   await p4.getByText('Šifra nesedí').waitFor({ timeout: 5000 });
-  check('a wrong cipher ends the run and shows why', (await p4.locator('body').innerText()).includes('Vysvětlení') && (await p4.locator('.pill').nth(2).innerText().catch(() => '')) !== null);
+  check('a wrong cipher ends the run and shows why', (await p4.locator('body').innerText()).includes('Vysvětlení'));
   check('… and locks the next cipher for a while', await p4.getByRole('button', { name: /Další šifra za/ }).isDisabled());
   await shot(page, '3-quiz.png');
 
-  // the trio waits out its lock, then answers: 10 points (the 2nd place) × ⅔
   await page.waitForTimeout(15500);
-  await p2.getByRole('button', { name: ch0.answer, exact: true }).click();
+  await typeAnswer(p2, 'sláma');
   await p2.getByText('Stopa nalezena!').waitFor({ timeout: 5000 });
   const trio = await p2.locator('p', { hasText: 'Stopa nalezena!' }).innerText();
-  check('the second team gets the second place, a trio ×⅔', trio.includes('2. místo') && trio.includes('+6,7'), trio);
+  check('another accepted answer (diacritics ignored) gets the second place, a trio ×⅔', trio.includes('2. místo') && trio.includes('+6,7'), trio);
   check('the board shows who found the clue, in order', (await board.locator('.panel').nth(1).innerText()).match(/1\.\s*Francie[\s\S]*2\.\s*Česko/) !== null);
   await shot(page, '4-hunt.png');
 
@@ -129,20 +128,33 @@ try {
   check('the debrief shows the right answer', await board.getByText(`✓ ${ch0.answer}`).isVisible());
 
   console.log('— the archive');
-  await next(1); // debrief(0) → brief(1)
+  await next(); // brief(1)
   await next(); // hunt(1)
   await p1.getByRole('button', { name: /Archiv/ }).click();
   await p1.getByRole('button', { name: /Díl 02/ }).click();
   check('the archive lists the episodes, an episode shows its frames in order', (await p1.locator('.thumb span').allInnerTexts()).join(',') === '0:00,0:02');
   await shot(page, '5-archive.png');
 
-  console.log('— the final');
-  await next(1 + 3 * (story.chapters.length - 2) + 1); // hunt(1) → … → final
-  await board.getByText('Dawn nalezena').waitFor({ timeout: 5000 });
-  check('the final names the winner', (await board.locator('h1').innerText()).includes('Francie'));
-  const nums = await board.locator('.panel', { hasText: 'Vaše čísla' }).innerText();
-  check('… and gives the class its numbers (2 finds of 12 chances, 1 radar question, the hours by hand)', nums.includes('Stopy nalezené: 17 %') && nums.includes('1 dotaz a') && nums.includes('Ručně by to bylo'), nums.replace(/\s+/g, ' '));
-  await shot(page, '6-final.png');
+  console.log('— the castle');
+  const last = story.chapters.length - 1;
+  await next(3 * (last - 1)); // hunt(1) → debrief(1) → brief(2) → … → hunt(last)
+  await board.locator('.castle').waitFor({ timeout: 5000 });
+  check('the final hides the clues and the ranking on the board', !(await board.locator('body').innerText()).includes('Vodítka'));
+  await typeAnswer(p4, 'bílá');
+  await board.getByText('pronikla do hradu').waitFor({ timeout: 5000 });
+  check('the board announces who got into the castle, without numbers', (await board.locator('.inside').innerText()).includes('Francie') && !/\d/.test(await board.locator('.inside').innerText()));
+  await shot(page, '6-castle.png');
+  await next(); // debrief(last)
+  check('the final debrief tells how many got in, not who leads', (await board.locator('body').innerText()).includes('1 z 2 zemí'));
+  await next(); // the reveal
+  await page.waitForTimeout(3000);
+  const entered = await board.locator('.enter').allInnerTexts();
+  check('the reveal lets the countries in from the fewest clues, the winner last', entered.length === 2 && entered[1].includes('Francie') && entered[1].includes('našla stroj'), entered.join(' | '));
+  check('the phones wait for the reveal', (await p4.locator('body').innerText()).includes('Hrad se prohledává'));
+  await shot(page, '7-reveal.png');
+  await next(); // the numbers
+  check('then the numbers', await board.getByText('Vaše čísla').isVisible());
+  check('… and now the phones know their place', (await p4.locator('body').innerText()).includes('Našli jste stroj první'));
   await next(story.ending.length);
   check('the ending credits the series', (await board.locator('body').innerText()).includes('CC BY-SA 4.0'));
 

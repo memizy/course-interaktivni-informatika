@@ -103,13 +103,27 @@ button:disabled { color: inherit; opacity: .45; }
 .board .nav button { font-size: 1.6vw; padding: .8vw 1.6vw; border-radius: .8vw; border: 0; background: var(--accent); color: #111; font-weight: 800; cursor: pointer; }
 .board .nav button.ghost { background: #2b3a4c; color: #fff; }
 .board .qr-note { font-size: 1.4vw; color: #9fb0c2; }
+.board .castle, .board.castle { position: relative; flex: 1; border-radius: 1.4vw; background-size: cover; background-position: center; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 2vw; }
+.board .castle::before, .board.castle::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 15 25 / .75), rgb(10 15 25 / .2) 45%, rgb(10 15 25 / .8)); }
+.board .castle > *, .board.castle > * { position: relative; }
+.board .castle-text { display: grid; gap: 1vw; max-width: 70%; }
+.board .inside { display: flex; flex-wrap: wrap; gap: 1vw; }
+.board .inside .in { display: flex; align-items: center; gap: .8vw; font-size: 2vw; background: rgb(15 23 32 / .8); padding: .6vw 1.2vw; border-radius: 1vw; animation: pop .5s ease-out; }
+.board.reveal { border-radius: 0; padding: 3vw 4vw; justify-content: flex-start; gap: 2vw; }
+.board .reveal-list { display: grid; gap: 1vw; align-content: start; }
+.board .enter { display: flex; align-items: center; gap: 1.2vw; font-size: 2.4vw; background: rgb(15 23 32 / .82); padding: .8vw 1.4vw; border-radius: 1vw; opacity: 0; animation: enter .7s ease-out forwards; }
+.board .enter.win { font-size: 3.6vw; border: .3vw solid var(--accent); box-shadow: 0 0 3vw rgb(224 161 0 / .5); }
+@keyframes enter { from { opacity: 0; transform: translateX(-4vw); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
 
-<!-- The story and the tasks. Frames are [episode ID, second]; `answer` is the right one of
-     `choices` (shown as written). Edit freely: the rules read only this block. -->
+<!-- The story and the tasks. Frames are [episode ID, second]. Answers are typed: `answers`
+     lists what counts as right, written without diacritics in lower case (the typed text is
+     compared the same way); `answer` is what the board shows. The chapter with `final` hides
+     the ranking until the reveal. Edit freely: the rules read only this block. -->
 <script type="application/json" id="story">
 {
   "title": "Operace 2007",
@@ -204,58 +218,68 @@ button:disabled { color: inherit; opacity: .45; }
   ],
   "chapters": [
     {
-      "place": "Londýn",
-      "title": "Únik",
-      "story": "Dawn ujíždí z Londýna. Centrála ví jen to, že jela autem.",
+      "place": "Na cestě",
+      "title": "Náklad",
+      "story": "Dawn ujíždí fialovým autem. Na jednom záběru veze na střeše něco, co tam rozhodně nepatří.",
       "kind": "stopa",
-      "question": "Jakou barvu mělo auto, ve kterém Dawn ujížděla?",
-      "choices": [
-        "Fialovou",
-        "Červenou",
-        "Černou",
-        "Stříbrnou"
+      "question": "Co vezlo fialové auto na střeše?",
+      "answer": "seno (sláma)",
+      "answers": [
+        "seno",
+        "sena",
+        "senem",
+        "slama",
+        "slamu",
+        "slamou",
+        "hay",
+        "straw",
+        "kupa sena",
+        "balik sena"
       ],
-      "answer": "Fialovou",
       "frame": [
-        "01",
-        68
+        "54",
+        98
+      ]
+    },
+    {
+      "place": "Přístav",
+      "title": "Zásilka",
+      "story": "Ian u výslechu tvrdí, že na trajekt nastoupil úplně normálně.",
+      "kind": "vyslech",
+      "statement": "„Na trajekt jsem nastoupil jako normální pasažér.“ – Ian",
+      "question": "Do čeho byl Ian ve skutečnosti zabalený?",
+      "answer": "do bublinkové fólie",
+      "answers": [
+        "bublinkova folie",
+        "bublinkovou folii",
+        "bublinkove folie",
+        "do bublinkove folie",
+        "bublinkovka",
+        "bublinkovky",
+        "bublinky",
+        "folie",
+        "folii",
+        "do folie",
+        "bubble wrap"
+      ],
+      "frame": [
+        "12",
+        100
       ]
     },
     {
       "place": "Amsterdam",
       "title": "Muzeum",
-      "story": "V Amsterdamu měla Dawn předat zprávu u malého muzea.",
+      "story": "Dawn předala zprávu u malého muzea s tulipánem ve výloze.",
       "kind": "stopa",
-      "question": "Jaká květina byla ve výloze muzea, u kterého se zastavila?",
-      "choices": [
-        "Tulipán",
-        "Růže",
-        "Slunečnice",
-        "Lilie"
+      "question": "Jaké číslo je na dveřích toho muzea?",
+      "answer": "112",
+      "answers": [
+        "112"
       ],
-      "answer": "Tulipán",
       "frame": [
         "18",
         188
-      ]
-    },
-    {
-      "place": "Nizozemský venkov",
-      "title": "Mlýny",
-      "story": "Ian tvrdí, že s Dawn jezdil jen vlakem.",
-      "kind": "vyslech",
-      "statement": "„K větrným mlýnům jsme s Dawn jeli vlakem.“ – Ian",
-      "question": "Co ho usvědčuje ze lži?",
-      "choices": [
-        "Fialové auto u mlýna",
-        "Kolo opřené o mlýn",
-        "Lístek na autobus",
-        "Nic, mluví pravdu"
-      ],
-      "answer": "Fialové auto u mlýna",
-      "frame": [
-        "OT1",
-        72
       ]
     },
     {
@@ -264,14 +288,17 @@ button:disabled { color: inherit; opacity: .45; }
       "story": "Podle Iana by agentka nikdy nevystoupila na veřejnosti.",
       "kind": "vyslech",
       "statement": "„Dawn by nikdy nemluvila na veřejnosti.“ – Ian",
-      "question": "Kde ji přesto zachytila kamera?",
-      "choices": [
-        "U mikrofonu v rozhlasovém studiu",
-        "Na pódiu na koncertě",
-        "V televizní soutěži",
-        "Na tiskové konferenci"
+      "question": "Jakou barvu měly mikrofony, do kterých mluvila?",
+      "answer": "červenou",
+      "answers": [
+        "cervena",
+        "cervenou",
+        "cervene",
+        "cerveny",
+        "red",
+        "rudou",
+        "ruda"
       ],
-      "answer": "U mikrofonu v rozhlasovém studiu",
       "frame": [
         "43",
         236
@@ -279,38 +306,48 @@ button:disabled { color: inherit; opacity: .45; }
     },
     {
       "place": "Hory",
-      "title": "Nahoru",
-      "story": "Stopa vede do hor.",
+      "title": "Převlek",
+      "story": "V horách se Dawn převlékla, aby ji nikdo nepoznal.",
       "kind": "stopa",
-      "question": "Čím se Dawn dostala nahoru do hor?",
-      "choices": [
-        "Lanovkou",
-        "Zubačkou",
-        "Na kole",
-        "Helikoptérou"
+      "question": "Za koho se převlékla?",
+      "answer": "za jeptišku",
+      "answers": [
+        "jeptiska",
+        "jeptisku",
+        "za jeptisku",
+        "jeptiskou",
+        "reholnice",
+        "reholnici",
+        "za reholnici",
+        "nun",
+        "jeptiska",
+        "abatyse"
       ],
-      "answer": "Lanovkou",
       "frame": [
-        "81",
+        "78",
         164
       ]
     },
     {
       "place": "Finále",
-      "title": "Kde je stroj?",
-      "story": "Poslední vzkaz od Dawn: „Stroj je ve věži s vlajkou, vysoko nad údolím.“",
+      "title": "Hrad",
+      "final": true,
+      "story": "Dostali jsme informaci, že tajný stroj je na místě s vlajkou jednoho z alpských států. Najděte ho.",
       "kind": "stopa",
-      "question": "Kde Dawn schovala stroj?",
-      "choices": [
-        "Na hradě na kopci",
-        "Ve větrném mlýně",
-        "Na plachetnici",
-        "V rozhlasovém studiu"
+      "question": "Vpravo je komín, kterým se prý dá dostat nepozorovaně dovnitř. Jakou má barvu?",
+      "answer": "bílou",
+      "answers": [
+        "bila",
+        "bilou",
+        "bily",
+        "bile",
+        "white",
+        "bily komin",
+        "bilej"
       ],
-      "answer": "Na hradě na kopci",
       "frame": [
         "82",
-        10
+        140
       ]
     }
   ],
@@ -381,6 +418,17 @@ function order(n, seed) {
   const rnd = seeded(seed);
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
+}
+/** A typed answer as it is compared: lower case, no diacritics, no punctuation, single spaces. */
+const norm = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** Right when it is one of the answers, or a short text (≤ 3 words) that contains a one-word answer. */
+function isRight(typed, answers) {
+  const t = norm(typed);
+  if (!t) return false;
+  const ok = answers.map(norm);
+  if (ok.includes(t)) return true;
+  const words = t.split(' ');
+  return words.length <= 3 && ok.some((a) => !a.includes(' ') && words.includes(a));
 }
 const round2 = (x) => Math.round(x * 100) / 100;
 const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString('cs-CZ');
@@ -520,7 +568,7 @@ defineGame({
         if (state.ch + 1 < CH.length) { state.ch++; ctx.goto('brief'); }
         else { state.slide = 0; ctx.goto('final'); }
       } else if (phase === 'final') {
-        if (state.slide + 1 < STORY.ending.length + 1) state.slide++;
+        if (state.slide + 1 < STORY.ending.length + 2) state.slide++;
         else ctx.end({ scores: Object.fromEntries(ctx.players.map((pl) => [pl.id, Math.round(state.teams[state.team[pl.id]]?.clues ?? 0)])) });
       }
     },
@@ -554,13 +602,15 @@ defineGame({
       const team = state.teams[c];
       const ch = state.ch;
       if (!c || !team || team.solved[ch] || ctx.now < team.lockUntil) return;
-      const choice = CH[ch].choices[p?.i];
-      if (choice === undefined) return;
-      if (choice !== CH[ch].answer) { team.lockUntil = ctx.now + TASK_LOCK; return; }
+      const typed = String(p?.a ?? '').slice(0, 60);
+      if (!norm(typed)) return;
+      if (!isRight(typed, CH[ch].answers ?? [])) { team.lockUntil = ctx.now + TASK_LOCK; team.tried = typed; return; }
+      delete team.tried;
       const solvedBefore = Object.values(state.teams).filter((t) => t.solved[ch]).length;
       const gain = round2((POINTS.task[solvedBefore] ?? POINTS.task[POINTS.task.length - 1]) * factorOf(members(state, ctx.players, c).length));
       team.clues = round2(team.clues + gain);
       team.solved[ch] = { ms: ctx.now - state.chStart, rank: solvedBefore + 1, gain };
+      if (CH[ch].final) (state.inside ??= []).push(c); // the board announces who got into the castle
       const q = state.quiz[c];
       if (!q.cur && !q.wrong) nextQuestion(state, c, ctx);
     },
@@ -739,7 +789,7 @@ function renderBoard(state, ui) {
     return ui.html`<div class="board">
       <div class="row between"><div class="tag">Kapitola ${state.ch + 1} · ${ch.place}</div><h2>${mmss(left)}</h2></div>
       <div class="timer"><div style="width:${Math.max(0, Math.min(100, (left / total) * 100))}%"></div></div>
-      <div class="cols">
+      ${ch.final ? castleHunt(state, ui, ch) : ui.html`<div class="cols">
         <div style="display:grid;gap:1.5vw;align-content:start">
           ${ch.statement ? ui.html`<div class="panel"><p class="big">${ch.statement}</p></div>` : ''}
           <div class="panel"><h2>${ch.question}</h2></div>
@@ -749,7 +799,7 @@ function renderBoard(state, ui) {
           <p class="qr-note">${radarLine(ui)} · ve frontě ${state.queue.length}</p>
         </div>
         <div class="panel"><p class="muted">Vodítka</p>${rankList(state, ui, players, 10)}</div>
-      </div>
+      </div>`}
       ${navButtons(ui)}
     </div>`;
   }
@@ -764,13 +814,14 @@ function renderBoard(state, ui) {
           ${sceneImg(ui, ch.frame)}
           <p class="muted">Díl ${ch.frame?.[0]}, ${time(ch.frame?.[1] ?? 0)} · našlo ${solved.length} z ${Object.keys(state.teams).length} zemí</p>
         </div>
-        <div class="panel"><p class="muted">Pořadí po ${state.ch + 1}. kapitole</p>${rankList(state, ui, players, 10)}</div>
+        ${ch.final ? ui.html`<div class="panel"><p class="muted">Do hradu pronikly</p><p class="big">${(state.inside ?? []).length} z ${Object.keys(state.teams).length} zemí</p><p class="muted">Kolik vodítek kdo měl, uvidíte za chvíli…</p></div>` : ui.html`<div class="panel"><p class="muted">Pořadí po ${state.ch + 1}. kapitole</p>${rankList(state, ui, players, 10)}</div>`}
       </div>
       ${navButtons(ui)}
     </div>`;
   }
-  // final: the winner, the ending slides, the numbers of the radar
-  if (state.slide === 0) {
+  // final: the reveal in the castle, then the numbers, then the ending
+  if (state.slide === 0) return castleReveal(state, ui);
+  if (state.slide === 1) {
     const [first] = ranking(state);
     // How the class did, and what the search saved: the whole series by hand at a second a frame.
     let found = 0, chances = 0, ms = 0;
@@ -792,11 +843,33 @@ function renderBoard(state, ui) {
       ${navButtons(ui)}
     </div>`;
   }
-  const e = STORY.ending[state.slide - 1];
+  const e = STORY.ending[state.slide - 2];
   return ui.html`<div class="board">
     <div class="tag">${e.tag}</div><h1>${e.title}</h1><p class="big muted">${e.text}</p>
-    ${state.slide === STORY.ending.length ? ui.html`<p class="qr-note">${STORY.credits}</p>` : ''}
+    ${state.slide === STORY.ending.length + 1 ? ui.html`<p class="qr-note">${STORY.credits}</p>` : ''}
     ${navButtons(ui, true)}
+  </div>`;
+}
+
+// The final chapter on the board: the castle, the task, who got in – no clues, no ranking.
+function castleHunt(state, ui, ch) {
+  const inside = state.inside ?? [];
+  return ui.html`<div class="castle" style="background-image:url('${frameUrl(ch.frame[0], 20)}')">
+    <div class="castle-text"><p class="big">${ch.story}</p><h2>${ch.question}</h2></div>
+    <div class="inside">${inside.map((c) => ui.html`<div class="in">${flag(ui, c, 56)} <b>${COUNTRY[c].name}</b> pronikla do hradu</div>`)}</div>
+  </div>`;
+}
+/** After the time: countries enter the castle one by one, the fewest clues first, the winner last. */
+function castleReveal(state, ui) {
+  const order = ranking(state).reverse();
+  const last = CH[CH.length - 1];
+  return ui.html`<div class="board castle reveal" style="background-image:url('${frameUrl(last.frame[0], 20)}')">
+    <div class="tag">Hrad prohledán</div>
+    <div class="reveal-list">${order.map(([c, t], i) => {
+      const win = i === order.length - 1;
+      return ui.html`<div class="${win ? 'enter win' : 'enter'}" style="animation-delay:${(1.2 * i).toFixed(1)}s">${flag(ui, c, win ? 110 : 56)} <span><b>${COUNTRY[c].name}</b> ${win ? 'našla stroj' : 'prohledala hrad'} s <b>${fmt(t.clues)}</b> vodítky</span></div>`;
+    })}</div>
+    ${navButtons(ui)}
   </div>`;
 }
 
@@ -831,9 +904,10 @@ function taskCard(state, ui, c) {
     <p class="muted" style="margin:0">Kapitola ${state.ch + 1} · ${ch.place}</p>
     ${ch.statement ? ui.html`<p style="font-style:italic">${ch.statement}</p>` : ''}
     <h3 style="margin:6px 0 10px">${ch.question}</h3>
-    ${done ? ui.html`<p><b>Stopa nalezena!</b> ${done.rank}. místo, +${fmt(done.gain)} vodítek. Teď šifry centrály ↓</p>`
-      : locked ? ui.html`<p><b>Tahle stopa nikam nevede.</b> Zkuste to znovu za ${Math.ceil((team.lockUntil - ui.now) / 1000)} s.</p>`
-      : ui.html`<div class="choices">${ch.choices.map((text, i) => ui.html`<button data-act="answer" data-payload=${{ i }}>${text}</button>`)}</div>`}
+    ${done ? ui.html`<p><b>${ch.final ? 'Jste v hradu!' : 'Stopa nalezena!'}</b> ${done.rank}. místo, +${fmt(done.gain)} vodítek. Teď šifry centrály ↓</p>`
+      : locked ? ui.html`<p><b>Tahle stopa nikam nevede.</b> „${team.tried ?? ''}“ to není. Zkuste to znovu za ${Math.ceil((team.lockUntil - ui.now) / 1000)} s.</p>`
+      : ui.html`<form data-act="answer" class="row"><input class="field" name="a" maxlength="60" placeholder="Napište odpověď" autocomplete="off"><button class="btn">Odeslat</button></form>
+        ${team.tried ? ui.html`<p class="muted" style="margin:6px 0 0">Minule jste zkusili: „${team.tried}“</p>` : ''}`}
   </div>`;
 }
 
@@ -927,10 +1001,12 @@ function renderPhone(state, ui) {
     const done = state.teams[c].solved[state.ch];
     const place = ranking(state).findIndex(([cc]) => cc === c) + 1;
     return ui.html`<div class="wrap">${top}<div class="card ${done ? 'ok' : ''}"><h2 style="margin:0 0 6px">${done ? `Stopa nalezena – ${done.rank}. místo` : 'Tuhle stopu jste nenašli.'}</h2>
-      <p>Celkově jste <b>${place}.</b> ze ${Object.keys(state.teams).length} zemí.</p><p class="muted">Řešení je na plátně.</p></div></div>`;
+      ${CH[state.ch].final ? ui.html`<p class="muted">Kdo měl kolik vodítek, ukáže plátno.</p>` : ui.html`<p>Celkově jste <b>${place}.</b> ze ${Object.keys(state.teams).length} zemí.</p><p class="muted">Řešení je na plátně.</p>`}</div></div>`;
   }
+  // the final: the place only after the board's reveal (slide 0 is the reveal itself)
+  if (state.slide === 0) return ui.html`<div class="wrap">${top}<div class="card"><h2 style="margin:0 0 6px">Hrad se prohledává…</h2><p class="muted">Sledujte plátno.</p></div></div>`;
   const place = ranking(state).findIndex(([cc]) => cc === c) + 1;
-  return ui.html`<div class="wrap">${top}<div class="card"><h2 style="margin:0 0 6px">${place === 1 ? 'Našli jste Dawn první! 🏆' : `${place}. místo`}</h2><p class="muted">Sledujte plátno.</p></div></div>`;
+  return ui.html`<div class="wrap">${top}<div class="card"><h2 style="margin:0 0 6px">${place === 1 ? 'Našli jste stroj první! 🏆' : `${place}. místo`}</h2><p class="muted">Sledujte plátno.</p></div></div>`;
 }
 </script>
 </body>
