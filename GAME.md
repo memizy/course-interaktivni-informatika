@@ -31,6 +31,9 @@ the last part of the seminar).
    - *brief* – the board tells the chapter and shows the task (also on the phones);
    - *hunt* – teams search and answer; the round ends by time or by the teacher;
    - *debrief* – the right answer with its scene, the order, the ranking of countries.
+   - **The last chapter, the castle**, is a normal round, but the board hides the clues and
+     the ranking and only announces "🇫🇷 Francie pronikla do hradu"; after the time the
+     countries enter the castle one by one, the fewest clues first, the winner last.
 4. **The final** – the winner, the ranking, the ending, and the class's own numbers: how
    many clues were found and how fast, how many questions the radar took (each one through
    every frame), and how long the series would take by hand.
@@ -50,16 +53,21 @@ and whoever tries it learns the difference themselves.
 
 ## Scoring – "vodítka"
 
-- **The chapter's task** (one answer from 4–6 choices; tasks are of two kinds: *výslech* – a
-  statement that a scene contradicts, *stopa* – a detail of a scene): the first team gets the
-  most, then less by order (the table `points.task`). A wrong answer locks the team for 15 s
-  ("tahle stopa nikam nevede") – guessing does not pay.
+- **The chapter's task** – typed, compared without case, diacritics and punctuation against
+  a list of accepted forms (owner, 2026-12-03: no choices – each task needs a detail of a scene
+  the radar cannot tell, so typing "auto" wins nothing). The first team gets the most, then less
+  by order (the table `points.task`).
+- **A wrong answer jams the team's radar** ("📡 Radar se zasekl!"): no radar and no answering
+  until the team gives `points.repair` (3) right answers to the lecture's questions (easy and
+  medium, choices). A wrong one shows its explanation for 8 s; progress is kept. Repairs give
+  no clues; the archive works meanwhile; a new chapter starts with every radar working. So
+  guessing does not pay, and the waiting is revision instead of idling (owner, 2026-12-03).
 - **The centre's ciphers – the quiz**: after a team solves the chapter's task, questions about
   the lecture open until the chapter ends (from the course's question set: tags
   `obtiznost-1` / `-2` / `-3`). One question at a time per team (both phones see it; the first
   answer counts). A run of right answers brings harder questions worth more (1 → 2 → 3, the
-  cap is 3, so a run never wins the game by itself). A wrong answer ends the run, locks the
-  quiz for 12 s and shows why it was wrong (the item's explanation).
+  cap is 3, so a run never wins the game by itself). A wrong answer ends the run and shows why
+  it was wrong (the item's explanation) for 8 s.
 - The winner has the most vodítka. The board shows the ranking after every chapter.
 
 ## Data

@@ -73,6 +73,9 @@ button:disabled { color: inherit; opacity: .45; }
 .strip img { flex: 1; min-width: 0; border-radius: 6px; opacity: .5; }
 .strip img.on { opacity: 1; outline: 2px solid var(--accent); }
 .mz-q { --mz-q-accent: var(--accent); }
+.repair-bar { display: flex; gap: 6px; margin: 0 0 10px; }
+.repair-bar span { flex: 1; height: 10px; border-radius: 5px; background: var(--line); }
+.repair-bar span.on { background: var(--green); }
 
 /* the board (projector): large type, high contrast */
 .board { min-height: 100dvh; padding: 3vw 4vw; background: var(--spy); color: #f2f5f8; display: flex; flex-direction: column; gap: 2vw; }
@@ -154,7 +157,8 @@ button:disabled { color: inherit; opacity: .45; }
       0,
       3,
       6
-    ]
+    ],
+    "repair": 3
   },
   "intro": [
     {
@@ -373,8 +377,10 @@ import { defineGame } from 'https://cdn.jsdelivr.net/npm/@memizy/plugin-sdk@1';
 const STORY = JSON.parse(document.getElementById('story').textContent);
 const CH = STORY.chapters;
 const POINTS = STORY.points;
-const TASK_LOCK = 15000;
-const QUIZ_LOCK = 12000;
+/** A wrong answer to the task jams the team's radar: it takes `REPAIR` right answers to fix it. */
+const REPAIR = POINTS.repair ?? 3;
+/** After a wrong cipher or repair question: its explanation, then the next one (ms). */
+const QUIZ_LOCK = 8000;
 const MAX_QUERY = 120;
 const HITS = 8;
 
@@ -452,6 +458,15 @@ function itemTier(item) {
 function quizPools(items) {
   const usable = items.filter((i) => i.type === 'mcq-single' || i.type === 'true-false');
   return [0, 1, 2].map((t) => usable.filter((i) => itemTier(i) === t).map((i) => i.id));
+}
+/** The next question that repairs a team's radar: easy and medium ones, in an order of the team's own. */
+function nextRepair(state, c, ctx) {
+  const r = state.repair[c];
+  const pools = quizPools(ctx.items);
+  const pool = [...pools[0], ...pools[1]];
+  if (!pool.length) { r.cur = null; return; }
+  r.cur = pool[order(pool.length, `repair|${c}`)[r.n % pool.length]];
+  r.n++;
 }
 /** The team's next question: by its run's tier, in an order of its own; any tier when one is empty. */
 function nextQuestion(state, c, ctx) {
@@ -533,7 +548,7 @@ defineGame({
 
   initialState(ctx) {
     ctx.goto('join');
-    return { v: 1, slide: 0, ch: -1, team: {}, teams: {}, quiz: {}, queue: [], seq: 0, results: {}, solved: {}, chStart: 0, searches: 0 };
+    return { v: 1, slide: 0, ch: -1, team: {}, teams: {}, quiz: {}, repair: {}, queue: [], seq: 0, results: {}, solved: {}, chStart: 0, searches: 0 };
   },
 
   phases: {
@@ -542,8 +557,9 @@ defineGame({
     brief: { actions: ['pickCountry'] },
     hunt: {
       seconds: (state, ctx) => chapterMs(ctx) / 1000,
-      actions: ['pickCountry', 'search', 'answer', 'quizAnswer', 'quizNext'],
-      onEnter(state, ctx) { state.chStart = ctx.now; state.queue = []; state.results = {}; },
+      actions: ['pickCountry', 'search', 'answer', 'quizAnswer', 'quizNext', 'repairAnswer', 'repairNext'],
+      // a new chapter starts with every radar working
+      onEnter(state, ctx) { state.chStart = ctx.now; state.queue = []; state.results = {}; state.repair = {}; },
       onTimeout: 'debrief',
     },
     debrief: { onEnter(state) { state.queue = []; } },
@@ -578,7 +594,7 @@ defineGame({
     },
     search(state, p, ctx) {
       const pid = ctx.playerId;
-      if (!pid || !state.team[pid]) return;
+      if (!pid || !state.team[pid] || state.repair?.[state.team[pid]]) return; // a jammed radar does not search
       const text = String(p?.text ?? '').trim().slice(0, MAX_QUERY);
       if (!text || state.queue.some((q) => q.pid === pid)) return;
       state.seq++;
@@ -601,10 +617,16 @@ defineGame({
       const c = state.team[pid];
       const team = state.teams[c];
       const ch = state.ch;
-      if (!c || !team || team.solved[ch] || ctx.now < team.lockUntil) return;
+      if (!c || !team || team.solved[ch] || state.repair?.[c]) return;
       const typed = String(p?.a ?? '').slice(0, 60);
       if (!norm(typed)) return;
-      if (!isRight(typed, CH[ch].answers ?? [])) { team.lockUntil = ctx.now + TASK_LOCK; team.tried = typed; return; }
+      if (!isRight(typed, CH[ch].answers ?? [])) {
+        team.tried = typed;
+        state.repair[c] = { done: 0, need: REPAIR, cur: null, n: state.teams[c].repairs ?? 0, wrong: null, lockUntil: 0 };
+        nextRepair(state, c, ctx);
+        if (!state.repair[c].cur) delete state.repair[c]; // no questions to repair with: no jam
+        return;
+      }
       delete team.tried;
       const solvedBefore = Object.values(state.teams).filter((t) => t.solved[ch]).length;
       const gain = round2((POINTS.task[solvedBefore] ?? POINTS.task[POINTS.task.length - 1]) * factorOf(members(state, ctx.players, c).length));
@@ -639,6 +661,32 @@ defineGame({
         q.cur = null;
       }
     },
+    repairAnswer(state, p, ctx) {
+      const c = state.team[ctx.playerId];
+      const r = state.repair?.[c];
+      if (!r || p?.itemId !== r.cur || ctx.now < r.lockUntil) return;
+      const ok = ctx.checkAnswer(r.cur, p);
+      if (ok === null) return;
+      ctx.recordAnswer(r.cur, ok, { answer: p.answer });
+      state.teams[c].repairs = r.n; // the next jam goes on with other questions
+      if (ok) {
+        r.done++;
+        if (r.done >= r.need) { delete state.repair[c]; return; }
+        nextRepair(state, c, ctx);
+      } else {
+        r.wrong = { id: r.cur, answer: p.answer };
+        r.lockUntil = ctx.now + QUIZ_LOCK;
+        for (const m of members(state, ctx.players, c)) ctx.reveal(r.cur, { to: m });
+        r.cur = null;
+      }
+    },
+    repairNext(state, p, ctx) {
+      const c = state.team[ctx.playerId];
+      const r = state.repair?.[c];
+      if (!r || !r.wrong || ctx.now < r.lockUntil) return;
+      r.wrong = null;
+      nextRepair(state, c, ctx);
+    },
     quizNext(state, p, ctx) {
       const c = state.team[ctx.playerId];
       const q = state.quiz[c];
@@ -660,6 +708,7 @@ defineGame({
       queuePos: state.queue.findIndex((q) => q.pid === pid),
       results: state.results[pid] ? { [pid]: state.results[pid] } : {},
       quiz: c && state.quiz[c] ? { [c]: state.quiz[c] } : {},
+      repair: c && state.repair?.[c] ? { [c]: state.repair[c] } : {},
     };
   },
 
@@ -898,17 +947,35 @@ function taskCard(state, ui, c) {
   const ch = CH[state.ch];
   const team = state.teams[c];
   const done = team.solved[state.ch];
-  const locked = ui.now < team.lockUntil;
-  if (locked) ui.redrawIn(Math.min(1000, team.lockUntil - ui.now));
-  return ui.html`<div class="card ${done ? 'ok' : locked ? 'lock' : ''}">
+  const jam = state.repair?.[c];
+  if (jam) return repairCard(state, ui, c, jam);
+  return ui.html`<div class="card ${done ? 'ok' : ''}">
     <p class="muted" style="margin:0">Kapitola ${state.ch + 1} · ${ch.place}</p>
     ${ch.statement ? ui.html`<p style="font-style:italic">${ch.statement}</p>` : ''}
     <h3 style="margin:6px 0 10px">${ch.question}</h3>
     ${done ? ui.html`<p><b>${ch.final ? 'Jste v hradu!' : 'Stopa nalezena!'}</b> ${done.rank}. místo, +${fmt(done.gain)} vodítek. Teď šifry centrály ↓</p>`
-      : locked ? ui.html`<p><b>Tahle stopa nikam nevede.</b> „${team.tried ?? ''}“ to není. Zkuste to znovu za ${Math.ceil((team.lockUntil - ui.now) / 1000)} s.</p>`
       : ui.html`<form data-act="answer" class="row"><input class="field" name="a" maxlength="60" placeholder="Napište odpověď" autocomplete="off"><button class="btn">Odeslat</button></form>
         ${team.tried ? ui.html`<p class="muted" style="margin:6px 0 0">Minule jste zkusili: „${team.tried}“</p>` : ''}`}
   </div>`;
+}
+
+/** The radar is jammed after a wrong answer: right answers to the lecture's questions fix it. */
+function repairCard(state, ui, c, r) {
+  const ch = CH[state.ch];
+  const bar = ui.html`<div class="repair-bar">${Array.from({ length: r.need }, (_, i) => ui.html`<span class=${i < r.done ? 'on' : ''}></span>`)}</div>`;
+  const head = ui.html`<p class="muted" style="margin:0">Kapitola ${state.ch + 1} · ${ch.place}</p>
+    <h3 style="margin:6px 0">📡 Radar se zasekl!</h3>
+    <p style="margin:0 0 8px">„${state.teams[c].tried ?? ''}“ to nebylo. Opravte radar ${r.need} správnými odpověďmi – pak můžete hledat a odpovídat dál.</p>${bar}`;
+  if (r.wrong) {
+    const item = ui.item(r.wrong.id);
+    const left = r.lockUntil - ui.now;
+    if (left > 0) ui.redrawIn(Math.min(1000, left));
+    return ui.html`<div class="card lock">${head}<p><b>Špatně.</b> Proč:</p>
+      ${item ? ui.question(item, { action: 'repairAnswer', chosen: r.wrong.answer, reveal: true, explanation: true, disabled: true }) : ''}
+      <button class="btn" style="width:100%;margin-top:10px" data-act="repairNext" ${left > 0 ? ui.raw('disabled') : ''}>${left > 0 ? `Další otázka za ${Math.ceil(left / 1000)} s` : 'Další otázka'}</button></div>`;
+  }
+  const item = r.cur ? ui.item(r.cur) : null;
+  return ui.html`<div class="card lock">${head}${item ? ui.question(item, { action: 'repairAnswer', explanation: true }) : ''}</div>`;
 }
 
 function quizCard(state, ui, c) {
@@ -931,6 +998,7 @@ function quizCard(state, ui, c) {
 }
 
 function radarTab(state, ui, c) {
+  if (state.repair?.[c]) return ui.html`<div class="card lock"><b>📡 Radar je zaseknutý.</b> Opravte ho otázkami nahoře – archiv mezitím funguje.</div>`;
   const mine = state.results[ui.self.id];
   const pending = mine && mine.hits === null;
   return ui.html`<div class="card">

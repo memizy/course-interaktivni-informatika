@@ -96,8 +96,9 @@ try {
   await shot(page, '2-radar.png');
 
   await typeAnswer(p1, 'kočka');
-  await p2.getByText('Tahle stopa nikam nevede').waitFor({ timeout: 5000 });
-  check('a wrong typed answer locks the whole team and says what was tried', (await p3.locator('body').innerText()).includes('„kočka“ to není'));
+  await p2.getByText('Radar se zasekl!').waitFor({ timeout: 5000 });
+  check('a wrong typed answer jams the radar of the whole team and says what was tried', (await p3.locator('body').innerText()).includes('„kočka“ to nebylo'));
+  check('… a jammed radar does not search (the archive still works)', (await p1.locator('body').innerText()).includes('Radar je zaseknutý'));
 
   await typeAnswer(p4, 'Seno!');
   await p4.getByText('Stopa nalezena!').waitFor({ timeout: 5000 });
@@ -116,7 +117,20 @@ try {
   check('… and locks the next cipher for a while', await p4.getByRole('button', { name: /Další šifra za/ }).isDisabled());
   await shot(page, '3-quiz.png');
 
-  await page.waitForTimeout(15500);
+  // the trio repairs its radar: one wrong answer (its explanation, 8 s), then three right ones
+  await p1.locator('.mz-q-opt', { hasText: 'Ne' }).first().click();
+  await p1.getByText('Špatně.').waitFor({ timeout: 5000 });
+  check('a wrong repair answer shows why and waits', (await p1.locator('body').innerText()).includes('Vysvětlení') && await p1.getByRole('button', { name: /Další otázka za/ }).isDisabled());
+  await page.waitForTimeout(8500);
+  await p2.getByRole('button', { name: 'Další otázka' }).click();
+  for (let i = 0; i < 3; i++) {
+    await p2.locator('.mz-q-opt', { hasText: 'Ano' }).first().waitFor({ timeout: 5000 });
+    check(`repair ${i}/3 shows on the bar`, (await p2.locator('.repair-bar span.on').count()) === i);
+    await p2.locator('.mz-q-opt', { hasText: 'Ano' }).first().click();
+    await page.waitForTimeout(500);
+  }
+  await p2.locator('input[name=a]').waitFor({ timeout: 5000 });
+  check('three right answers fix the radar: the team answers and searches again', !(await p2.locator('body').innerText()).includes('zaseknutý'));
   await typeAnswer(p2, 'sláma');
   await p2.getByText('Stopa nalezena!').waitFor({ timeout: 5000 });
   const trio = await p2.locator('p', { hasText: 'Stopa nalezena!' }).innerText();
