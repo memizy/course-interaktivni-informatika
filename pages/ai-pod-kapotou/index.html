@@ -610,7 +610,7 @@ function rankNew(state, ui) {
     for (const w of want) {
       if (rankAsked.has(w.key)) continue;
       rankAsked.add(w.key);
-      ui.service('ai.embed', { texts: [w.q] }).then(
+      ui.service('ai.embed', { texts: [w.q.toLocaleLowerCase()] }).then(
         (res) => ui.act('ranked', { kind: w.kind, pid: w.pid, q: w.q, round: w.round, r: rankOf(Float32Array.from(res.vectors[0]), w.frame) }),
         () => rankAsked.delete(w.key),
       );
@@ -870,7 +870,7 @@ function showMap(state, ui) {
     const key = `${pid}:${l.q}`;
     if (lookAsked.has(key) || state.data.found?.[pid]?.q === l.q) continue;
     lookAsked.add(key);
-    ui.service('ai.embed', { texts: [l.q] }).then(
+    ui.service('ai.embed', { texts: [l.q.toLocaleLowerCase()] }).then(
       (res) => ui.act('found', { pid, q: l.q, idx: nearest(Float32Array.from(res.vectors[0])) }),
       () => lookAsked.delete(key),
     );

@@ -782,7 +782,8 @@ function boardWork(state, ui) {
   if (busy || !state.queue.length || radar.data !== 'ready' || state.phase !== 'hunt') return;
   busy = true;
   const batch = state.queue.slice(0, 16);
-  ui.service('ai.embed', { texts: batch.map((q) => q.text) })
+  // SigLIP was trained on lowercased text: a phone's capital first letter halved the hits.
+  ui.service('ai.embed', { texts: batch.map((q) => q.text.toLocaleLowerCase()) })
     .then((res) => batch.map((q, i) => ({ k: q.k, hits: search(Float32Array.from(res.vectors[i])) })))
     .catch(() => batch.map((q) => ({ k: q.k, hits: [], err: 1 })))
     .then((list) => ui.act('results', { list }))

@@ -26,7 +26,8 @@ const model = await SiglipTextModel.from_pretrained(SOURCE, { revision: REVISION
 
 const out = [];
 for (const q of process.argv.slice(2)) {
-  const v = Float32Array.from((await model(tokenizer(q, { padding: 'max_length', max_length: 64, truncation: true }))).pooler_output.data);
+  // SigLIP was trained on lowercased text (the App's model store lowercases too).
+  const v = Float32Array.from((await model(tokenizer(q.toLocaleLowerCase(), { padding: 'max_length', max_length: 64, truncation: true }))).pooler_output.data);
   const norm = Math.hypot(...v);
   const sims = new Float32Array(n);
   for (let r = 0; r < n; r++) {
