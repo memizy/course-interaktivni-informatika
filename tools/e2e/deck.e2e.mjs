@@ -137,12 +137,15 @@ try {
   await next(); // reread
   await next(); // chat
   const chatSay = async (text) => { await p1.locator('.chat-box input').fill(text); await p1.locator('.chat-box .send').click(); };
-  await chatSay('Jmenuju se Anna');
+  check('the chat starts with a conversation with the player name', (await p1.locator('.chat-box .msgs').innerText()).includes('jmenuju se Anna'));
   await p1.locator('.chat-box .ask').click();
   check('the chat knows the name while it is in the window', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('Jmenuješ se Anna'));
-  await chatSay(Array.from({ length: 30 }, (_, i) => `slovo${i}`).join(' '));
+  await p1.locator('.chat-box .more').click();
   await p1.locator('.chat-box .ask').click();
   check('… and forgets it when it falls out of the window', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('To nevím'));
+  await chatSay('Jmenuju se Ben');
+  await p1.locator('.chat-box .ask').click();
+  check('… and a typed message still works', (await p1.locator('.chat-box .m.bot').last().innerText()).includes('Jmenuješ se Ben'));
   await shot(page, 'deck-chat.png');
   await next(); // window
   await next(); // compact

@@ -269,8 +269,8 @@ h1, h2, h3, p { margin: 0; }
 
 <section data-slide="chat">
   <div class="kicker">Vyzkoušejte na mobilu</div>
-  <h2 class="say m">Okno na <span class="hl">25 slov</span>. Představte se – a pak pište dál.</h2>
-  <p class="big" style="color:var(--muted)">Až se zeptáte „Jak se jmenuju?“, model uvidí jen to, co je v okně.</p>
+  <h2 class="say m">Okno na <span class="hl">25 slov</span>. Zeptejte se na své jméno – a pak znovu.</h2>
+  <p class="big" style="color:var(--muted)">Konverzace je připravená a okno už je plné. Každé nové slovo vytlačí jedno staré.</p>
 </section>
 
 <section data-slide="window">
@@ -904,10 +904,21 @@ const WINDOW = 25;
 function mountChat() {
   for (const box of document.querySelectorAll('.chat-box:not([data-built])')) {
     box.dataset.built = '1';
-    box.innerHTML = `<b>Chat s oknem na ${WINDOW} slov</b><span class="muted" style="font-size:14px">Začněte „Jmenuju se …“ a pak pište dál. Přeškrtnutá slova už model nevidí.</span>
-      <div class="msgs"></div><div class="row2"><input class="field" maxlength="120" placeholder="zpráva" autocomplete="off"><button class="go send">Poslat</button></div>
-      <button class="go ask" style="background:#cfe0ff">Zeptat se: Jak se jmenuju?</button>`;
-    const msgs = [];
+    box.innerHTML = `<b>Chat s oknem na ${WINDOW} slov</b><span class="muted" style="font-size:14px">Okno je plné. Zeptejte se na jméno, pak pošlete další zprávu – a zeptejte se znovu. Přeškrtnutá slova už model nevidí.</span>
+      <div class="msgs"></div>
+      <button class="go ask" style="background:#cfe0ff">Zeptat se: Jak se jmenuju?</button>
+      <button class="go more" style="margin-top:8px;width:100%">Poslat další zprávu</button>
+      <div class="row2"><input class="field" maxlength="120" placeholder="nebo napište vlastní" autocomplete="off"><button class="go send">Poslat</button></div>`;
+    // A conversation of 24 words, ready: the window is almost full, so the next words push the name out.
+    const name = /^[\p{L}-]+/u.exec(String(uiNow?.self?.name ?? '').trim())?.[0] || 'Anna';
+    const msgs = [
+      { text: `Ahoj, jmenuju se ${name}.` },
+      { bot: true, text: 'Ahoj! S čím ti můžu pomoct?' },
+      { text: 'Jak dlouho si pamatuješ, co ti píšu?' },
+      { bot: true, text: 'Vidím jen posledních 25 slov. Starší nevidím.' },
+    ];
+    const MORE = ['Co je to token?', 'A proč neumíš spočítat písmena r v jahodě?', 'Napiš mi básničku o Ostravě.', 'Kolik slov se ti vejde do okna?'];
+    let more = 0;
     const list = box.querySelector('.msgs'), input = box.querySelector('input');
     const draw = () => {
       const words = msgs.flatMap((m) => m.text.split(/\s+/).filter(Boolean));
@@ -919,6 +930,7 @@ function mountChat() {
     };
     const send = () => { const t = input.value.trim(); if (!t) return; msgs.push({ text: t }); input.value = ''; draw(); };
     box.querySelector('.send').addEventListener('click', send);
+    box.querySelector('.more').addEventListener('click', () => { msgs.push({ text: MORE[more++ % MORE.length] }); draw(); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
     box.querySelector('.ask').addEventListener('click', () => {
       const seen = draw();
@@ -927,6 +939,7 @@ function mountChat() {
       msgs.push({ bot: true, text: name ? `Jmenuješ se ${name}.` : 'To nevím – tvoje jméno už v okně není.' });
       draw();
     });
+    draw();
   }
 }
 new MutationObserver(mountChat).observe(document.body, { childList: true, subtree: true });
