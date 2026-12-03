@@ -34,8 +34,10 @@ nearest to "pizza"), so the secret is a frame, not a word.
 4. **Model nevidí slova, ale tokeny.** – *everyone types any word; the board shows it cut into
    coloured tokens* (`ai.tokenize`, GPT-4o's tokenizer, live on the laptop). A contest: whose
    word has the most tokens; Czech against English.
-5. **Proto neumí spočítat písmena.** – *a poll: „Kolik r je ve slově strawberry?“*, then the
-   tokens of the word.
+5. **Proto neumí spočítat písmena.** – *a poll: „Kolik písmen r je v anglickém překladu slova
+   jahoda?“*, then the tokens of the word on the presenter's click. After the slide from Opus:
+   **the dice** – 1 % at every word gives 63 % over 100 words; the other way round, an "evil plan"
+   of 70 % must hold 100× in a row (illustrative numbers). "Poznej teplotu": one sentence, at 2.
 6. **Teplota = kolik náhody.** – *a slider on each phone*; each phone draws its own continuation
    of the sentence from the real probabilities; the board shows all of them – cold: the same
    boring sentence everywhere, hot: wild ones.
@@ -85,7 +87,7 @@ nearest to "pizza"), so the secret is a frame, not a word.
 
 The App cannot yet start a course's own game from the course (CONT-21 in the platform's
 backlog), so the seminar runs from the host with addresses. `G` below is
-`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@bccad55b19888122e2a6e411d27b6322c9856e33`.
+`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@24269728b943f50d084792bf98fcbfd8c6ef2261`.
 
 **Before (at home and again in the room):**
 
@@ -107,7 +109,7 @@ backlog), so the seminar runs from the host with addresses. `G` below is
 | Closing deck | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → start |
 
 The deck's link, ready to open:
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40bccad55b19888122e2a6e411d27b6322c9856e33%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40bccad55b19888122e2a6e411d27b6322c9856e33%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%4024269728b943f50d084792bf98fcbfd8c6ef2261%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%4024269728b943f50d084792bf98fcbfd8c6ef2261%2Fsets%2Fsifry%2Findex.json`
 
 **When something fails:** a phone that drops rejoins with the room's PIN (it gets its seat
 back); a frozen board – reload the host page, the saved game comes back; no frames on the
