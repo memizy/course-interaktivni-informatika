@@ -124,8 +124,12 @@ at the end.
 - **Joining**: everyone joined without trouble, except those whose eduroam did not fully work –
   they were stuck in the games and the searching.
 - **Engagement**: most answered; at least 20 marched in Knight's March. The first half (the deck)
-  made some sleepy; the team game and above all the game at the end woke them up. Noisy at first,
-  then better – for games it really works.
+  was fine for most, a few were sleepy; once the searching and the team game began the room went
+  quiet and everybody worked – even those who had lain down got up. Competition and teams work.
+  Noisy at first, then better.
+- **The bat and the ball**: the trap worked – 10 Kč and 5 Kč were long even – until the class saw
+  the live bars and drifted to 5 Kč (22 of 24 at the end). Hide a trap poll's bars until the
+  reveal (PLUG-63; in the deck meanwhile by hand).
 - **The deck**: on the single-word slides and the picture guessing it lagged a little and sometimes
   did not respond; later it was fine. Some clicked quickly through the poll options to make them
   jump.
