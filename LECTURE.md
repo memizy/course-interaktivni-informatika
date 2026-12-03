@@ -141,7 +141,9 @@ at the end.
   One teacher has no time to build a program like the game but likes that it is ready; another
   does not want ready-made history content – he wants what he teaches himself. One asked whether
   it is freely available and free. A teacher's idea for Knight's March: harder modifiers
-  (÷ 0.5, fractions…) so students practise harder maths (PLUG-62). Someone asked whether it has
-  an end.
-- **Results**: the saved games hold the class's votes, words and the game's ranking; there is no
-  export yet (APP-53).
+  (÷ 0.5, fractions…) so students practise harder maths (PLUG-62); he left the owner his e-mail.
+  Someone asked whether it has an end.
+- **Results**: the deck's saved state (29 players) is outside git, in the owner's
+  `bussiness/seminar-2026-12-03-wichterlovo/` (README: the polls, what they typed, the
+  inappropriate texts – 18 of 287 by 9 players). Operace 2007 and Knight's March ended normally
+  and were not saved; there is no export in the App yet (APP-53).
