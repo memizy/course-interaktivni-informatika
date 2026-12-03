@@ -280,8 +280,8 @@ Q = [
      'Pět pojmů z přednášky – a všechno, co model dělá, se dá popsat jimi.'),
     (1, 'pairs', 'Spojte nástroj ze hry s tím, jak hledá:', [('Radar', 'Podle významu'), ('Archiv', 'Ručně díl po dílu'), ('Ctrl+F', 'Přesná slova')],
      'Radar porovnával vektory, archiv jste procházeli sami a Ctrl+F by ve videu nenašlo nic – nejsou v něm slova.'),
-    (2, 'pairs', 'Spojte teplotu s větou, kterou model opravdu napsal po „Dnes ráno jsem si k snídani dal…“:', [('0', '1/2 čokolády.'), ('0,7', 'zmrzlinu.'), ('2', 'marc뷔))))1 .')],
-     'Při nule pokaždé stejná věta, při 0,7 rozumná a pestrá, při 2 nesmysl i s cizími znaky.'),
+    (2, 'pairs', 'Spojte teplotu s pokračováním věty „Dnes ráno jsem si k snídani dal…“, které k ní nejvíc sedí:', [('0', 'chleba s máslem a hrnek čaje.'), ('0,7', 'jogurt s ovocem a müsli.'), ('2', 'pečený čaj s pepřem a trochou zítřka.')],
+     'Při nule pokaždé ta nejpravděpodobnější věta, při 0,7 rozumná a pestrá, při 2 se z ní stává poezie – nebo nesmysl.'),
     (2, 'pairs', 'Spojte kosinovou podobnost s úhlem mezi vektory:', [('1', '0°'), ('0', '90°'), ('−1', '180°')],
      'Kosinus úhlu: 0° → 1, 90° → 0, 180° → −1.'),
 ]

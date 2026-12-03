@@ -2865,7 +2865,7 @@
   {
    "id": "01a2377b-f481-7081-8000-000000000081",
    "type": "match-pairs",
-   "question": "Spojte teplotu s větou, kterou model opravdu napsal po „Dnes ráno jsem si k snídani dal…“:",
+   "question": "Spojte teplotu s pokračováním věty „Dnes ráno jsem si k snídani dal…“, které k ní nejvíc sedí:",
    "prompts": [
     {
      "id": "p0",
@@ -2883,15 +2883,15 @@
    "matches": [
     {
      "id": "m0",
-     "text": "1/2 čokolády."
+     "text": "chleba s máslem a hrnek čaje."
     },
     {
      "id": "m1",
-     "text": "zmrzlinu."
+     "text": "jogurt s ovocem a müsli."
     },
     {
      "id": "m2",
-     "text": "marc뷔))))1 ."
+     "text": "pečený čaj s pepřem a trochou zítřka."
     }
    ],
    "pairs": {
@@ -2899,7 +2899,7 @@
     "p1": "m1",
     "p2": "m2"
    },
-   "explanation": "Při nule pokaždé stejná věta, při 0,7 rozumná a pestrá, při 2 nesmysl i s cizími znaky.",
+   "explanation": "Při nule pokaždé ta nejpravděpodobnější věta, při 0,7 rozumná a pestrá, při 2 se z ní stává poezie – nebo nesmysl.",
    "tags": [
     "obtiznost-2"
    ]

@@ -71,6 +71,20 @@ try {
   check('the title is on the board', true);
   await next(); // warmup
   await p1.getByRole('button', { name: 'Pořád' }).click();
+  await next(); // tokens
+  await page.waitForTimeout(600);
+  check('the examples are cut into tokens on the board', (await board.locator('#tok-examples .row').count()) === 3);
+  await p1.locator('input[name=w]').fill('abcdefgh');
+  await p1.locator('input[name=g]').fill('3');
+  await p1.getByRole('button', { name: 'Rozsekat' }).click();
+  await page.waitForTimeout(600);
+  check('a phone sees its word in tokens and whether its guess hit', (await p1.locator('body').innerText()).includes('3 tokenů – trefili jste se'));
+  check('the board ranks the class\'s words by tokens', (await board.locator('#tok-class').innerText()).includes('Anna'));
+  await shot(page, 'deck-2-tokens.png');
+  await next(); // strawberry
+  await p2.getByRole('button', { name: '3', exact: true }).click();
+  await page.waitForTimeout(500);
+  check('strawberry\'s tokens show after the first vote', (await board.locator('#tok-straw .toks span').count()) === 4);
   await next(); // guess
   await send(p1, 'Učí!', 'Odeslat');
   await send(p2, 'učí', 'Odeslat');
@@ -88,20 +102,8 @@ try {
   }
   await shot(page, 'deck-1-guess.png');
   await next(); // only
-  await next(); // tokens
-  await page.waitForTimeout(600);
-  check('the examples are cut into tokens on the board', (await board.locator('#tok-examples .row').count()) === 3);
-  await p1.locator('input[name=w]').fill('abcdefgh');
-  await p1.locator('input[name=g]').fill('3');
-  await p1.getByRole('button', { name: 'Rozsekat' }).click();
-  await page.waitForTimeout(600);
-  check('a phone sees its word in tokens and whether its guess hit', (await p1.locator('body').innerText()).includes('3 tokenů – trefili jste se'));
-  check('the board ranks the class\'s words by tokens', (await board.locator('#tok-class').innerText()).includes('Anna'));
-  await shot(page, 'deck-2-tokens.png');
-  await next(); // strawberry
-  await p2.getByRole('button', { name: '3' }).click();
-  await page.waitForTimeout(500);
-  check('strawberry\'s tokens show after the first vote', (await board.locator('#tok-straw .toks span').count()) === 4);
+  await next(); // opus
+  check('the slide from Opus shows its photo', await board.locator('img.opus').isVisible());
   await next(); // temperature
   if (nt) {
     await p1.getByRole('button', { name: '🧊 0' }).click();
