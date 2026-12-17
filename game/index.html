@@ -104,8 +104,9 @@ button:disabled { color: inherit; opacity: .45; }
 .board .person div { padding: .8vw 1vw; font-size: 1.6vw; }
 .board .person b { display: block; font-size: 2vw; color: #fff; }
 .board .scene { width: 100%; border-radius: 1.2vw; aspect-ratio: 4 / 3; object-fit: cover; background: #000; }
-.board .countries-b { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; }
-.board .countries-b > div { background: #172230; border-radius: 1vw; padding: .8vw 1vw; font-size: 1.6vw; min-height: 6vw; }
+.board .countries-b { display: grid; grid-template-columns: repeat(7, 1fr); gap: .8vw; }
+.board .countries-b > div { background: #172230; border-radius: 1vw; padding: .6vw .8vw; font-size: 1.4vw; min-height: 5vw; }
+.board .no-img { margin: .6vw 0 0; padding: .5vw 1vw; border-radius: .8vw; background: #3a2a12; color: #ffd28a; font-size: 1.3vw; }
 .board .countries-b .names { font-size: 1.2vw; color: #9fb0c2; }
 .board .nav { display: flex; gap: 1vw; justify-content: flex-end; }
 .board .nav button { font-size: 1.6vw; padding: .8vw 1.6vw; border-radius: .8vw; border: 0; background: var(--accent); color: #111; font-weight: 800; cursor: pointer; }
@@ -676,6 +677,10 @@ defineGame({
       state.queue.push({ k: state.seq, pid, text });
       state.results[pid] = { q: text, k: state.seq, hits: null };
     },
+    device(state, p, ctx) {
+      if (!ctx.playerId) return;
+      (state.dev ??= {})[ctx.playerId] = { webp: !!p?.webp, why: String(p?.why ?? '').slice(0, 40) };
+    },
     results(state, p, ctx) {
       if (!ctx.fromHost || !Array.isArray(p?.list)) return;
       for (const r of p.list) {
@@ -805,6 +810,7 @@ defineGame({
   },
 
   afterRender(state, ui) {
+    if (ui.view !== 'board') checkImages(ui);
     if (ui.view === 'board') {
       document.onkeydown = (e) => {
         if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); ui.act('next'); }
@@ -888,6 +894,11 @@ function radarLine(ui) {
   return radar.data === 'ready' ? 'Radar připraven ✓' : 'Radar: načítám záběry…';
 }
 
+/** The phones that cannot show the frames (checkImages), for the teacher. */
+function noImages(state, players, ui) {
+  const list = Object.entries(state.dev ?? {}).filter(([, d]) => !d.webp).map(([pid, d]) => `${players.find((pl) => pl.id === pid)?.name ?? '?'} (${d.why})`);
+  return list.length ? ui.html`<p class="no-img" data-no-img-board>⚠ Záběry neuvidí: ${list.join(', ')} – ať hledají s parťákem.</p>` : '';
+}
 function renderBoard(state, ui) {
   const players = ui.players;
   if (state.phase === 'join') {
@@ -899,6 +910,7 @@ function renderBoard(state, ui) {
         const m = members(state, players, c.id);
         return ui.html`<div>${flag(ui, c.id, 40)} <b>${c.name}</b><div class="names">${m.map((pid) => players.find((pl) => pl.id === pid)?.name).join(', ')}</div></div>`;
       })}</div>
+      ${noImages(state, players, ui)}
       <div class="row between"><p class="qr-note">${radarLine(ui)}</p>${navButtons(ui)}</div>
     </div>`;
   }
@@ -1035,10 +1047,32 @@ function countryPicker(state, ui) {
 
 function header(state, ui, c) {
   const t = state.teams[c];
-  const n = members(state, ui.players, c).length;
   return ui.html`<div class="row between"><span class="pill">${flag(ui, c, 26)} ${COUNTRY[c].name}</span>
     <span class="pill">🔑 ${fmt(t?.clues ?? 0)}</span>
-    ${state.phase === 'hunt' ? ui.html`<span class="pill">⏱ ${mmss(roundLeft(state, ui))}</span>` : ''}</div>`;
+    ${state.phase === 'hunt' ? ui.html`<span class="pill">⏱ ${mmss(roundLeft(state, ui))}</span>` : ''}</div>
+    ${IMG && !IMG.webp ? ui.html`<div class="card lock" data-no-img><b>⚠️ Tenhle telefon neumí zobrazit záběry</b> (${IMG.why}). Hledejte a prohlížejte na mobilu parťáka – odpovídat můžete z obou.</div>` : ''}`;
+}
+
+// Can this device show the frames (WebP)? At the seminar of 2026-12-03 one iPhone showed none;
+// Safari's engine decodes them (tools/e2e/game.e2e.mjs --webkit), so the likely reasons are an
+// old iOS (WebP since iOS 14), Lockdown Mode or a content blocker. The phone finds out once, tells
+// its player and the board (the teacher can seat them with someone), and says why if it can.
+let IMG = null, imgChecking = false;
+function checkImages(ui) {
+  if (imgChecking || !ui.self) return;
+  imgChecking = true;
+  const img = new Image();
+  const done = (webp) => {
+    const ios = /(iPhone|iPad|iPod).* OS (\d+)_/.exec(navigator.userAgent);
+    const why = webp ? '' : ios && Number(ios[2]) < 14 ? `starý iOS ${ios[2]}` : typeof WebAssembly === 'undefined' ? 'zapnutý Režim blokování' : 'blokátor obsahu nebo síť';
+    IMG = { webp, why };
+    ui.act('device', IMG);
+    ui.redrawIn(0);
+  };
+  img.onload = () => done(img.width > 0);
+  img.onerror = () => done(false);
+  // a 1×1 lossy WebP, the kind the frames are
+  img.src = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA';
 }
 
 function taskCard(state, ui, c) {
@@ -1108,7 +1142,7 @@ function radarTab(state, ui, c) {
       ${mine.z === null || mine.z === undefined ? '' : ui.html`<p class=${`sure ${mine.z < SURE_Z ? 'low' : mine.z < 4.5 ? 'mid' : 'high'}`} data-sure>📡 Jistota radaru: <b>${mine.z < SURE_Z ? 'nízká' : mine.z < 4.5 ? 'střední' : 'vysoká'}</b>${mine.z < SURE_Z ? ' – zkuste jiná slova nebo anglicky.' : ''}</p>`}
       <div class="grid hits">${mine.hits.map(([e, s], i) => {
       const ep = FRAMES?.episodes[e];
-      return ep ? ui.html`<button class="thumb" data-local="open" data-payload=${{ e, s }}><img src="${frameUrl(ep.id, s)}" alt="" decoding="async" width="320" height="240"><span>${i + 1}. · díl ${ep.id} · ${time(s)}</span></button>` : '';
+      return ep ? ui.html`<button class="thumb" data-local="open" data-payload=${{ e, s }}><img src="${frameUrl(ep.id, s)}" alt=${`díl ${ep.id}, ${time(s)}`} decoding="async" width="320" height="240"><span>${i + 1}. · díl ${ep.id} · ${time(s)}</span></button>` : '';
     })}</div>` : ''}
   </div>`;
 }

@@ -5,9 +5,9 @@
 // without the radar and the archive, the final ranking.
 //
 // Run: `cd tools && node e2e/game.e2e.mjs [--shots <dir>]` (Microsoft Edge must be installed).
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +35,12 @@ const q = new Int8Array(rows.length * DIM);
 rows.forEach((_, r) => (q[r * DIM + r] = 127));
 const emb = { start: 0, rows: rows.length, dim: DIM, scales: Buffer.from(new Float32Array(rows.length).fill(1 / 127).buffer).toString('base64'), data: Buffer.from(q.buffer).toString('base64') };
 
-const browser = await chromium.launch({ channel: 'msedge' });
+// --webkit: Safari's engine (an iPhone at the seminar of 2026-12-03 showed no frames at all).
+const WEBKIT = args.includes('--webkit');
+const browser = WEBKIT ? await webkit.launch() : await chromium.launch({ channel: 'msedge' });
+// Real WebP frames from the course, with the headers gh.memizy.com sends (image/webp, CORS,
+// Cross-Origin-Resource-Policy, nosniff), so the test sees what a phone decodes.
+const frameFile = (ep) => { const dir = resolve(here, '../../game/frames', ep); return join(dir, readdirSync(dir).sort()[0]); };
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` – ${detail}` : ''}`); };
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, name) }); };
@@ -48,9 +53,16 @@ await context.route('https://gh.memizy.com/**', (r) => {
   const cors = { 'access-control-allow-origin': '*' };
   if (url.endsWith('/data/frames.json')) return r.fulfill({ json: frames, headers: cors });
   if (url.endsWith('/data/emb-0.json')) return r.fulfill({ json: emb, headers: cors });
+  const m = /\/frames\/([^/]+)\/\d+\.webp$/.exec(url);
+  if (m) return r.fulfill({ body: readFileSync(frameFile(m[1])), contentType: 'image/webp', headers: { ...cors, 'cross-origin-resource-policy': 'cross-origin', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=31536000, immutable' } });
   return r.fulfill({ status: 204, body: '', headers: cors });
 });
 
+// --no-webp: phones that cannot decode WebP (an old iOS, Lockdown Mode): the probe image fails.
+if (args.includes('--no-webp')) await context.addInitScript(() => {
+  const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { ...desc, set(v) { desc.set.call(this, String(v).startsWith('data:image/webp') ? 'data:image/png;base64,AAAA' : v); } });
+});
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -72,7 +84,13 @@ try {
   check('a country takes two at most: a third phone sees it full', await p3.getByRole('button', { name: /Česko/ }).isDisabled() && (await p3.getByRole('button', { name: /Česko/ }).innerText()).includes('plno'));
   for (const p of [p3, p4]) await p.getByRole('button', { name: /Francie/ }).click();
   await p1.getByText('Jste Česko.').waitFor({ timeout: 5000 });
-  check('a phone shows its country after the pick', await p4.getByText('Jste Francie.').isVisible());
+  check('a phone shows its country after the pick', await p4.getByText('Jste Francie.').waitFor({ timeout: 8000 }).then(() => true, () => false));
+  if (args.includes('--no-webp')) {
+    await p1.locator('[data-no-img]').waitFor({ timeout: 8000 });
+    check('a phone that cannot show WebP tells its player to search with the partner', (await p1.locator('[data-no-img]').innerText()).includes('parťáka'));
+    check('… and the board names it for the teacher', (await board.locator('[data-no-img-board]').innerText()).includes('Anna'));
+    await shot(page, '0-no-webp.png');
+  } else check('a phone that shows WebP gets no warning', (await p1.locator('[data-no-img]').count()) === 0 && (await board.locator('[data-no-img-board]').count()) === 0);
   check('the board lists who joined which country', (await board.locator('.countries-b').innerText()).includes('Anna, Ben') && (await board.locator('.countries-b').innerText()).includes('Cyril, Dana'));
   await board.getByText('Radar připraven').waitFor({ timeout: 10000 });
   check('the board loads the radar (model status, vectors)', true);
@@ -97,6 +115,9 @@ try {
   await p1.getByRole('button', { name: 'Hledat' }).click();
   await p1.locator('.thumb').first().waitFor({ timeout: 10000 });
   const first = await p1.locator('.thumb span').first().innerText();
+  const decoded = async (p) => { await page.waitForTimeout(1500); return p.locator('.thumb img').evaluateAll((imgs) => imgs.map((i) => i.complete && i.naturalWidth > 0)); };
+  const radarImgs = await decoded(p1);
+  check(`the radar's frames are decoded on the phone${WEBKIT ? ' (WebKit)' : ''}`, radarImgs.length > 0 && radarImgs.every(Boolean), radarImgs.join(','));
   check('the game sends the radar the text in lowercase', (await page.evaluate(() => window.embedTexts)).every((t) => t === t.toLocaleLowerCase()));
   check('the radar says how sure it is', (await p1.locator('[data-sure]').count()) === 1, await p1.locator('[data-sure]').count());
   check('the radar finds the frame the text means', first.includes('díl 02') && first.includes('0:02'), first);
@@ -136,7 +157,9 @@ try {
   await p2.getByRole('button', { name: 'Další otázka' }).click();
   for (let i = 0; i < 3; i++) {
     await p2.locator('.mz-q-opt', { hasText: 'Ano' }).first().waitFor({ timeout: 5000 });
-    check(`repair ${i}/3 shows on the bar`, (await p2.locator('.repair-bar span.on').count()) === i);
+    let on = -1;
+    for (let t = 0; t < 25 && on !== i; t++) { on = await p2.locator('.repair-bar span.on').count(); if (on !== i) await page.waitForTimeout(200); }
+    check(`repair ${i}/3 shows on the bar`, on === i, String(on));
     await p2.locator('.mz-q-opt', { hasText: 'Ano' }).first().click();
     await page.waitForTimeout(500);
   }
@@ -159,6 +182,8 @@ try {
   await p1.getByRole('button', { name: /Archiv/ }).click();
   await p1.getByRole('button', { name: /Díl 02/ }).click();
   check('the archive lists the episodes, an episode shows its frames in order', (await p1.locator('.thumb span').allInnerTexts()).join(',') === '0:00,0:02');
+  const archiveImgs = await decoded(p1);
+  check(`the archive's frames are decoded on the phone${WEBKIT ? ' (WebKit)' : ''}`, archiveImgs.length > 0 && archiveImgs.every(Boolean), archiveImgs.join(','));
   await shot(page, '5-archive.png');
   await board.getByRole('button', { name: '⏱ Posledních 30 s' }).click();
   await page.waitForTimeout(300);
