@@ -37,9 +37,15 @@ const nt = JSON.parse(/<script type="application\/json" id="next-token">([\s\S]*
 const browser = await chromium.launch({ channel: 'msedge' });
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` – ${detail}` : ''}`); };
-const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, name) }); };
+// --projector: the board at 1920×1080 and the screenshots of the board alone (what the class sees).
+const PROJECTOR = args.includes('--projector');
+const shot = async (page, name) => {
+  if (!shots) return;
+  const clip = PROJECTOR ? await page.locator('#dev-board').boundingBox() : null;
+  await page.screenshot({ path: join(shots, name), ...(clip ? { clip } : {}) });
+};
 
-const context = await browser.newContext({ viewport: { width: 2440, height: 1120 } });
+const context = await browser.newContext({ viewport: PROJECTOR ? { width: 1920 + 3 * 390 + 40, height: 1080 } : { width: 2440, height: 1120 } });
 await context.route('https://cdn.jsdelivr.net/npm/@memizy/**', (r) => r.fulfill({ body: sdk, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
 // The game's data for the secret frame and the radar test: the secret (51 3:22) is e0, the three
 // radar targets e1…e3. The stand-in ai.embed gives e3 for a text with "auto", e0 otherwise.
@@ -61,7 +67,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|204/.test(m.text())) errors.push(m.text().slice(0, 300)); });
 await page.goto('https://host.test/');
 const players = [{ id: 'p1', name: 'Anna' }, { id: 'p2', name: 'Ben' }, { id: 'p3', name: 'Cyril' }];
-await page.evaluate(([h, o]) => window.runGame(h, o), [html, { players, settings: {}, noSet: true }]);
+await page.evaluate(([h, o]) => window.runGame(h, o), [html, { players, settings: {}, noSet: true, ...(PROJECTOR ? { boardWidth: 1920, phoneWidth: 390 } : {}) }]);
 const frame = (address) => page.frameLocator(`#dev-${address} iframe`);
 const board = frame('board');
 const [p1, p2, p3] = ['p1', 'p2', 'p3'].map(frame);
@@ -76,6 +82,7 @@ try {
     const seen = [];
     for (let i = 0; i < 40; i++) {
       seen.push(await board.locator('section[data-slide]:visible').first().getAttribute('data-slide'));
+      await shot(page, `short-${String(seen.length).padStart(2, '0')}-${seen.at(-1)}.png`);
       if (seen.at(-1) === 'game') break;
       await next();
     }

@@ -1138,7 +1138,7 @@ function radarTab(state, ui, c) {
     <p class="muted" style="margin:6px 0 0;font-size:13px">Tip: radar rozumí nejlíp anglicky.</p>
     ${pending ? ui.html`<p class="muted">📡 Radar zpracovává „${mine.q}“…${state.queuePos > 0 ? ` před vámi ${state.queuePos}` : ''}</p>` : ''}
     ${mine?.err ? ui.html`<p class="muted">Radar teď neodpověděl. Zkuste to znovu, nebo použijte archiv.</p>` : ''}
-    ${mine?.hits?.length ? ui.html`<p class="muted" style="margin:8px 0">Nejblíž k „${mine.q}“ (${mine.hits.length} záběrů, posuňte dolů):</p>
+    ${mine?.hits?.length ? ui.html`<p class="muted" style="margin:8px 0">Nejblíž k „${mine.q}“ ${mine.hits.length > 4 ? `(${mine.hits.length} záběrů, posuňte dolů)` : ""}:</p>
       ${mine.z === null || mine.z === undefined ? '' : ui.html`<p class=${`sure ${mine.z < SURE_Z ? 'low' : mine.z < 4.5 ? 'mid' : 'high'}`} data-sure>📡 Jistota radaru: <b>${mine.z < SURE_Z ? 'nízká' : mine.z < 4.5 ? 'střední' : 'vysoká'}</b>${mine.z < SURE_Z ? ' – zkuste jiná slova nebo anglicky.' : ''}</p>`}
       <div class="grid hits">${mine.hits.map(([e, s], i) => {
       const ep = FRAMES?.episodes[e];
