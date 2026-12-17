@@ -28,7 +28,9 @@ const sdk = readFileSync(join(dirname(require.resolve('@memizy/plugin-sdk')), 'b
 const testMap = { model: 'test', dim: 8, frames: [['01', 0, 0.1, 0.1], ['01', 2, 0.9, 0.1], ['02', 0, 0.1, 0.9], ['02', 2, 0.9, 0.9]],
   scales: Buffer.from(new Float32Array(4).fill(1 / 127).buffer).toString('base64'),
   data: Buffer.from(Int8Array.from({ length: 32 }, (_, i) => (i % 8 === Math.floor(i / 8) ? 127 : 0)).buffer).toString('base64') };
-const html = readFileSync(resolve(here, '../../pages/ai-pod-kapotou/index.html'), 'utf8')
+// --short: the short deck (pages/ai-pod-kapotou-kratka) – every slide once, none of the long-only ones.
+const SHORT = args.includes('--short');
+const html = readFileSync(resolve(here, SHORT ? '../../pages/ai-pod-kapotou-kratka/index.html' : '../../pages/ai-pod-kapotou/index.html'), 'utf8')
   .replace(/(<script type="application\/json" id="frame-map">)[\s\S]*?(<\/script>)/, (_, a, b) => a + JSON.stringify(testMap) + b);
 const nt = JSON.parse(/<script type="application\/json" id="next-token">([\s\S]*?)<\/script>/.exec(html)[1]);
 
@@ -69,6 +71,21 @@ const send = async (p, text, button) => { await p.locator('input[name=w]').fill(
 try {
   await board.getByText('kapotou').first().waitFor({ timeout: 20000 });
   check('the title is on the board', true);
+  if (SHORT) {
+    const LONG_ONLY = ['reread', 'summary', 'secret', 'radar2', 'radar3'];
+    const seen = [];
+    for (let i = 0; i < 40; i++) {
+      seen.push(await board.locator('section[data-slide]:visible').first().getAttribute('data-slide'));
+      if (seen.at(-1) === 'game') break;
+      await next();
+    }
+    check('the short deck has 26 slides', (await board.locator('.mz-pres-dot').count()) === 26, String(await board.locator('.mz-pres-dot').count()));
+    check('… none of the long-only ones', !seen.some((id) => LONG_ONLY.includes(id)), seen.join(','));
+    check('… and no strawberry', !seen.includes('strawberry'));
+    check('… it ends with the game', seen.at(-1) === 'game', seen.at(-1));
+    check('no errors on any slide', errors.length === 0, errors.join(' | ').slice(0, 600));
+    throw null;
+  }
   await next(); // warmup
   await p1.getByRole('button', { name: 'Pořád' }).click();
   await next(); // tokens
@@ -81,13 +98,6 @@ try {
   check('a phone sees its word in tokens and whether its guess hit', (await p1.locator('body').innerText()).includes('3 tokenů – trefili jste se'));
   check('the board ranks the class\'s words by tokens', (await board.locator('#tok-class').innerText()).includes('Anna'));
   await shot(page, 'deck-2-tokens.png');
-  await next(); // strawberry
-  await p2.getByRole('button', { name: '3', exact: true }).click();
-  await page.waitForTimeout(500);
-  check('strawberry\'s tokens stay hidden after a vote', (await board.locator('#tok-straw .toks span').count()) === 0);
-  await board.getByRole('button', { name: 'Ukázat, co vidí model' }).click();
-  await page.waitForTimeout(400);
-  check('… and show when the presenter asks', (await board.locator('#tok-straw .toks span').count()) === 4);
   await next(); // guess
   await send(p1, 'Učí!', 'Odeslat');
   await send(p2, 'učí', 'Odeslat');
@@ -134,6 +144,13 @@ try {
     check('… and the temperature after the vote', (await board.locator('.tg-answer[data-tg="0"]').innerText()) === 'Teplota 2');
   }
   await next(); // memory
+  await p1.getByRole('button', { name: 'Ano, vždycky' }).click();
+  await page.waitForTimeout(400);
+  check('a poll with a right answer hides its bars until the reveal', await board.locator('[data-veil="memory"]').evaluate((el) => el.classList.contains('veiled')));
+  await shot(page, 'deck-veiled.png');
+  await board.getByRole('button', { name: 'Ukázat výsledky' }).first().click();
+  await page.waitForTimeout(400);
+  check('… and shows them when the presenter asks', !(await board.locator('[data-veil="memory"]').evaluate((el) => el.classList.contains('veiled'))));
   await next(); // reread
   await next(); // chat
   const chatSay = async (text) => { await p1.locator('.chat-box input').fill(text); await p1.locator('.chat-box .send').click(); };
@@ -201,6 +218,11 @@ try {
   const hit = await board.locator('#map img[src$="frames/02/0002.webp"]').getAttribute('class');
   check('the text of a phone marks its nearest frame on the map', (hit ?? '').includes('hit') && (await board.locator('#map .tag').innerText()) === 'červené auto', hit ?? '');
   check('the phone sees its nearest frames', (await p1.locator('.hits img').count()) === 3);
+  await p2.locator('input[name=q]').fill('kurva auto');
+  await p2.getByRole('button', { name: 'Hledat' }).click();
+  await page.waitForTimeout(800);
+  const tags = await board.locator('#map .tag').allInnerTexts();
+  check('a vulgar word a phone typed is masked on the board', tags.includes('k•••• auto') && !tags.join(' ').includes('kurva'), tags.join(' | '));
   await shot(page, 'deck-6-map.png');
   await next(); // secret
   await p2.locator('input[name=q]').fill('loď na moři');
@@ -232,8 +254,11 @@ try {
   check('the deck ends with the title of the game', await board.getByText('Operace 2007').isVisible());
   check('no errors on any slide', errors.length === 0, errors.join(' | ').slice(0, 600));
 } catch (error) {
+  if (error === null) error = undefined;
+  if (error) {
   check('the test ran to the end', false, error.message.split('\n')[0]);
   await shot(page, 'deck-failure.png');
+  }
 } finally {
   await browser.close();
 }

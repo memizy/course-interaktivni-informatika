@@ -144,6 +144,13 @@ h1, h2, h3, p { margin: 0; }
 .phone-card .row.opts3 button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; }
 .phone-card .row.opts3 .emo { font-size: 34px; } .phone-card .row.opts3 small { font-size: 12px; font-weight: 600; }
 
+/* the short deck: the long-only slides are not part of it */
+.short section[data-long] { display: none !important; }
+
+/* a poll with a right answer: the bars hidden until the reveal, the number of votes shown */
+.veiled .mz-pres-barfill { width: 0 !important; }
+.veiled .mz-pres-row > b { visibility: hidden; }
+
 /* polls: large on the board */
 [data-poll] .mz-pres-res { width: 100%; font-size: clamp(16px, 2.4vw, 46px); gap: .32em; }
 [data-poll] .mz-pres-row { grid-template-columns: minmax(0, 1fr) 2.4em; gap: .5em; }
@@ -196,11 +203,6 @@ h1, h2, h3, p { margin: 0; }
     <div class="toklist" id="tok-examples"></div>
     <div><p class="lab">Vaše slova – nejvíc tokenů</p><div class="toklist" id="tok-class"></div></div>
   </div>
-</section>
-
-<section data-slide="strawberry">
-  <h2 class="say m">Kolik písmen <span class="hl">r</span> je v anglickém překladu slova jahoda?</h2>
-  <div class="cols"><div data-poll="strawberry"></div><div><div class="toklist" id="tok-straw"></div><button class="btn-b" id="straw-show" type="button">Ukázat, co vidí model</button></div></div>
 </section>
 
 <section data-slide="guess">
@@ -259,14 +261,14 @@ h1, h2, h3, p { margin: 0; }
 <section data-slide="tguess1">
   <div class="kicker">Poznej teplotu</div>
   <h2 class="say m tg-text" data-tg="0"></h2>
-  <div class="cols"><div data-poll="tg0"></div><div><p class="say hl tg-answer" data-tg="0"></p><button class="btn-b tg-show" type="button" data-tg="0">Ukázat teplotu</button></div></div>
+  <div class="cols"><div data-poll="tg0" data-veil="tg0"></div><div><p class="say hl tg-answer" data-tg="0"></p><button class="btn-b tg-show" type="button" data-tg="0">Ukázat teplotu</button></div></div>
 </section>
 <section data-slide="memory">
   <h2 class="say m">Pamatuje si AI, co jste jí psali včera?</h2>
-  <div data-poll="memory"></div>
+  <div class="cols"><div data-poll="memory" data-veil="memory"></div><div><button class="btn-b" type="button" data-open="memory">Ukázat výsledky</button></div></div>
 </section>
 
-<section data-slide="reread">
+<section data-slide="reread" data-long>
   <h2 class="say m">Model si nic nepamatuje. <span class="hl">Pokaždé čte všechno znovu.</span></h2>
   <div class="chat">
     <div class="m read" style="animation-delay:.2s">Ahoj, jmenuju se Petr.</div>
@@ -287,7 +289,7 @@ h1, h2, h3, p { margin: 0; }
     <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     <div class="win"></div>
   </div>
-  <p class="big" style="color:var(--muted)">200 000 tokenů ≈ 300 stran. Co je za okrajem, pro model neexistuje.</p>
+  <p class="big" style="color:var(--muted)">Při každé odpovědi čte model celé okno znovu. 200 000 tokenů ≈ 300 stran – co je za okrajem, pro model neexistuje.</p>
 </section>
 
 <section data-slide="compact">
@@ -307,7 +309,7 @@ h1, h2, h3, p { margin: 0; }
   <div class="facts"></div>
 </section>
 
-<section data-slide="summary">
+<section data-slide="summary" data-long>
   <div class="kicker">Shrňte do 15 tokenů</div>
   <p class="para" id="para"></p>
   <div class="summs" id="summs"></div>
@@ -317,7 +319,7 @@ h1, h2, h3, p { margin: 0; }
 
 <section data-slide="think">
   <h2 class="say m">Pálka a míček stojí 110 Kč. Pálka je o 100 Kč dražší. Kolik stojí míček?</h2>
-  <div data-poll="ball"></div>
+  <div class="cols"><div data-poll="ball" data-veil="ball"></div><div><button class="btn-b" type="button" data-open="ball">Ukázat výsledky</button></div></div>
 </section>
 
 <section data-slide="paper">
@@ -371,7 +373,7 @@ h1, h2, h3, p { margin: 0; }
   <p class="lab" id="map-note"></p>
 </section>
 
-<section data-slide="secret">
+<section data-slide="secret" data-long>
   <div class="kicker">Uhodněte tajný snímek</div>
   <div class="cols">
     <div><div class="secret" id="secret"><img id="secret-img" alt=""><span>?</span></div><button class="btn-b" id="secret-open" type="button" style="margin-top:1vw">Odkrýt</button></div>
@@ -383,11 +385,11 @@ h1, h2, h3, p { margin: 0; }
   <div class="kicker">Zkouška radaru · 1 / 3</div>
   <div class="cols"><img class="target" data-round="0" alt=""><div><p class="lab">Popište snímek tak, aby ho radar našel mezi všemi snímky seriálu.</p><div class="hot" data-best="0"></div></div></div>
 </section>
-<section data-slide="radar2">
+<section data-slide="radar2" data-long>
   <div class="kicker">Zkouška radaru · 2 / 3</div>
   <div class="cols"><img class="target" data-round="1" alt=""><div><p class="lab">Těžší: v seriálu je podobných scén víc.</p><div class="hot" data-best="1"></div></div></div>
 </section>
-<section data-slide="radar3">
+<section data-slide="radar3" data-long>
   <div class="kicker">Zkouška radaru · 3 / 3</div>
   <div class="cols"><img class="target" data-round="2" alt=""><div><p class="lab">Nejtěžší: hotelových pokojů je v seriálu spousta.</p><div class="hot" data-best="2"></div></div></div>
 </section>
@@ -449,6 +451,32 @@ const TEMP_LABEL = { 0: '🧊 0', 0.7: '0,7', 1.2: '1,2', 2: '🔥 2' };
 const EXAMPLES = ['Kočka sedí na rohožce', 'The cat sat on the mat', 'nejneobhospodařovávatelnějšími'];
 const FACTS = ['Jmenuju se Petr.', 'Mám alergii na ořechy.', 'V pátek jedeme do Prahy.', 'Vlak jede v 7:12.', 'Sestra se jmenuje Ema.', 'Chci vidět Matfyz.', 'Spíme u babičky na Žižkově.', 'Platím kartou.'];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// CLEAN-BEGIN – the same block in pages/ai-pod-kapotou/index.html and game/index.html
+// (tools/clean_test.mjs checks the copies). What players type is shown on the board: a word that
+// is vulgar, sexual or a slur (Czech and English) is masked there ("k••••"), the rest stays. Words
+// are compared without diacritics, case, doubled letters and digits used as letters ("k0kot").
+const CLEAN_RULES = [
+  /^kurv/, /^kurev/, /^pic(a|e|i|o|u|us|usi|ovin|ovat|ovy|ovi)$/, /^pic(us|ovin)/, /^kokot/, /^curak/, /^cural/,
+  /^prdel/, /^prcat/, /^prcal/, /^hovn/, /^(po|za|vy|na|o)?sr(at|al|ala|ali|ani|acka|acky|acek|ac|ou|aci)$/, /^sracka/,
+  /^z?mrd/, /^(vy|za|o|na|po|u)?jeb/, /^suk(at|al|ala|ej|a)$/, /^kund/, /^buzn/, /^buzer/, /^teplous/, /^teplej$/,
+  /^negr/, /^nigg/, /^nigr/, /^cigos/, /^slapk/, /^devk/, /^predkoz/, /^penis/, /^vagin/,
+  /^fuck/, /^fck/, /^shit/, /^bitch/, /^dicks?$/, /^cock/, /^puss(y|ies)$/, /^cunt/, /^whore/, /^slut/, /^sex/,
+  /^porn/, /^anal$/, /^anus$/, /^fag/, /^retard/, /^nazi/, /^hitler/, /^rap(e|ed|ist)$/, /^cum$/, /^boobs?$/,
+  /^tits?$/, /^dildo/, /^horny$/, /^nudes?$/, /^naked$/, /^milf/, /^hentai/, /^onlyfans/,
+];
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
+function cleanWord(w) {
+  const n = w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[013457@$!]/g, (c) => LEET[c]);
+  const once = n.replace(/(.)\1+/g, '$1'); // "kuuurva" – but compare the word as it is too ("pussy" is not "pusy")
+  return CLEAN_RULES.some((r) => r.test(n) || r.test(once));
+}
+/** The text with every vulgar word masked (first letter, then dots). */
+function cleanText(text) {
+  return String(text ?? '').replace(/[\p{L}\p{N}@$!]+/gu, (w) => (cleanWord(w) ? w[0] + '•'.repeat(Math.max(2, w.length - 1)) : w));
+}
+// CLEAN-END
+/** A player's text for the board: vulgar words masked, then escaped. */
+const said = (t) => esc(cleanText(t));
 const norm = (w) => String(w ?? '').trim().toLocaleLowerCase('cs').replace(/[.,!?;:"„“]/g, '').split(/\s+/)[0]?.slice(0, 30) ?? '';
 
 // The game's frames and vectors (the board loads them for the radar test and the secret frame).
@@ -597,7 +625,7 @@ const tokHtml = (pieces) => `<span class="toks">${pieces.map(([t]) => `<span>${e
 function showGuess(state) {
   const counts = {};
   for (const w of Object.values(state.data.words ?? {})) if (w) counts[w] = (counts[w] ?? 0) + 1;
-  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([w, v]) => ({ w, v }));
+  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([w, v]) => ({ w: cleanText(w), v }));
   const cls = document.getElementById('class-bars');
   if (list.length) bars(cls, list);
   const model = document.getElementById('model-bars');
@@ -619,11 +647,8 @@ function showTokens(state) {
   const mine = Object.entries(state.data.tokp ?? {}).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
   const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
   const tips = state.data.tokw ?? {};
-  document.getElementById('tok-class').innerHTML = mine.length ? mine.map(([pid, x]) => `<div class="row"><span class="n num">${x.n}</span>${tokHtml(x.pieces)}<span class="who">${esc(names[pid] ?? '')}${tips[pid]?.g ? ` · tip ${tips[pid].g} ${Number(tips[pid].g) === x.n ? '✓' : '✗'}` : ''}</span></div>`).join('') : '<p class="lab">Pište na mobilu…</p>';
-  const s = ex.strawberry;
-  document.getElementById('tok-straw').innerHTML = s && state.data.straw ? `<p class="lab">Model vidí:</p>${tokHtml(s.pieces)}` : '';
+  document.getElementById('tok-class').innerHTML = mine.length ? mine.map(([pid, x]) => `<div class="row"><span class="n num">${x.n}</span>${cleanText(x.w) === x.w ? tokHtml(x.pieces) : `<span class="toks"><span>${esc(cleanText(x.w))}</span></span>`}<span class="who">${esc(names[pid] ?? '')}${tips[pid]?.g ? ` · tip ${tips[pid].g} ${Number(tips[pid].g) === x.n ? '✓' : '✗'}` : ''}</span></div>`).join('') : '<p class="lab">Pište na mobilu…</p>';
 }
-function showStraw(state) { document.getElementById('straw-show').hidden = !!state.data.straw; }
 function showTemps(state) {
   document.getElementById('temp-start').textContent = TEMP ? `„${TEMP.start} …“` : '';
   const by = Object.fromEntries(TEMPS.map((t) => [t, []]));
@@ -638,6 +663,15 @@ function showFacts(state) {
   for (const el of document.querySelectorAll('.facts')) el.innerHTML = html;
 }
 
+// Polls with a right answer: the bars stay hidden (only the number of votes shows) until the
+// presenter reveals them – at the seminar of 2026-12-03 the bat-and-ball trap worked until the
+// class saw the live bars and drifted to the majority.
+const VEILED = ['memory', 'ball', 'tg0'];
+const pollOpen = (state, poll) => !!state.data.open?.[poll] || (poll === 'tg0' && !!state.data.tg?.[0]);
+function showVeils(state) {
+  for (const el of document.querySelectorAll('[data-veil]')) el.classList.toggle('veiled', !pollOpen(state, el.dataset.veil));
+  for (const b of document.querySelectorAll('[data-open]')) b.hidden = pollOpen(state, b.dataset.open);
+}
 function showTg(state) {
   for (const el of document.querySelectorAll('.tg-text')) el.textContent = TG[el.dataset.tg] ? `„${TEMP.start}${TG[el.dataset.tg].text}“` : '';
   for (const el of document.querySelectorAll('.tg-answer')) { const i = el.dataset.tg; el.textContent = state.data.tg?.[i] && TG[i] ? `Teplota ${TG[i].t.replace('.', ',')}` : ''; }
@@ -654,7 +688,7 @@ function showSummary(state) {
   document.getElementById('summs').innerHTML = Object.entries(state.data.summTok ?? {}).slice(-10).map(([pid, x]) => {
     const over = x.n > SUMM_MAX;
     const cls = over ? 'over' : asked ? (PARA_KEY.test(plain(x.t)) ? 'knows' : 'lost') : '';
-    return `<p class="${cls}">${esc(x.t)} <b>${x.n} tok.</b>${over ? ' – nevejde se' : ''} <span style="color:var(--faint)">· ${esc(names[pid] ?? '')}</span></p>`;
+    return `<p class="${cls}">${said(x.t)} <b>${x.n} tok.</b>${over ? ' – nevejde se' : ''} <span style="color:var(--faint)">· ${esc(names[pid] ?? '')}</span></p>`;
   }).join('');
 }
 function showSecret(state) {
@@ -666,7 +700,7 @@ function showSecret(state) {
   const names = Object.fromEntries((uiNow?.players ?? []).map((p) => [p.id, p.name]));
   const all = Object.entries(state.data.sg ?? {}).flatMap(([pid, list]) => list.filter((g) => g.r).map((g) => ({ ...g, who: names[pid] ?? '' })));
   all.sort((a, b) => a.r - b.r);
-  document.getElementById('hot').innerHTML = all.slice(0, 8).map((g) => `<p><span>„${esc(g.q)}“ · ${esc(g.who)}</span><i>${heat(g.r)} · ${g.r}.</i></p>`).join('') || '<p class="lab">Pište slova na mobilu…</p>';
+  document.getElementById('hot').innerHTML = all.slice(0, 8).map((g) => `<p><span>„${said(g.q)}“ · ${esc(g.who)}</span><i>${heat(g.r)} · ${g.r}.</i></p>`).join('') || '<p class="lab">Pište slova na mobilu…</p>';
 }
 function showRadarTest(state) {
   for (const img of document.querySelectorAll('img.target')) if (DATA && !img.getAttribute('src')) img.src = thumb(...RADAR[img.dataset.round]);
@@ -675,7 +709,7 @@ function showRadarTest(state) {
   for (const el of document.querySelectorAll('[data-best]')) {
     const round = state.data.rt?.[el.dataset.best] ?? {};
     const list = Object.entries(round).filter(([, x]) => x.best).sort((a, b) => a[1].best - b[1].best).slice(0, 6);
-    el.innerHTML = list.map(([pid, x]) => `<p><span>${esc(names[pid] ?? '')} – „${esc(x.bq)}“</span><i>${x.best === 1 ? '🎯 1.' : `${x.best.toLocaleString('cs-CZ')}.`}${n ? ` z ${n.toLocaleString('cs-CZ')}` : ''}</i></p>`).join('') || '<p class="lab">Pište popisy na mobilu…</p>';
+    el.innerHTML = list.map(([pid, x]) => `<p><span>${esc(names[pid] ?? '')} – „${said(x.bq)}“</span><i>${x.best === 1 ? '🎯 1.' : `${x.best.toLocaleString('cs-CZ')}.`}${n ? ` z ${n.toLocaleString('cs-CZ')}` : ''}</i></p>`).join('') || '<p class="lab">Pište popisy na mobilu…</p>';
   }
 }
 
@@ -714,7 +748,7 @@ function tokenizeSummaries(state, ui) {
 // The board asks the model store for the tokens of new words (only the board runs services).
 function tokenizeNew(state, ui) {
   if (ui.view !== 'board' || !ui.isAuthority) return;
-  const want = [...EXAMPLES, 'strawberry'].filter((w) => !state.data.examples?.[w]).map((w) => ({ key: `ex:${w}`, w, ex: true }));
+  const want = EXAMPLES.filter((w) => !state.data.examples?.[w]).map((w) => ({ key: `ex:${w}`, w, ex: true }));
   for (const [pid, x] of Object.entries(state.data.tokw ?? {})) if (state.data.tokp?.[pid]?.w !== x.w) want.push({ key: `${pid}:${x.w}`, w: x.w, pid });
   for (const r of want) {
     if (asked.has(r.key)) continue;
@@ -728,10 +762,14 @@ function tokenizeNew(state, ui) {
 
 const phoneMsg = (title, text) => (ui) => ui.html`<div class="phone-card"><b>${title}</b><span class="muted">${text}</span></div>`;
 
+// The short deck (pages/ai-pod-kapotou-kratka, made from this file by tools/build_short_deck.mjs)
+// leaves out the slides marked data-long.
+const SHORT = false;
+if (SHORT) document.documentElement.classList.add('short');
 definePresentation({
+  ...(SHORT ? { slides: 'section[data-slide]:not([data-long])' } : {}),
   polls: {
     warmup: { question: 'Kolikrát denně použiješ AI?', options: ['Vůbec', '1–2×', '3–10×', 'Pořád'] },
-    strawberry: { question: 'Kolik písmen r je v anglickém překladu slova jahoda?', options: ['1', '2', '3', '4'] },
     memory: { question: 'Pamatuje si AI, co jste jí psali včera?', options: ['Ano, vždycky', 'Jen když jí to aplikace znovu vloží', 'Ne, nikdy'] },
     compact: { question: 'Vyberte 3 věci, které se vejdou do shrnutí', options: FACTS, multiple: true },
     ball: { question: 'Kolik stojí míček?', options: ['10 Kč', '5 Kč', '1 Kč', '55 Kč'] },
@@ -810,7 +848,7 @@ definePresentation({
       if (ctx.playerId && w) (state.data.words ??= {})[ctx.playerId] = w;
     },
     reveal(state, _p, ctx) { if (ctx.fromHost) state.data.reveal = true; },
-    strawShow(state, _p, ctx) { if (ctx.fromHost) state.data.straw = true; },
+    pollOpen(state, p, ctx) { if (ctx.fromHost && VEILED.includes(p?.poll)) (state.data.open ??= {})[p.poll] = true; },
     tok(state, p, ctx) {
       const w = String(p?.w ?? '').trim().slice(0, 40);
       const g = Math.round(Number(p?.g));
@@ -944,7 +982,7 @@ function showMap(state, ui) {
   for (const t of box.querySelectorAll('.tag')) t.remove();
   for (const [pid, f] of Object.entries(state.data.found ?? {})) {
     const [, , x, y] = MAP.frames[f.idx[0]];
-    box.insertAdjacentHTML('beforeend', `<span class="tag" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%">${esc(f.q)}</span>`);
+    box.insertAdjacentHTML('beforeend', `<span class="tag" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%">${said(f.q)}</span>`);
   }
   if (ui.view !== 'board' || !ui.isAuthority) return;
   for (const [pid, l] of Object.entries(state.data.looks ?? {})) {
@@ -974,12 +1012,12 @@ function onUpdateAll(state, ui) {
   showGuess(state);
   showTokens(state);
   showTemps(state);
-  showStraw(state);
+  showVeils(state);
   showFacts(state);
   tokenizeNew(state, ui);
 }
 document.getElementById('show-model').addEventListener('click', () => uiNow?.act('reveal'));
-document.getElementById('straw-show').addEventListener('click', () => uiNow?.act('strawShow'));
+for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => uiNow?.act('pollOpen', { poll: b.dataset.open }));
 document.getElementById('angle-show').addEventListener('click', () => uiNow?.act('angleShow'));
 // The dice (board only, nothing shared): 100 steps of a model, each one drawn by its chances.
 function rollDice() {
