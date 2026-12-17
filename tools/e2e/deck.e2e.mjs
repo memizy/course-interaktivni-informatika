@@ -218,6 +218,10 @@ try {
   const hit = await board.locator('#map img[src$="frames/02/0002.webp"]').getAttribute('class');
   check('the text of a phone marks its nearest frame on the map', (hit ?? '').includes('hit') && (await board.locator('#map .tag').innerText()) === 'červené auto', hit ?? '');
   check('the phone sees its nearest frames', (await p1.locator('.hits img').count()) === 3);
+  await p3.locator('input[name=q]').fill('Žena Na Pláži');
+  await p3.getByRole('button', { name: 'Hledat' }).click();
+  await page.waitForTimeout(800);
+  check('the deck sends what phones search in lowercase', (await page.evaluate(() => window.embedTexts)).includes('žena na pláži'));
   await p2.locator('input[name=q]').fill('kurva auto');
   await p2.getByRole('button', { name: 'Hledat' }).click();
   await page.waitForTimeout(800);

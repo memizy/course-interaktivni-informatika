@@ -15,12 +15,14 @@ declare global {
     sessionEvents: string[];
     embedCalls: number;
     tokenizeCalls: number;
+    embedTexts: string[];
   }
 }
 
 window.sessionEvents = [];
 window.embedCalls = 0;
 window.tokenizeCalls = 0;
+window.embedTexts = [];
 const DIM = 8;
 
 const embed: ServiceHandler = async (payload) => {
@@ -28,6 +30,7 @@ const embed: ServiceHandler = async (payload) => {
   if (request.op === 'status') return { ready: true, progress: 1, error: null };
   if (window.nodeEmbed) return { model: 'siglip2-base-text', dim: 768, vectors: await window.nodeEmbed(request.texts ?? []) };
   window.embedCalls++;
+  window.embedTexts.push(...(request.texts ?? []));
   await new Promise((resolve) => setTimeout(resolve, 200));
   return {
     model: 'siglip2-base-text',

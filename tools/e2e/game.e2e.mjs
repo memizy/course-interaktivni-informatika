@@ -93,13 +93,14 @@ try {
   await next();
   await p1.locator('input[name=text]').waitFor({ timeout: 5000 });
 
-  await p1.locator('input[name=text]').fill('auto s kufrem');
+  await p1.locator('input[name=text]').fill('Auto s Kufrem');
   await p1.getByRole('button', { name: 'Hledat' }).click();
   await p1.locator('.thumb').first().waitFor({ timeout: 10000 });
   const first = await p1.locator('.thumb span').first().innerText();
+  check('the game sends the radar the text in lowercase', (await page.evaluate(() => window.embedTexts)).every((t) => t === t.toLocaleLowerCase()));
   check('the radar says how sure it is', (await p1.locator('[data-sure]').count()) === 1, await p1.locator('[data-sure]').count());
   check('the radar finds the frame the text means', first.includes('díl 02') && first.includes('0:02'), first);
-  check('the results go to the searching phone only', !(await p4.locator('body').innerText()).includes('auto s kufrem') && !(await p2.locator('body').innerText()).includes('auto s kufrem'));
+  check('the results go to the searching phone only', !(await p4.locator('body').innerText()).includes('Auto s Kufrem') && !(await p2.locator('body').innerText()).includes('Auto s Kufrem'));
   await p1.locator('.thumb').first().click();
   check('a frame opens as a flip-book with its episode and time', await p1.locator('.viewer').getByText('Díl 02').isVisible());
   await p1.getByRole('button', { name: 'Zavřít' }).click();
