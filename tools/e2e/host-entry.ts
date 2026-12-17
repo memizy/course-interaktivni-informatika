@@ -14,11 +14,13 @@ declare global {
     nodeTokenize?: (text: string) => Promise<{ count: number; ids: number[]; pieces: { text: string; count: number }[] }>;
     sessionEvents: string[];
     embedCalls: number;
+    tokenizeCalls: number;
   }
 }
 
 window.sessionEvents = [];
 window.embedCalls = 0;
+window.tokenizeCalls = 0;
 const DIM = 8;
 
 const embed: ServiceHandler = async (payload) => {
@@ -34,13 +36,15 @@ const embed: ServiceHandler = async (payload) => {
   };
 };
 
-/** A stand-in tokenizer: pieces of three characters (the test knows the counts in advance). */
+/** A stand-in tokenizer: pieces of three characters, a new line always alone (as the real one
+ * keeps a word's tokens apart from a new line after letters), so batched words split back. */
 const tokenize: ServiceHandler = async (payload) => {
   const request = payload as { op?: string; text?: string };
   if (request.op === 'status') return { ready: true, progress: 1, error: null };
   const text = request.text ?? '';
   if (window.nodeTokenize) return { model: 'gpt-4o-tokenizer', ...(await window.nodeTokenize(text)) };
-  const pieces = (text.match(/[\s\S]{1,3}/g) ?? []).map((t) => ({ text: t, count: 1 }));
+  window.tokenizeCalls++;
+  const pieces = (text.match(/\n|[^\n]{1,3}/g) ?? []).map((t) => ({ text: t, count: 1 }));
   return { model: 'gpt-4o-tokenizer', count: pieces.length, ids: pieces.map((_, i) => i), pieces };
 };
 

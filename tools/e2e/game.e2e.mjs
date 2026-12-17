@@ -1,6 +1,6 @@
 // Browser test of "Operace 2007" (game/index.html): the board and four phones in one
 // LocalSession (e2e/host-entry.ts), test data served in place of gh.memizy.com, a stand-in for
-// ai.embed. Countries and the ×⅔ of a trio, the intro, the radar's queue and private results,
+// ai.embed. Countries (pairs only), the intro, the radar's queue and private results,
 // a wrong answer's lock, the order's points, the quiz's run and explanation, the chapter
 // without the radar and the archive, the final ranking.
 //
@@ -67,12 +67,13 @@ try {
   const typeAnswer = async (p, text) => { await p.locator('input[name=a]').fill(text); await p.getByRole('button', { name: 'Odeslat' }).click(); await page.waitForTimeout(300); };
   console.log('— the join');
   await p1.getByRole('button', { name: /Česko/ }).waitFor({ timeout: 20000 });
-  for (const p of [p1, p2, p3]) await p.getByRole('button', { name: /Česko/ }).click();
-  await p4.getByRole('button', { name: /Francie/ }).click();
+  for (const p of [p1, p2]) await p.getByRole('button', { name: /Česko/ }).click();
+  await page.waitForTimeout(400);
+  check('a country takes two at most: a third phone sees it full', await p3.getByRole('button', { name: /Česko/ }).isDisabled() && (await p3.getByRole('button', { name: /Česko/ }).innerText()).includes('plno'));
+  for (const p of [p3, p4]) await p.getByRole('button', { name: /Francie/ }).click();
   await p1.getByText('Jste Česko.').waitFor({ timeout: 5000 });
   check('a phone shows its country after the pick', await p4.getByText('Jste Francie.').isVisible());
-  check('a trio is marked ×⅔ on its phones', (await p1.locator('.pill').first().innerText()).includes('×⅔'));
-  check('the board lists who joined which country', (await board.locator('.countries-b').innerText()).includes('Anna, Ben, Cyril'));
+  check('the board lists who joined which country', (await board.locator('.countries-b').innerText()).includes('Anna, Ben') && (await board.locator('.countries-b').innerText()).includes('Cyril, Dana'));
   await board.getByText('Radar připraven').waitFor({ timeout: 10000 });
   check('the board loads the radar (model status, vectors)', true);
   await shot(page, '1-join.png');
@@ -96,6 +97,7 @@ try {
   await p1.getByRole('button', { name: 'Hledat' }).click();
   await p1.locator('.thumb').first().waitFor({ timeout: 10000 });
   const first = await p1.locator('.thumb span').first().innerText();
+  check('the radar says how sure it is', (await p1.locator('[data-sure]').count()) === 1, await p1.locator('[data-sure]').count());
   check('the radar finds the frame the text means', first.includes('díl 02') && first.includes('0:02'), first);
   check('the results go to the searching phone only', !(await p4.locator('body').innerText()).includes('auto s kufrem') && !(await p2.locator('body').innerText()).includes('auto s kufrem'));
   await p1.locator('.thumb').first().click();
@@ -105,7 +107,7 @@ try {
 
   await typeAnswer(p1, 'kočka');
   await p2.getByText('Radar se zasekl!').waitFor({ timeout: 5000 });
-  check('a wrong typed answer jams the radar of the whole team and says what was tried', (await p3.locator('body').innerText()).includes('„kočka“ to nebylo'));
+  check('a wrong typed answer jams the radar of the whole team and says what was tried', (await p2.locator('body').innerText()).includes('„kočka“ to nebylo'));
   check('… a jammed radar does not search (the archive still works)', (await p1.locator('body').innerText()).includes('Radar je zaseknutý'));
 
   await typeAnswer(p4, 'Seno!');
@@ -125,7 +127,7 @@ try {
   check('… and locks the next cipher for a while', await p4.getByRole('button', { name: /Další šifra za/ }).isDisabled());
   await shot(page, '3-quiz.png');
 
-  // the trio repairs its radar: one wrong answer (its explanation, 8 s), then three right ones
+  // the pair repairs its radar: one wrong answer (its explanation, 8 s), then three right ones
   await p1.locator('.mz-q-opt', { hasText: 'Ne' }).first().click();
   await p1.getByText('Špatně.').waitFor({ timeout: 5000 });
   check('a wrong repair answer shows why and waits', (await p1.locator('body').innerText()).includes('Vysvětlení') && await p1.getByRole('button', { name: /Další otázka za/ }).isDisabled());
@@ -142,7 +144,7 @@ try {
   await typeAnswer(p2, 'sláma');
   await p2.getByText('Stopa nalezena!').waitFor({ timeout: 5000 });
   const trio = await p2.locator('p', { hasText: 'Stopa nalezena!' }).innerText();
-  check('another accepted answer (diacritics ignored) gets the second place, a trio ×⅔', trio.includes('2. místo') && trio.includes('+6,7'), trio);
+  check('another accepted answer (diacritics ignored) gets the second place', trio.includes('2. místo') && trio.includes('+10'), trio);
   check('the board shows who found the clue, in order', (await board.locator('.panel').nth(1).innerText()).match(/1\.\s*Francie[\s\S]*2\.\s*Česko/) !== null);
   check('when every country has it, the last 30 s start by themselves', (await board.locator('h2.last').count()) === 1);
   await shot(page, '4-hunt.png');

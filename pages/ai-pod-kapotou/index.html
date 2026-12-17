@@ -500,6 +500,87 @@ let last = null;  // the latest state on this device
 let uiNow = null;
 const asked = new Set(); // tokenize requests the board has sent
 
+// --- the services, under the App's limit --------------------------------------------------------
+// The App lets a plugin call services 30 times a minute (10 at once) and refuses the rest
+// (RATE_LIMITED). At the seminar of 2026-12-03 one call per word or guess for a class of 28 hit
+// it, and the slides "did not respond". So every call goes through one queue that stays under the
+// limit: texts to embed go 16 in one call (ai.embed's maximum), words to tokenize go joined by new
+// lines in one text (ai.tokenize takes one text of up to 2000 characters) and are split back by
+// their character positions – a word whose edge a token crosses (punctuation or a space at its
+// end joins the new line) is asked alone, so every word gets exactly its own tokens.
+const SVC = { budget: 9, max: 9, perMs: 1 / 2100, at: 0, timer: 0, ui: null };
+const embedQ = [];   // { text, resolve, reject, tries }
+const tokQ = [];     // { text, alone, resolve, reject, tries }
+function svcTake() {
+  const now = performance.now();
+  SVC.budget = Math.min(SVC.max, SVC.budget + (now - (SVC.at || now)) * SVC.perMs);
+  SVC.at = now;
+  if (SVC.budget < 1) return false;
+  SVC.budget -= 1;
+  return true;
+}
+function svcQueue(queue, text, extra = {}) {
+  return new Promise((resolve, reject) => { queue.push({ text, resolve, reject, tries: 0, ...extra }); svcPump(); });
+}
+/** A text's vector (lowercased: SigLIP was trained on lowercased text). */
+const embedText = (text) => svcQueue(embedQ, String(text).toLocaleLowerCase());
+/** A word's tokens: { count, pieces: [{ text, count }] }. */
+const tokenizeWord = (text) => svcQueue(tokQ, String(text));
+function svcRetry(jobs, error) {
+  for (const j of jobs) {
+    if (++j.tries > 4) { j.reject(error); continue; }
+    setTimeout(() => { (j.queue === 'tok' ? tokQ : embedQ).push(j); svcPump(); }, 1500 * j.tries);
+  }
+}
+/** Splits the pieces of words joined by "\n" back to each word; null for a word a piece crosses. */
+function splitTokens(words, pieces) {
+  const spans = []; let at = 0;
+  for (const w of words) { spans.push([at, at + w.length]); at += w.length + 1; }
+  const out = words.map(() => []), bad = new Set();
+  let pos = 0;
+  for (const p of pieces) {
+    const s = pos, e = pos + p.text.length; pos = e;
+    const i = spans.findIndex(([a, b]) => s < b && e > a);
+    if (i < 0) { if (p.text !== '\n') spans.forEach(([, b], k) => { if (s <= b && e > b) bad.add(k); }); continue; }
+    const [a, b] = spans[i];
+    if (s < a || e > b) { spans.forEach(([x, y], k) => { if (s < y && e > x) bad.add(k); }); continue; }
+    out[i].push(p);
+  }
+  return out.map((r, i) => (bad.has(i) ? null : r));
+}
+function svcPump() {
+  const ui = SVC.ui;
+  clearTimeout(SVC.timer);
+  if (!ui) return;
+  while ((embedQ.length || tokQ.length) && svcTake()) {
+    if (embedQ.length) {
+      const jobs = embedQ.splice(0, 16);
+      ui.service('ai.embed', { texts: jobs.map((j) => j.text) }).then(
+        (res) => jobs.forEach((j, i) => j.resolve(Float32Array.from(res.vectors[i]))),
+        (err) => svcRetry(jobs.map((j) => ({ ...j, queue: 'embed' })), err),
+      );
+      continue;
+    }
+    const alone = tokQ.findIndex((j) => j.alone || j.text.includes('\n'));
+    let jobs;
+    if (alone >= 0) jobs = tokQ.splice(alone, 1);
+    else { let len = 0, n = 0; while (n < tokQ.length && len + tokQ[n].text.length + 1 <= 1900) len += tokQ[n++].text.length + 1; jobs = tokQ.splice(0, Math.max(1, n)); }
+    const text = jobs.map((j) => j.text).join('\n');
+    ui.service('ai.tokenize', { text }).then(
+      (res) => {
+        if (jobs.length === 1) return jobs[0].resolve({ count: res.count, pieces: res.pieces });
+        splitTokens(jobs.map((j) => j.text), res.pieces).forEach((pieces, i) => {
+          if (pieces) jobs[i].resolve({ count: pieces.reduce((n, p) => n + p.count, 0), pieces });
+          else { tokQ.push({ ...jobs[i], alone: true }); }
+        });
+        svcPump();
+      },
+      (err) => svcRetry(jobs.map((j) => ({ ...j, queue: 'tok' })), err),
+    );
+  }
+  if (embedQ.length || tokQ.length) SVC.timer = setTimeout(svcPump, Math.max(50, (1 - SVC.budget) / SVC.perMs));
+}
+
 /** One of the continuations the model really wrote at temperature t (rules: ctx.random). */
 function sample(tree, t, random) {
   const list = tree.samples?.[String(t)] ?? [];
@@ -610,8 +691,8 @@ function rankNew(state, ui) {
     for (const w of want) {
       if (rankAsked.has(w.key)) continue;
       rankAsked.add(w.key);
-      ui.service('ai.embed', { texts: [w.q.toLocaleLowerCase()] }).then(
-        (res) => ui.act('ranked', { kind: w.kind, pid: w.pid, q: w.q, round: w.round, r: rankOf(Float32Array.from(res.vectors[0]), w.frame) }),
+      embedText(w.q).then(
+        (vector) => ui.act('ranked', { kind: w.kind, pid: w.pid, q: w.q, round: w.round, r: rankOf(vector, w.frame) }),
         () => rankAsked.delete(w.key),
       );
     }
@@ -626,7 +707,7 @@ function tokenizeSummaries(state, ui) {
     const key = `${pid}:${x.t}`;
     if (summAsked.has(key)) continue;
     summAsked.add(key);
-    ui.service('ai.tokenize', { text: x.t }).then((res) => ui.act('summTok', { pid, t: x.t, n: res.count }), () => summAsked.delete(key));
+    tokenizeWord(x.t).then((res) => ui.act('summTok', { pid, t: x.t, n: res.count }), () => summAsked.delete(key));
   }
 }
 
@@ -638,7 +719,7 @@ function tokenizeNew(state, ui) {
   for (const r of want) {
     if (asked.has(r.key)) continue;
     asked.add(r.key);
-    ui.service('ai.tokenize', { text: r.w }).then(
+    tokenizeWord(r.w).then(
       (res) => ui.act('tokens', { w: r.w, pid: r.pid ?? null, n: res.count, pieces: res.pieces.map((p) => [p.text, p.count]) }),
       () => asked.delete(r.key),
     );
@@ -870,8 +951,8 @@ function showMap(state, ui) {
     const key = `${pid}:${l.q}`;
     if (lookAsked.has(key) || state.data.found?.[pid]?.q === l.q) continue;
     lookAsked.add(key);
-    ui.service('ai.embed', { texts: [l.q.toLocaleLowerCase()] }).then(
-      (res) => ui.act('found', { pid, q: l.q, idx: nearest(Float32Array.from(res.vectors[0])) }),
+    embedText(l.q).then(
+      (vector) => ui.act('found', { pid, q: l.q, idx: nearest(vector) }),
       () => lookAsked.delete(key),
     );
   }
@@ -879,6 +960,7 @@ function showMap(state, ui) {
 
 function onUpdateAll(state, ui) {
   DATA = String(ui.settings?.dataUrl || '').replace(/\/?$/, '/');
+  if (ui.view === 'board' && ui.isAuthority) { SVC.ui = ui; svcPump(); }
   if (ui.view === 'controller') return;
   showFan(state);
   showMap(state, ui);

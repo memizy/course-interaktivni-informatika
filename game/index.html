@@ -25,7 +25,7 @@
         "multiplayer": { "players": { "min": 0, "max": 60 }, "hostAs": ["presenter"], "lateJoin": true }
       },
       "settings": [
-        { "id": "chapterMinutes", "type": "number", "label": { "cs": "Minut na kapitolu", "en": "Minutes per chapter" }, "default": 5, "min": 1, "max": 15 },
+        { "id": "chapterMinutes", "type": "number", "label": { "cs": "Minut na kapitolu", "en": "Minutes per chapter" }, "default": 4, "min": 1, "max": 15 },
         { "id": "dataUrl", "type": "text", "label": { "cs": "Adresa dat hry", "en": "Address of the game's data" }, "default": "https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@2ab8947fafce48ac2e671f36c3fd90572cb07c53/game/" }
       ]
     }
@@ -57,6 +57,9 @@ button:disabled { color: inherit; opacity: .45; }
 .tabs button { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 700; cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--accent); color: #111; border-color: var(--accent); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.grid.hits { max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+.sure { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; font-size: 14px; }
+.sure.low { background: #fff1e0; color: #8a4b00; } .sure.mid { background: #eef3ff; color: #23407a; } .sure.high { background: #e7f7ee; color: #1d6b40; }
 .thumb { position: relative; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #000; cursor: pointer; aspect-ratio: 4 / 3; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb span { position: absolute; left: 4px; bottom: 4px; background: rgb(0 0 0 / .7); color: #fff; font-size: 12px; padding: 1px 6px; border-radius: 6px; }
@@ -65,6 +68,7 @@ button:disabled { color: inherit; opacity: .45; }
 .countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .countries button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); cursor: pointer; text-align: left; font-weight: 700; }
 .countries button[aria-pressed="true"] { border-color: var(--accent); }
+.countries button:disabled { opacity: .4; cursor: not-allowed; }
 .overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 12px; }
 .backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .7); }
 .dialog { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 16px; background: var(--card); padding: 14px; }
@@ -128,249 +132,258 @@ button:disabled { color: inherit; opacity: .45; }
      lists what counts as right, written without diacritics in lower case (the typed text is
      compared the same way); `answer` is what the board shows. The chapter with `final` hides
      the ranking until the reveal. Edit freely: the rules read only this block. -->
-<script type="application/json" id="story">
-{
-  "title": "Operace 2007",
-  "points": {
-    "task": [
-      12,
-      10,
-      9,
-      8,
-      7,
-      6,
-      5,
-      5,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4
-    ],
-    "quiz": [
-      1,
-      2,
-      3
-    ],
-    "quizTiers": [
-      0,
-      3,
-      6
-    ],
-    "repair": 3
+<script type="application/json" id="story">{
+ "title": "Operace 2007",
+ "points": {
+  "task": [
+   12,
+   10,
+   9,
+   8,
+   7,
+   6,
+   5,
+   5,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4
+  ],
+  "quiz": [
+   1,
+   2,
+   3
+  ],
+  "quizTiers": [
+   0,
+   3,
+   6
+  ],
+  "repair": 3
+ },
+ "intro": [
+  {
+   "tag": "Praha, 2007",
+   "title": "Na Matfyzu se stalo něco, s čím nikdo nepočítal.",
+   "text": "",
+   "frame": null
   },
-  "intro": [
+  {
+   "tag": "Přísně tajné",
+   "title": "Stroj, který mluví jako člověk.",
+   "text": "Zná celé vědění internetu. Napíše software za miliardy rychlostí blesku. Kdo ho ovládne, ovládne svět.",
+   "frame": null
+  },
+  {
+   "tag": "Agentka Dawn",
+   "title": "Měla ho tajně převézt přes Evropu do bezpečí.",
+   "text": "Pak se i se strojem ztratila.",
+   "frame": [
+    "01",
+    68
+   ]
+  },
+  {
+   "tag": "Co po ní zbylo",
+   "title": "Šest a půl hodiny záznamů z její cesty.",
+   "text": "96 dílů, bez zvuku. Každá vteřina může být stopa.",
+   "frame": [
+    "69",
+    16
+   ]
+  },
+  {
+   "tag": "Vaše mise",
+   "title": "Jste tajné služby evropských zemí. Kdo najde Dawn první?",
+   "text": "Za každou nalezenou stopu dostanete vodítka. Kdo jich má nejvíc, najde Dawn první.",
+   "frame": null
+  },
+  {
+   "tag": "Jak hledat",
+   "title": "Vaše zbraň je 📡 radar.",
+   "text": "Napište, co je na záběru – „auto se senem“, klidně anglicky – a radar za pár vteřin ukáže 24 nejpodobnějších záběrů z celého seriálu. 🗂 Archiv je jen na prohlížení: když radar najde správný díl, v archivu projdete záběry kolem něj. Ručně 11 000 záběrů neprojdete.",
+   "frame": null
+  },
+  {
+   "tag": "Kdo je kdo",
+   "title": "Postavy",
+   "people": [
     {
-      "tag": "Praha, 2007",
-      "title": "Na Matfyzu se stalo něco, s čím nikdo nepočítal.",
-      "text": "",
-      "frame": null
+     "name": "Dawn",
+     "role": "agentka, veze stroj",
+     "frame": [
+      "06",
+      98
+     ]
     },
     {
-      "tag": "Přísně tajné",
-      "title": "Stroj, který mluví jako člověk.",
-      "text": "Zná celé vědění internetu. Napíše software za miliardy rychlostí blesku. Kdo ho ovládne, ovládne svět.",
-      "frame": null
-    },
-    {
-      "tag": "Agentka Dawn",
-      "title": "Měla ho tajně převézt přes Evropu do bezpečí.",
-      "text": "Pak se i se strojem ztratila.",
-      "frame": [
-        "01",
-        68
-      ]
-    },
-    {
-      "tag": "Co po ní zbylo",
-      "title": "Šest a půl hodiny záznamů z její cesty.",
-      "text": "96 dílů, bez zvuku. Každá vteřina může být stopa.",
-      "frame": [
-        "69",
-        16
-      ]
-    },
-    {
-      "tag": "Vaše mise",
-      "title": "Jste tajné služby evropských zemí. Kdo najde Dawn první?",
-      "text": "📡 Radar najde záběr podle popisu. 🗂 Archiv projdete ručně. Za každou stopu jsou vodítka.",
-      "frame": null
-    },
-    {
-      "tag": "Kdo je kdo",
-      "title": "Postavy",
-      "people": [
-        {
-          "name": "Dawn",
-          "role": "agentka, veze stroj",
-          "frame": [
-            "06",
-            98
-          ]
-        },
-        {
-          "name": "Ian",
-          "role": "tvrdí, že je její bratr – a hodně toho namluví",
-          "frame": [
-            "40",
-            24
-          ]
-        }
-      ]
+     "name": "Ian",
+     "role": "tvrdí, že je její bratr – a hodně toho namluví",
+     "frame": [
+      "40",
+      24
+     ]
     }
-  ],
-  "chapters": [
-    {
-      "place": "Na cestě",
-      "title": "Náklad",
-      "story": "Dawn ujíždí fialovým autem. Na jednom záběru má auto na střeše i na kapotě něco, co tam rozhodně nepatří.",
-      "kind": "stopa",
-      "question": "Co mělo fialové auto na střeše a na kapotě?",
-      "answer": "seno (sláma)",
-      "answers": [
-        "seno",
-        "sena",
-        "senem",
-        "slama",
-        "slamu",
-        "slamou",
-        "hay",
-        "straw",
-        "kupa sena",
-        "balik sena"
-      ],
-      "frame": [
-        "54",
-        98
-      ]
-    },
-    {
-      "place": "Přístav",
-      "title": "Zásilka",
-      "story": "V přístavu trajektů. Ian u výslechu tvrdí, že na trajekt nastoupil úplně normálně.",
-      "kind": "vyslech",
-      "statement": "„Na trajekt jsem nastoupil jako normální pasažér.“ – Ian",
-      "question": "Do čeho byl Ian ve skutečnosti zabalený?",
-      "answer": "do bublinkové fólie",
-      "answers": [
-        "bublinkova folie",
-        "bublinkovou folii",
-        "bublinkove folie",
-        "do bublinkove folie",
-        "bublinkovka",
-        "bublinkovky",
-        "bublinky",
-        "folie",
-        "folii",
-        "do folie",
-        "bubble wrap"
-      ],
-      "frame": [
-        "12",
-        100
-      ]
-    },
-    {
-      "place": "Amsterdam",
-      "title": "Muzeum",
-      "story": "Dawn předala zprávu u malého muzea s tulipánem ve výloze.",
-      "kind": "stopa",
-      "question": "Jaké číslo je na dveřích toho muzea?",
-      "answer": "112",
-      "answers": [
-        "112"
-      ],
-      "frame": [
-        "18",
-        188
-      ]
-    },
-    {
-      "place": "Rádio",
-      "title": "Na vlnách",
-      "story": "Podle Iana by agentka nikdy nevystoupila na veřejnosti.",
-      "kind": "vyslech",
-      "statement": "„Dawn by nikdy nemluvila na veřejnosti.“ – Ian",
-      "question": "Jakou barvu měly mikrofony, do kterých mluvila?",
-      "answer": "červenou",
-      "answers": [
-        "cervena",
-        "cervenou",
-        "cervene",
-        "cerveny",
-        "red",
-        "rudou",
-        "ruda"
-      ],
-      "frame": [
-        "43",
-        236
-      ]
-    },
-    {
-      "place": "Hory",
-      "title": "Převlek",
-      "story": "V horách se Dawn převlékla, aby ji nikdo nepoznal.",
-      "kind": "stopa",
-      "question": "Za koho se převlékla?",
-      "answer": "za jeptišku",
-      "answers": [
-        "jeptiska",
-        "jeptisku",
-        "za jeptisku",
-        "jeptiskou",
-        "reholnice",
-        "reholnici",
-        "za reholnici",
-        "nun",
-        "jeptiska",
-        "abatyse"
-      ],
-      "frame": [
-        "78",
-        164
-      ]
-    },
-    {
-      "place": "Finále",
-      "title": "Úkryt",
-      "final": true,
-      "story": "Dostali jsme informaci, že tajný stroj je na místě s vlajkou jednoho z alpských států. Najděte ho.",
-      "kind": "stopa",
-      "question": "Vpravo je komín, kterým se prý dá dostat nepozorovaně dovnitř. Jakou má barvu?",
-      "answer": "bílou",
-      "answers": [
-        "bila",
-        "bilou",
-        "bily",
-        "bile",
-        "white",
-        "bily komin",
-        "bilej"
-      ],
-      "frame": [
-        "82",
-        140
-      ]
-    }
-  ],
-  "ending": [
-    {
-      "tag": "Rozuzlení",
-      "title": "Ten stroj nebyl zbraň.",
-      "text": "Byl to jazykový model – stroj, který odhaduje další slovo."
-    },
-    {
-      "tag": "Dnes",
-      "title": "Ten stroj máte v kapse.",
-      "text": "Zbraň, o kterou se v roce 2007 přetahovala celá Evropa, dnes používá každý z vás."
-    }
-  ],
-  "credits": "Záběry: „Where Are the Joneses?“ (2007), Imagination Group a Baby Cow Productions, CC BY-SA 4.0 (archive.org/details/where-are-the-joneses). Upraveno: bez zvuku, výběr snímků, nový příběh. Autoři seriálu tuto hru nepodporují."
-}
-</script>
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "place": "Na cestě",
+   "title": "Náklad",
+   "story": "Dawn ujíždí fialovým autem. Na jednom záběru má auto na střeše i na kapotě něco, co tam rozhodně nepatří.",
+   "kind": "stopa",
+   "question": "Co mělo fialové auto na střeše a na kapotě?",
+   "answer": "seno (sláma)",
+   "answers": [
+    "seno",
+    "sena",
+    "senem",
+    "slama",
+    "slamu",
+    "slamou",
+    "hay",
+    "straw",
+    "kupa sena",
+    "balik sena"
+   ],
+   "frame": [
+    "54",
+    98
+   ]
+  },
+  {
+   "place": "Přístav",
+   "title": "Zásilka",
+   "story": "V přístavu trajektů. Ian u výslechu tvrdí, že na trajekt nastoupil úplně normálně.",
+   "kind": "vyslech",
+   "statement": "„Na trajekt jsem nastoupil jako normální pasažér.“ – Ian",
+   "question": "Do čeho byl Ian ve skutečnosti zabalený?",
+   "answer": "do bublinkové fólie",
+   "answers": [
+    "bublinkova folie",
+    "bublinkovou folii",
+    "bublinkove folie",
+    "do bublinkove folie",
+    "bublinkovka",
+    "bublinkovky",
+    "bublinky",
+    "folie",
+    "folii",
+    "do folie",
+    "bubble wrap"
+   ],
+   "frame": [
+    "12",
+    100
+   ]
+  },
+  {
+   "place": "Amsterdam",
+   "title": "Muzeum",
+   "story": "Dawn předala zprávu u malého muzea s tulipánem ve výloze.",
+   "kind": "stopa",
+   "question": "Jaké číslo je na dveřích toho muzea?",
+   "answer": "112",
+   "answers": [
+    "112"
+   ],
+   "frame": [
+    "18",
+    188
+   ]
+  },
+  {
+   "place": "Rádio",
+   "title": "Na vlnách",
+   "story": "Podle Iana by agentka nikdy nevystoupila na veřejnosti.",
+   "kind": "vyslech",
+   "statement": "„Dawn by nikdy nemluvila na veřejnosti.“ – Ian",
+   "question": "Jakou barvu měly mikrofony, do kterých mluvila?",
+   "answer": "červenou (nebo růžovou)",
+   "answers": [
+    "cervena",
+    "cervenou",
+    "cervene",
+    "cerveny",
+    "red",
+    "rudou",
+    "ruda",
+    "ruzova",
+    "ruzovou",
+    "ruzove",
+    "ruzovy",
+    "pink"
+   ],
+   "frame": [
+    "43",
+    236
+   ]
+  },
+  {
+   "place": "Hory",
+   "title": "Převlek",
+   "story": "V horách se Dawn převlékla, aby ji nikdo nepoznal.",
+   "kind": "stopa",
+   "question": "Za koho se převlékla?",
+   "answer": "za jeptišku",
+   "answers": [
+    "jeptiska",
+    "jeptisku",
+    "za jeptisku",
+    "jeptiskou",
+    "reholnice",
+    "reholnici",
+    "za reholnici",
+    "nun",
+    "jeptiska",
+    "abatyse"
+   ],
+   "frame": [
+    "78",
+    164
+   ]
+  },
+  {
+   "place": "Finále",
+   "title": "Úkryt",
+   "final": true,
+   "story": "Dostali jsme informaci, že tajný stroj je na místě s vlajkou jednoho z alpských států. Najděte ho.",
+   "kind": "stopa",
+   "question": "Vpravo je komín, kterým se prý dá dostat nepozorovaně dovnitř. Jakou má barvu?",
+   "answer": "bílou",
+   "answers": [
+    "bila",
+    "bilou",
+    "bily",
+    "bile",
+    "white",
+    "bily komin",
+    "bilej"
+   ],
+   "frame": [
+    "82",
+    140
+   ]
+  }
+ ],
+ "ending": [
+  {
+   "tag": "Rozuzlení",
+   "title": "Ten stroj nebyl zbraň.",
+   "text": "Byl to jazykový model – stroj, který odhaduje další slovo."
+  },
+  {
+   "tag": "Dnes",
+   "title": "Ten stroj máte v kapse.",
+   "text": "Zbraň, o kterou se v roce 2007 přetahovala celá Evropa, dnes používá každý z vás."
+  }
+ ],
+ "credits": "Záběry: „Where Are the Joneses?“ (2007), Imagination Group a Baby Cow Productions, CC BY-SA 4.0 (archive.org/details/where-are-the-joneses). Upraveno: bez zvuku, výběr snímků, nový příběh. Autoři seriálu tuto hru nepodporují."
+}</script>
 
 <script type="module">
 import { defineGame } from 'https://cdn.jsdelivr.net/npm/@memizy/plugin-sdk@1';
@@ -383,7 +396,13 @@ const REPAIR = POINTS.repair ?? 3;
 /** After a wrong cipher or repair question: its explanation, then the next one (ms). */
 const QUIZ_LOCK = 8000;
 const MAX_QUERY = 120;
-const HITS = 8;
+// 24 hits (one per 8 s of an episode): the scene of a task is among them for 33 of 39 queries a
+// class would type, among the first 8 for 28 (tools/radar_test.mjs, 2026-12-17).
+const HITS = 24;
+// How sure the radar is: the best similarity against all frames' mean, in their standard
+// deviations. Below SURE_Z it suggests other words or English (radar_test: under 3.0 half the
+// queries that missed, one of 33 that found the scene).
+const SURE_Z = 3;
 
 // --- countries and their flags (SVG: Windows shows no flag emoji) ------------------------------
 const COUNTRIES = [
@@ -392,10 +411,12 @@ const COUNTRIES = [
   ['ie', 'Irsko', 'v:#169B62,#fff,#FF883E'], ['at', 'Rakousko', 'h:#ED2939,#fff,#ED2939'], ['pl', 'Polsko', 'h:#fff,#DC143C'],
   ['se', 'Švédsko', 'x:#006AA7,#FECC00'], ['fi', 'Finsko', 'x:#fff,#002F6C'], ['dk', 'Dánsko', 'x:#C8102E,#fff'],
   ['no', 'Norsko', 'x:#BA0C2F,#fff,#00205B'], ['ch', 'Švýcarsko', 'ch'], ['ua', 'Ukrajina', 'h:#0057B7,#FFD700'],
+  ['es', 'Španělsko', 'h:#AA151B,#F1BF00,#F1BF00,#AA151B'], ['hu', 'Maďarsko', 'h:#CE2939,#fff,#477050'], ['ee', 'Estonsko', 'h:#0072CE,#000,#fff'],
+  ['lt', 'Litva', 'h:#FDB913,#006A44,#C1272D'], ['ro', 'Rumunsko', 'v:#002B7F,#FCD116,#CE1126'], ['bg', 'Bulharsko', 'h:#fff,#00966E,#D62612'],
 ].map(([id, name, spec]) => ({ id, name, spec }));
 const COUNTRY = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
 /** A verb in the past tense for a country: "Francie pronikla", "Česko proniklo" (only these are feminine). */
-const FEMININE = new Set(['fr', 'it', 'be', 'ua']);
+const FEMININE = new Set(['fr', 'it', 'be', 'ua', 'lt']);
 const did = (c, stem) => stem + (FEMININE.has(c) ? 'a' : 'o');
 
 function flagSvg(spec, w) {
@@ -450,7 +471,8 @@ function members(state, players, c) {
   const present = new Set(players.map((p) => p.id));
   return Object.entries(state.team).filter(([pid, cc]) => cc === c && present.has(pid)).map(([pid]) => pid);
 }
-const factorOf = (n) => (n >= 3 ? 2 / 3 : 1);
+// Teams of two at most (owner, 2026-12-17: no trios); a player alone is a team too.
+const TEAM_MAX = 2;
 function tierOf(streak) {
   const t = POINTS.quizTiers;
   return streak >= t[2] ? 2 : streak >= t[1] ? 1 : 0;
@@ -518,16 +540,20 @@ function loadEngine() {
   loadingEngine.catch(() => (loadingEngine = null));
   return loadingEngine;
 }
-/** The best frames for a text's vector: at most one per 8 s of an episode. */
-function search(vector) {
+/** The best frames for a text's vector (at most one per 8 s of an episode) and how sure it is. */
+function searchResult(vector) {
   const { scales, data, dim } = ENGINE;
   const n = scales.length;
   const best = [];
+  let sum = 0, sq = 0, norm = 0;
+  for (let i = 0; i < dim; i++) norm += vector[i] * vector[i];
+  norm = Math.sqrt(norm) || 1;
   for (let r = 0; r < n; r++) {
     let d = 0;
     const o = r * dim;
     for (let i = 0; i < dim; i++) d += data[o + i] * vector[i];
-    d *= scales[r];
+    d *= scales[r] / norm;
+    sum += d; sq += d * d;
     if (best.length < 120 || d > best[best.length - 1][1]) {
       best.push([r, d]);
       best.sort((a, b) => b[1] - a[1]);
@@ -541,11 +567,12 @@ function search(vector) {
     hits.push([e, s]);
     if (hits.length === HITS) break;
   }
-  return hits;
+  const mean = sum / n, sd = Math.sqrt(Math.max(1e-12, sq / n - mean * mean));
+  return { hits, z: best.length ? Math.round(((best[0][1] - mean) / sd) * 10) / 10 : 0 };
 }
 
 // --- the game --------------------------------------------------------------------------------
-const chapterMs = (ctx) => (Number(ctx.settings.chapterMinutes) || 5) * 60000;
+const chapterMs = (ctx) => (Number(ctx.settings.chapterMinutes) || 4) * 60000;
 const LAST_CALL = 30000;
 /** Time left in a round: its 5 minutes, or the host's last 30 s. */
 function startLastCall(state, ctx) {
@@ -581,6 +608,7 @@ defineGame({
   actions: {
     pickCountry(state, p, ctx) {
       if (!ctx.playerId || !COUNTRY[p?.c]) return;
+      if (state.team[ctx.playerId] !== p.c && members(state, ctx.players, p.c).length >= TEAM_MAX) return; // full
       state.team[ctx.playerId] = p.c;
       state.teams[p.c] ??= { clues: 0, lockUntil: 0, solved: {} };
       state.quiz[p.c] ??= { streak: 0, cur: null, tier: 0, n: [0, 0, 0], lockUntil: 0, wrong: null, last: null, right: 0, asked: 0 };
@@ -630,7 +658,8 @@ defineGame({
         if (at < 0) continue;
         const [q] = state.queue.splice(at, 1);
         const hits = Array.isArray(r.hits) ? r.hits.slice(0, HITS).filter((h) => Array.isArray(h) && h.length === 2).map(([e, s]) => [e | 0, s | 0]) : [];
-        state.results[q.pid] = { q: q.text, k: q.k, hits, err: r.err ? 1 : 0 };
+        const z = Number.isFinite(r.z) ? Math.round(r.z * 10) / 10 : null;
+        state.results[q.pid] = { q: q.text, k: q.k, hits, z, err: r.err ? 1 : 0 };
       }
     },
     answer(state, p, ctx) {
@@ -650,7 +679,7 @@ defineGame({
       }
       delete team.tried;
       const solvedBefore = Object.values(state.teams).filter((t) => t.solved[ch]).length;
-      const gain = round2((POINTS.task[solvedBefore] ?? POINTS.task[POINTS.task.length - 1]) * factorOf(members(state, ctx.players, c).length));
+      const gain = round2(POINTS.task[solvedBefore] ?? POINTS.task[POINTS.task.length - 1]);
       team.clues = round2(team.clues + gain);
       team.solved[ch] = { ms: ctx.now - state.chStart, rank: solvedBefore + 1, gain };
       if (CH[ch].final) (state.inside ??= []).push(c); // the board announces who got into the castle
@@ -670,7 +699,7 @@ defineGame({
       ctx.recordAnswer(q.cur, ok, { answer: p.answer });
       q.asked++;
       if (ok) {
-        const gain = round2(POINTS.quiz[q.tier] * factorOf(members(state, ctx.players, c).length));
+        const gain = round2(POINTS.quiz[q.tier]);
         state.teams[c].clues = round2(state.teams[c].clues + gain);
         q.streak++;
         q.right++;
@@ -783,15 +812,33 @@ function boardWork(state, ui) {
     ui.redrawIn(1600);
   }
   if (busy || !state.queue.length || radar.data !== 'ready' || state.phase !== 'hunt') return;
+  // The App allows 30 service calls a minute (10 at once) and refuses more: a class searching
+  // all the time would hit it, so the calls are paced under it (the queue waits and grows into a
+  // bigger batch meanwhile); a refused call leaves its questions queued for the next one.
+  if (!svcTake()) { ui.redrawIn(svcWait()); return; }
   busy = true;
   const batch = state.queue.slice(0, 16);
   // SigLIP was trained on lowercased text: a phone's capital first letter halved the hits.
   ui.service('ai.embed', { texts: batch.map((q) => q.text.toLocaleLowerCase()) })
-    .then((res) => batch.map((q, i) => ({ k: q.k, hits: search(Float32Array.from(res.vectors[i])) })))
-    .catch(() => batch.map((q) => ({ k: q.k, hits: [], err: 1 })))
-    .then((list) => ui.act('results', { list }))
-    .finally(() => { busy = false; ui.redrawIn(50); });
+    .then((res) => batch.map((q, i) => ({ k: q.k, ...searchResult(Float32Array.from(res.vectors[i])) })))
+    .then((list) => ui.act('results', { list }), (e) => {
+      if (e?.code === 'RATE_LIMITED') { SVC.budget = 0; return; }
+      ui.act('results', { list: batch.map((q) => ({ k: q.k, hits: [], err: 1 })) });
+    })
+    .finally(() => { busy = false; ui.redrawIn(state.queue.length > batch.length ? svcWait() : 50); });
 }
+
+// The service budget: 9 calls at once, then one per 2.1 s – just under the App's 30 a minute.
+const SVC = { budget: 9, max: 9, perMs: 1 / 2100, at: 0 };
+function svcTake() {
+  const now = performance.now();
+  SVC.budget = Math.min(SVC.max, SVC.budget + (now - (SVC.at || now)) * SVC.perMs);
+  SVC.at = now;
+  if (SVC.budget < 1) return false;
+  SVC.budget -= 1;
+  return true;
+}
+const svcWait = () => Math.max(50, Math.ceil((1 - SVC.budget) / SVC.perMs));
 
 // --- the board ---------------------------------------------------------------------------------
 function ranking(state) {
@@ -800,7 +847,7 @@ function ranking(state) {
 function rankList(state, ui, players, limit = 15) {
   return ui.html`<div class="rank">${ranking(state).slice(0, limit).map(([c, t]) => {
     const n = members(state, players, c).length;
-    return ui.html`<div>${flag(ui, c, 44)} ${COUNTRY[c].name}${n >= 3 ? ui.html` <span class="muted">×⅔</span>` : ''}<b>${fmt(t.clues)}</b></div>`;
+    return ui.html`<div>${flag(ui, c, 44)} ${COUNTRY[c].name}<b>${fmt(t.clues)}</b></div>`;
   })}</div>`;
 }
 function navButtons(ui, back = false, label = 'Další ›') {
@@ -822,7 +869,7 @@ function renderBoard(state, ui) {
     return ui.html`<div class="board">
       <div class="tag">Přísně tajné · ${STORY.title}</div>
       <h1>Připojte se a vyberte svou zemi.</h1>
-      <p class="muted">Ideálně dva na zemi. Trojice dostává ×⅔ vodítek.</p>
+      <p class="muted">Dva na zemi, ne víc. Kdo zbude, hraje sám.</p>
       <div class="countries-b">${COUNTRIES.map((c) => {
         const m = members(state, players, c.id);
         return ui.html`<div>${flag(ui, c.id, 40)} <b>${c.name}</b><div class="names">${m.map((pid) => players.find((pl) => pl.id === pid)?.name).join(', ')}</div></div>`;
@@ -951,10 +998,11 @@ function castleReveal(state, ui) {
 function countryPicker(state, ui) {
   const mine = state.team[ui.self?.id];
   return ui.html`<div class="card"><h2 style="margin:0 0 10px">Vyber svou zemi</h2>
-    <p class="muted" style="margin:0 0 10px">Ideálně dva na zemi. Trojice dostává ×⅔ vodítek.</p>
+    <p class="muted" style="margin:0 0 10px">Dva na zemi, ne víc – plné země jsou zašedlé.</p>
     <div class="countries">${COUNTRIES.map((c) => {
       const n = members(state, ui.players, c.id).length;
-      return ui.html`<button data-act="pickCountry" data-payload=${{ c: c.id }} aria-pressed=${String(mine === c.id)}>${flag(ui, c.id, 36)}<span>${c.name}<br><small class="muted">${n ? `${n} ${n === 1 ? 'hráč' : n < 5 ? 'hráči' : 'hráčů'}` : 'volno'}</small></span></button>`;
+      const full = n >= TEAM_MAX && mine !== c.id;
+      return ui.html`<button data-act="pickCountry" data-payload=${{ c: c.id }} aria-pressed=${String(mine === c.id)} ${full ? ui.raw('disabled') : ''}>${flag(ui, c.id, 36)}<span>${c.name}<br><small class="muted">${full ? 'plno' : n ? `${n} ${n === 1 ? 'hráč' : 'hráči'}` : 'volno'}</small></span></button>`;
     })}</div>
     ${mine ? ui.html`<button class="btn" style="width:100%;margin-top:12px" data-local="doneCountry">Hotovo</button>` : ''}
   </div>`;
@@ -963,7 +1011,7 @@ function countryPicker(state, ui) {
 function header(state, ui, c) {
   const t = state.teams[c];
   const n = members(state, ui.players, c).length;
-  return ui.html`<div class="row between"><span class="pill">${flag(ui, c, 26)} ${COUNTRY[c].name}${n >= 3 ? ' ×⅔' : ''}</span>
+  return ui.html`<div class="row between"><span class="pill">${flag(ui, c, 26)} ${COUNTRY[c].name}</span>
     <span class="pill">🔑 ${fmt(t?.clues ?? 0)}</span>
     ${state.phase === 'hunt' ? ui.html`<span class="pill">⏱ ${mmss(roundLeft(state, ui))}</span>` : ''}</div>`;
 }
@@ -1031,9 +1079,11 @@ function radarTab(state, ui, c) {
     <p class="muted" style="margin:6px 0 0;font-size:13px">Tip: radar rozumí nejlíp anglicky.</p>
     ${pending ? ui.html`<p class="muted">📡 Radar zpracovává „${mine.q}“…${state.queuePos > 0 ? ` před vámi ${state.queuePos}` : ''}</p>` : ''}
     ${mine?.err ? ui.html`<p class="muted">Radar teď neodpověděl. Zkuste to znovu, nebo použijte archiv.</p>` : ''}
-    ${mine?.hits?.length ? ui.html`<p class="muted" style="margin:8px 0">Nejblíž k „${mine.q}“:</p><div class="grid">${mine.hits.map(([e, s]) => {
+    ${mine?.hits?.length ? ui.html`<p class="muted" style="margin:8px 0">Nejblíž k „${mine.q}“ (${mine.hits.length} záběrů, posuňte dolů):</p>
+      ${mine.z === null || mine.z === undefined ? '' : ui.html`<p class=${`sure ${mine.z < SURE_Z ? 'low' : mine.z < 4.5 ? 'mid' : 'high'}`} data-sure>📡 Jistota radaru: <b>${mine.z < SURE_Z ? 'nízká' : mine.z < 4.5 ? 'střední' : 'vysoká'}</b>${mine.z < SURE_Z ? ' – zkuste jiná slova nebo anglicky.' : ''}</p>`}
+      <div class="grid hits">${mine.hits.map(([e, s], i) => {
       const ep = FRAMES?.episodes[e];
-      return ep ? ui.html`<button class="thumb" data-local="open" data-payload=${{ e, s }}><img src="${frameUrl(ep.id, s)}" alt="" loading="lazy"><span>díl ${ep.id} · ${time(s)}</span></button>` : '';
+      return ep ? ui.html`<button class="thumb" data-local="open" data-payload=${{ e, s }}><img src="${frameUrl(ep.id, s)}" alt="" decoding="async" width="320" height="240"><span>${i + 1}. · díl ${ep.id} · ${time(s)}</span></button>` : '';
     })}</div>` : ''}
   </div>`;
 }
@@ -1042,7 +1092,7 @@ function archiveTab(state, ui) {
   if (!FRAMES) return ui.html`<div class="card muted">${ui.local.framesFailed ? 'Archiv se nenačetl.' : 'Načítám archiv…'}</div>`;
   const e = ui.local.episode;
   if (e === undefined || e === null) {
-    return ui.html`<div class="card"><p class="muted" style="margin:0 0 8px">${FRAMES.episodes.length} dílů · klepněte na díl a projděte jeho záběry</p>
+    return ui.html`<div class="card"><p class="muted" style="margin:0 0 8px">🗂 Archiv je na prohlížení dílu kolem záběru, který našel 📡 radar. ${FRAMES.episodes.length} dílů · klepněte na díl a projděte jeho záběry.</p>
       <div class="choices">${FRAMES.episodes.map((ep, i) => ui.html`<button data-local="episode" data-payload=${i}>Díl ${ep.id} · ${ep.title} <span class="muted">(${time(ep.seconds)})</span></button>`)}</div></div>`;
   }
   const ep = FRAMES.episodes[e];
