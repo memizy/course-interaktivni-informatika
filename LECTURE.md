@@ -87,7 +87,7 @@ nearest to "pizza"), so the secret is a frame, not a word.
 
 The App cannot yet start a course's own game from the course (CONT-21 in the platform's
 backlog), so the seminar runs from the host with addresses. `G` below is
-`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@c34c44e2165a150d43b53995abc23f363812b7ac`.
+`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@b896b54b6d06eccd79ed4f8a970956757a4df39b`.
 
 **Before (at home and again in the room):**
 
@@ -109,12 +109,77 @@ backlog), so the seminar runs from the host with addresses. `G` below is
 | Closing deck | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → start |
 
 The deck's link, ready to open:
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c34c44e2165a150d43b53995abc23f363812b7ac%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c34c44e2165a150d43b53995abc23f363812b7ac%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fsets%2Fsifry%2Findex.json`
 
 **When something fails:** a phone that drops rejoins with the room's PIN (it gets its seat
 back); a frozen board – reload the host page, the saved game comes back; no frames on the
 board – check `<G>/game/data/frames.json` opens in the browser (the proxy), otherwise the
 laptop's network.
+
+## Run sheet: Gymnázium Christiana Dopplera, 2026-12-18 (75 minutes)
+
+Zborovská 45, Prague; the slot asked for: 10:00 (not confirmed by the school yet). About a class
+with phones only, Wi-Fi or data; the owner's laptop on the projector through HDMI (the school has
+a spare computer – do not use it: the models are downloaded in the laptop's Chrome profile).
+Everything below is at the commit `b896b54b` (`G` = `https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@b896b54b6d06eccd79ed4f8a970956757a4df39b`).
+
+| Min | What | In the host |
+|---|---|---|
+| 0–3 | Joining (the room's QR), the warm-up poll | open the **short deck's link** below → "Spustit hru" |
+| 3–14 | **How AI writes**: tokens, the next word "Na Matfyzu se nejvíc…" against the model, "the model does only this", Opus's "nainstaluji", the dice, the temperature and "Poznej teplotu" | arrows / Space; on "Poznej teplotu" press "Ukázat teplotu" after the vote |
+| 14–22 | **The context window**: "Pamatuje si AI…?" (bars hidden – "Ukázat výsledky" after the vote), the 25-word chat on the phones, the window has an end, compaction → the nut cake, the bat and the ball (bars hidden until "Ukázat výsledky") → writing on paper | |
+| 22–28 | **How AI searches**: a video without words, the cat and six pictures ("Ukázat směry"), the map of the series, one radar test, why not the whole video into a chat → RAG, "Rozdělte se do dvojic" | |
+| 28–61 | **Operace 2007**: intro, the new slide "Jak hledat" (the radar, not the archive), 6 chapters of at most **4 minutes** (the default now; the last 30 s start by themselves when every country has the answer, or "⏱ Posledních 30 s") | deck's end → "Ukončit hru" → "Uložit a odejít" → in "Hra" paste `<G>/game/index.html` → "Načíst" → "Spustit hru" (the set stays) |
+| 61–67 | **Knight's March**, 6 minutes | "Zpět do lobby" → "Akční a 3D hry" → "Knight's March / Rytířský pochod" → in its settings **"Délka hry (minuty)" = 6** → "Spustit hru" |
+| 67–75 | **The closing deck and discussion** (feedback on the phones) | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → "Spustit hru" |
+
+The short deck (26 slides), ready to open:
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fpages%2Fai-pod-kapotou-kratka%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fsets%2Fsifry%2Findex.json`
+
+The long deck (31 slides, for longer lectures – the same fixes):
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fsets%2Fsifry%2Findex.json`
+
+**At home, the evening before (on the laptop, in the Chrome profile you present from):**
+1. `memizy.com/app/account` → "Modely AI v tomto zařízení": both models downloaded.
+2. Open the short deck's link, join with your phone, and try: the token slide (type a word), the
+   chat, the cat, the map and the radar test (the first use loads the models), then end, load the
+   game, pick a country, start a chapter and search on the phone (the radar shows 24 frames and
+   how sure it is).
+3. Open `<G>/game/data/frames.json` in the browser: it must load (the proxy).
+
+**In the hall, before the class comes:**
+1. HDMI to the projector (bring a USB-C adapter if the laptop has no HDMI), the laptop on the
+   school's Wi-Fi (the phone's hotspot as a backup), Chrome full screen.
+2. Open the short deck's link; on the board "Radar připraven ✓" appears in the game later – if the
+   models are not ready, the deck's token slide shows it first.
+3. When phones join the game, the board's join screen lists any phone that cannot show the frames
+   ("⚠ Záběry neuvidí…": an old iOS, Lockdown Mode or a blocker) – seat it with a partner.
+
+**Teams:** two to a country at most (a full country is greyed out on the phones), 21 countries
+(up to 42 players); a lone player plays alone.
+
+## Fixed after the seminar (2026-12-17)
+
+- **Lag on the word and picture slides**: the App allows a plugin 30 service calls a minute (10 at
+  once) and refuses the rest; the deck made one call per word or guess. Now one queue batches
+  them (16 texts per ai.embed call; words joined by new lines in one ai.tokenize call, split back
+  by character positions) and paces the calls under the limit. `tools/service_load.mjs`: 28
+  students typing within 20 s – before, 9 of 28 got no answer until something else changed; now
+  all within 2.4 s, no call refused. The game's radar is paced the same way.
+- **The radar**: 24 hits in a scrolling grid (the scene is among them for 33 of 39 likely queries,
+  28 among the first 8 – `tools/radar_test.mjs`), raw text lowercased, and how sure it is (below
+  z = 3.0: "zkuste jiná slova nebo anglicky").
+- **"Jak hledat"** before chapter 1, and the archive says it is for browsing around a radar hit.
+- **Pairs only**, six more countries; **4-minute chapters**; "**růžová**" for the microphones.
+- **Polls with a right answer** (memory, the temperature, the bat and the ball) hide their bars
+  until the presenter reveals them.
+- **Vulgar words** are masked on the board (`tools/clean.js`, the same block in the deck and the
+  game, `tools/clean_test.mjs`).
+- **The iPhone without frames**: Safari's engine decodes them (`game.e2e.mjs --webkit` passes,
+  frames decoded), so the likely cause was an old iOS, Lockdown Mode or a content blocker; each
+  phone now checks and says so, and the board lists such phones.
+- **Lowercase**: every searched text goes lowercased (checked in both tests).
+- **No strawberry**; the short deck (`tools/build_short_deck.mjs` makes it from the long one).
 
 ## How it went (2026-12-03, the owner's notes)
 
