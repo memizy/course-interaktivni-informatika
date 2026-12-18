@@ -480,8 +480,13 @@ const said = (t) => esc(cleanText(t));
 const norm = (w) => String(w ?? '').trim().toLocaleLowerCase('cs').replace(/[.,!?;:"„“]/g, '').split(/\s+/)[0]?.slice(0, 30) ?? '';
 
 // The game's frames and vectors (the board loads them for the radar test and the secret frame).
-let FR = null, ENG = null, loadingEng = null;
+// The board starts loading them as soon as the deck runs (about 6.7 MB): loaded only on the first
+// guess, the radar test waited ~20 s at Gymnázium Christiana Dopplera (2026-12-18). A failed load
+// is tried again at the next change, but not sooner than ENG_RETRY ms.
+let FR = null, ENG = null, loadingEng = null, engFailedAt = -Infinity;
+const ENG_RETRY = 10000;
 function loadEngine() {
+  if (!loadingEng && Date.now() - engFailedAt < ENG_RETRY) return Promise.reject(new Error('retry later'));
   loadingEng ??= (async () => {
     const r = await fetch(`${DATA}data/frames.json`);
     if (!r.ok) throw new Error(r.status);
@@ -496,7 +501,7 @@ function loadEngine() {
     }
     ENG = { scales, data, dim: FR.dim };
   })();
-  loadingEng.catch(() => (loadingEng = null));
+  loadingEng.catch(() => { loadingEng = null; engFailedAt = Date.now(); });
   return loadingEng;
 }
 /** Where a frame ranks among all frames for a text's vector (1 = the radar would show it first). */
@@ -1022,7 +1027,10 @@ function showMap(state, ui) {
 
 function onUpdateAll(state, ui) {
   DATA = String(ui.settings?.dataUrl || '').replace(/\/?$/, '/');
-  if (ui.view === 'board' && ui.isAuthority) { SVC.ui = ui; svcPump(); }
+  if (ui.view === 'board' && ui.isAuthority) {
+    SVC.ui = ui; svcPump();
+    if (DATA !== '/' && !ENG) loadEngine().catch(() => undefined);
+  }
   if (ui.view === 'controller') return;
   showFan(state);
   showMap(state, ui);

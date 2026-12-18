@@ -52,10 +52,11 @@ await context.route('https://cdn.jsdelivr.net/npm/@memizy/**', (r) => r.fulfill(
 const gameFrames = { model: 'test', dim: 8, step: 2, parts: ['emb-0.json'], episodes: [{ id: '51', title: 'A', seconds: 300, frames: 1 }, { id: '69', title: 'B', seconds: 60, frames: 1 }, { id: '16', title: 'C', seconds: 60, frames: 1 }, { id: '47', title: 'D', seconds: 300, frames: 1 }], rows: [[0, 202], [1, 16], [2, 46], [3, 210]] };
 const gameEmb = { start: 0, rows: 4, dim: 8, scales: Buffer.from(new Float32Array(4).fill(1 / 127).buffer).toString('base64'),
   data: Buffer.from(Int8Array.from({ length: 32 }, (_, i) => (i % 8 === Math.floor(i / 8) ? 127 : 0)).buffer).toString('base64') };
+let framesAsked = 0; // when the board first asked for the radar's data
 await context.route('https://gh.memizy.com/**', (r) => {
   const url = r.request().url();
   const cors = { 'access-control-allow-origin': '*' };
-  if (url.endsWith('/data/frames.json')) return r.fulfill({ json: gameFrames, headers: cors });
+  if (url.endsWith('/data/frames.json')) { framesAsked = Date.now(); return r.fulfill({ json: gameFrames, headers: cors }); }
   if (url.endsWith('/data/emb-0.json')) return r.fulfill({ json: gameEmb, headers: cors });
   return r.fulfill({ status: 204, body: '', headers: cors });
 });
@@ -77,6 +78,8 @@ const send = async (p, text, button) => { await p.locator('input[name=w]').fill(
 try {
   await board.getByText('kapotou').first().waitFor({ timeout: 20000 });
   check('the title is on the board', true);
+  await page.waitForTimeout(1500);
+  check('the board loads the radar\'s data on the first slide, not at the first guess', framesAsked > 0);
   if (SHORT) {
     const LONG_ONLY = ['reread', 'summary', 'secret', 'radar2', 'radar3'];
     const seen = [];
