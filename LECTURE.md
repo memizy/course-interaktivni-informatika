@@ -87,7 +87,7 @@ nearest to "pizza"), so the secret is a frame, not a word.
 
 The App cannot yet start a course's own game from the course (CONT-21 in the platform's
 backlog), so the seminar runs from the host with addresses. `G` below is
-`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@8d796fe00d041ecb13e7fc17b50942a3851b4f19`.
+`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@8abffc4cb598f567f8d32157099a4b85c506fcc7`.
 
 **Before (at home and again in the room):**
 
@@ -109,7 +109,7 @@ backlog), so the seminar runs from the host with addresses. `G` below is
 | Closing deck | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → start |
 
 The deck's link, ready to open:
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408d796fe00d041ecb13e7fc17b50942a3851b4f19%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408d796fe00d041ecb13e7fc17b50942a3851b4f19%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408abffc4cb598f567f8d32157099a4b85c506fcc7%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408abffc4cb598f567f8d32157099a4b85c506fcc7%2Fsets%2Fsifry%2Findex.json`
 
 **When something fails:** a phone that drops rejoins with the room's PIN (it gets its seat
 back); a frozen board – reload the host page, the saved game comes back; no frames on the
@@ -121,7 +121,7 @@ laptop's network.
 Zborovská 45, Prague; the slot asked for: 10:00 (not confirmed by the school yet). About a class
 with phones only, Wi-Fi or data; the owner's laptop on the projector through HDMI (the school has
 a spare computer – do not use it: the models are downloaded in the laptop's Chrome profile).
-Everything below is at the commit `8d796fe0` (`G` = `https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@8d796fe00d041ecb13e7fc17b50942a3851b4f19`).
+Everything below is at the commit `8abffc4c` (`G` = `https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@8abffc4cb598f567f8d32157099a4b85c506fcc7`).
 
 | Min | What | In the host |
 |---|---|---|
@@ -134,10 +134,10 @@ Everything below is at the commit `8d796fe0` (`G` = `https://gh.memizy.com/gh/me
 | 67–75 | **The closing deck and discussion** (feedback on the phones) | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → "Spustit hru" |
 
 The short deck (26 slides), ready to open:
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408d796fe00d041ecb13e7fc17b50942a3851b4f19%2Fpages%2Fai-pod-kapotou-kratka%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408d796fe00d041ecb13e7fc17b50942a3851b4f19%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408abffc4cb598f567f8d32157099a4b85c506fcc7%2Fpages%2Fai-pod-kapotou-kratka%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408abffc4cb598f567f8d32157099a4b85c506fcc7%2Fsets%2Fsifry%2Findex.json`
 
 The long deck (31 slides, for longer lectures – the same fixes):
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408d796fe00d041ecb13e7fc17b50942a3851b4f19%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408d796fe00d041ecb13e7fc17b50942a3851b4f19%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408abffc4cb598f567f8d32157099a4b85c506fcc7%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%408abffc4cb598f567f8d32157099a4b85c506fcc7%2Fsets%2Fsifry%2Findex.json`
 
 **At home, the evening before (on the laptop, in the Chrome profile you present from):**
 1. `memizy.com/app/account` → "Modely AI v tomto zařízení": both models downloaded.
@@ -180,6 +180,42 @@ The long deck (31 slides, for longer lectures – the same fixes):
   phone now checks and says so, and the board lists such phones.
 - **Lowercase**: every searched text goes lowercased (checked in both tests).
 - **No strawberry**; the short deck (`tools/build_short_deck.mjs` makes it from the long one).
+
+## How it went at Gymnázium Christiana Dopplera (2026-12-18)
+
+About 30 students, the short deck (75 minutes), then Operace 2007 (16 countries, pairs), Knight's
+March (set to 10 minutes) and Pirates of Memizy, the closing deck. Stars: mostly 5 and 4 (about 4.0
+on average); most interesting: the detective game, then vectors and search. The class's numbers are
+in the owner's private folder (`bussiness/prednaska-2026-12-18-doppler/`).
+
+What worked: the hidden bars (the bat and the ball spread 15 / 4 / 4 / 3 instead of drifting to
+the majority); "Pamatuje si AI…?" – this class knew it does not; the radar test answered at once
+(the data now loads when the deck starts) and 14 of 21 got the frame in the first two; the game's
+chapters were solved by 14 of 16 countries, the radar confident on the final; people liked the big
+token counts of long words; with a task on the phone the room goes quiet.
+
+Fixed the same day:
+- the pairs slide still said "one trio gets ×⅔" – now "Kdo zbude, hraje sám";
+- the final could be guessed (a colour): it asks for the place and the colour ("hrad a bílý
+  komín"), listing colours is wrong (`tools/answers_test.mjs`); the other chapters' quick times
+  were real (easy, hard to guess – the owner);
+- chapter 2 takes English answers (bubblewrap, foil…);
+- "Vyberte 3 věci" took any number (4 phones picked all 8): at most 3 now; the cat's pictures pause
+  5 s after a pick like the polls;
+- the filter masks "goon…" and "prca";
+- the radar's and the archive's tiles no longer use `aspect-ratio` (see Open);
+- the closing poll asks "Jak se vám to dnes líbilo?" (not "seminář").
+
+Open:
+- a phone (the teacher's iPhone?) showed all the radar's or the archive's pictures on top of each
+  other – the frames loaded (every phone passed the WebP check), so it was the layout: the tiles
+  were sized by `aspect-ratio`, which an older Safari gets wrong in a scrolling grid; now sized by
+  padding (works everywhere). Not reproducible here (Playwright's WebKit is new): ask the teacher
+  for her iOS version;
+- a tablet in landscape (Lenovo, Android): the answer field is not where it looks to be, maybe too
+  small – try the game's phone view at tablet sizes;
+- saving a game in the host takes a moment with no sign of it (the App, APP-53's neighbour);
+- the owner's note "pořád tam zůstal ten max čísla v tom, co to ukazuje" – to clarify.
 
 ## How it went (2026-12-03, the owner's notes)
 
