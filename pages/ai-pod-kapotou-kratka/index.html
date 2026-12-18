@@ -146,7 +146,7 @@ h1, h2, h3, p { margin: 0; }
 .phone-card .row.opts3 .emo { font-size: 34px; } .phone-card .row.opts3 small { font-size: 12px; font-weight: 600; }
 
 /* the short deck: the long-only slides are not part of it */
-.short section[data-long] { display: none !important; }
+.short section[data-long], .short .long-only { display: none !important; }
 
 /* a poll with a right answer: the bars hidden until the reveal, the number of votes shown */
 .veiled .mz-pres-barfill { width: 0 !important; }
@@ -187,7 +187,7 @@ h1, h2, h3, p { margin: 0; }
 
 <!-- ================= Part 1 – how AI writes ================= -->
 <section data-slide="title">
-  <div class="kicker">Wichterlovo gymnázium · MFF UK</div>
+  <div class="kicker">Interaktivní informatika</div>
   <h1 class="say">AI pod <span class="grad">kapotou</span></h1>
   <p class="big dim" style="color:var(--muted)">Jak píše, jak hledá – a co s ní vytvoříte.</p>
 </section>
@@ -383,7 +383,7 @@ h1, h2, h3, p { margin: 0; }
 </section>
 
 <section data-slide="radar1">
-  <div class="kicker">Zkouška radaru · 1 / 3</div>
+  <div class="kicker">Zkouška radaru<span class="long-only"> · 1 / 3</span></div>
   <div class="cols"><img class="target" data-round="0" alt=""><div><p class="lab">Popište snímek tak, aby ho radar našel mezi všemi snímky seriálu.</p><div class="hot" data-best="0"></div></div></div>
 </section>
 <section data-slide="radar2" data-long>
@@ -767,6 +767,28 @@ const phoneMsg = (title, text) => (ui) => ui.html`<div class="phone-card"><b>${t
 // leaves out the slides marked data-long.
 const SHORT = true;
 if (SHORT) document.documentElement.classList.add('short');
+// Phones: an answer of a poll may change, but not every moment – the class flicked between two
+// options to make the board's bars dance (2026-12-18). After a vote the poll's options wait
+// VOTE_PAUSE ms on this phone (each poll on its own; the polls with several answers, e.g.
+// "compact", are clicked several times and stay free). Captured before the SDK's click handler.
+const VOTE_PAUSE = 5000;
+const MANY = new Set(['compact']);
+const votedAt = {};
+window.addEventListener('click', (e) => {
+  const b = e.target?.closest?.('.mz-pres-opt');
+  if (!b) return;
+  let poll = '';
+  try { poll = JSON.parse(b.getAttribute('data-payload') || '{}').poll ?? ''; } catch {}
+  if (MANY.has(poll)) return;
+  const now = Date.now();
+  if (now - (votedAt[poll] ?? -Infinity) < VOTE_PAUSE) { e.stopPropagation(); e.preventDefault(); return; }
+  votedAt[poll] = now;
+  // The poll's other options look paused meanwhile (the SDK redraws the buttons, so a style rule).
+  const css = document.head.appendChild(document.createElement('style'));
+  css.textContent = `.mz-pres-opt:not(.on)[data-payload*='"poll":"${CSS.escape(poll)}"'] { opacity: .45; cursor: wait; }`;
+  setTimeout(() => css.remove(), VOTE_PAUSE);
+}, true);
+
 definePresentation({
   ...(SHORT ? { slides: 'section[data-slide]:not([data-long])' } : {}),
   polls: {
@@ -820,7 +842,7 @@ definePresentation({
       const mine = last?.data?.picks?.[ui.self?.id];
       const shown = last?.data?.angleShown;
       return ui.html`<div class="phone-card"><b>Dotaz: „kočka“</b><span class="muted">Který obrázek je významem nejblíž? Ťukněte.</span>
-        <div class="row opts3">${OPTS.map((o, i) => ui.html`<button data-act="pick" data-payload=${{ o: i }} class=${mine === i ? 'on' : ''} aria-label=${o.name}><span class="emo">${o.e}</span><small>${o.name}</small></button>`)}</div>
+        <div class="row opts3">${OPTS.map((o, i) => ui.html`<button data-act="pick" data-payload=${{ o: i }} class=${mine === i ? 'on' : ''} aria-label=${o.name}><span class="emo">${o.e}</span>${shown ? ui.html`<small>${o.name}</small>` : ''}</button>`)}</div>
         ${mine !== undefined && shown ? ui.html`<span>${OPTS[mine].e} ${OPTS[mine].name}: kosinus <b>${cosText(OPTS[mine].cos)}</b>${mine === BEST ? ' – nejblíž! 🎯' : ''}</span>` : ''}</div>`;
     },
     map: (ui) => {
@@ -930,7 +952,9 @@ definePresentation({
 });
 
 // The angle slide: the text "kočka" points up; six pictures at made-up cosines to it (one of
-// them "a pretty girl" – "kočka" in Czech slang – to show that a word has several meanings).
+// them "a pretty girl" – "kočka" in Czech slang – to show that a word has several meanings). The
+// pictures have no names until the reveal: a word against pictures, as the radar does (the owner,
+// 2026-12-18: an option named "kočka" for the query "kočka" gave it away).
 const OPTS = [
   { e: '🐶', name: 'pes', cos: 0.45, side: 1 },
   { e: '💃', name: 'krásná slečna', cos: 0.61, side: -1 },
@@ -959,7 +983,7 @@ function showFan(state) {
   html += line(90, '#ff7a00', 9) + `<text x="${qx}" y="${Number(qy) - 4}" fill="#ff7a00" font-size="30" font-weight="800" text-anchor="middle">„kočka“</text>`;
   svg.innerHTML = html;
   const order = shown ? [...OPTS.keys()].sort((a, b) => OPTS[b].cos - OPTS[a].cos) : [...OPTS.keys()];
-  document.getElementById('angle-opts').innerHTML = order.map((i) => `<div class="opt${shown && i === BEST ? ' best' : ''}"><span class="emo">${OPTS[i].e}</span><span>${OPTS[i].name}</span><span class="n">${votes[i] ? `${votes[i]}×` : ''}</span><b>${shown ? cosText(OPTS[i].cos) : ''}</b></div>`).join('');
+  document.getElementById('angle-opts').innerHTML = order.map((i) => `<div class="opt${shown && i === BEST ? ' best' : ''}"><span class="emo">${OPTS[i].e}</span><span>${shown ? OPTS[i].name : ''}</span><span class="n">${votes[i] ? `${votes[i]}×` : ''}</span><b>${shown ? cosText(OPTS[i].cos) : ''}</b></div>`).join('');
   document.getElementById('angle-show').hidden = shown;
   document.getElementById('angle-note').hidden = !shown;
 }
@@ -1063,7 +1087,7 @@ function mountChat() {
       { text: 'Jak dlouho si pamatuješ, co ti píšu?' },
       { bot: true, text: 'Vidím jen posledních 25 slov. Starší nevidím.' },
     ];
-    const MORE = ['Co je to vlastně token a proč ho počítáš místo slov?', 'Napiš mi krátkou básničku o Ostravě, o Matfyzu a o zimě.', 'Proč neumíš spočítat písmena r v anglickém slově pro jahodu?', 'Kolik slov se ti vejde do okna a co se stane s těmi ostatními?'];
+    const MORE = ['Co je to vlastně token a proč ho počítáš místo slov?', 'Napiš mi krátkou básničku o škole, o Matfyzu a o zimě.', 'Proč neumíš spočítat písmena r v anglickém slově pro jahodu?', 'Kolik slov se ti vejde do okna a co se stane s těmi ostatními?'];
     let more = 0;
     const list = box.querySelector('.msgs'), input = box.querySelector('input');
     const draw = () => {

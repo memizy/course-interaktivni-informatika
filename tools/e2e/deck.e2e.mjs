@@ -89,6 +89,7 @@ try {
     check('the short deck has 26 slides', (await board.locator('.mz-pres-dot').count()) === 26, String(await board.locator('.mz-pres-dot').count()));
     check('… none of the long-only ones', !seen.some((id) => LONG_ONLY.includes(id)), seen.join(','));
     check('… and no strawberry', !seen.includes('strawberry'));
+    check('… and the one radar test does not say "1 / 3"', await board.locator('section[data-slide="radar1"] .kicker .long-only').evaluate((el) => getComputedStyle(el).display === 'none'));
     check('… it ends with the game', seen.at(-1) === 'game', seen.at(-1));
     check('no errors on any slide', errors.length === 0, errors.join(' | ').slice(0, 600));
     throw null;
@@ -153,6 +154,13 @@ try {
   await next(); // memory
   await p1.getByRole('button', { name: 'Ano, vždycky' }).click();
   await page.waitForTimeout(400);
+  await p1.getByRole('button', { name: 'Ne, nikdy' }).click();
+  await page.waitForTimeout(400);
+  check('a phone cannot flick its answer right after a vote', (await p1.locator('.mz-pres-opt.on').innerText()).includes('Ano, vždycky'));
+  await page.waitForTimeout(5000);
+  await p1.getByRole('button', { name: 'Ne, nikdy' }).click();
+  await page.waitForTimeout(400);
+  check('… but may change it after a pause', (await p1.locator('.mz-pres-opt.on').innerText()).includes('Ne, nikdy'));
   check('a poll with a right answer hides its bars until the reveal', await board.locator('[data-veil="memory"]').evaluate((el) => el.classList.contains('veiled')));
   await shot(page, 'deck-veiled.png');
   await board.getByRole('button', { name: 'Ukázat výsledky' }).first().click();
@@ -211,6 +219,7 @@ try {
   await p1.getByRole('button', { name: 'kočka' }).click();
   await p2.getByRole('button', { name: 'krásná slečna' }).click();
   await page.waitForTimeout(800);
+  check('the pictures have no names before the reveal (the query is "kočka")', !(await board.locator('#angle-opts').innerText()).includes('kočka') && !(await p1.locator('.phone-card .opts3').innerText()).includes('kočka'));
   check('the board counts the picks before showing the directions', (await board.locator('#angle-opts .n').allInnerTexts()).filter(Boolean).length === 2 && (await board.locator('#fan text').count()) === 1);
   await board.getByRole('button', { name: 'Ukázat směry' }).click();
   await page.waitForTimeout(400);
