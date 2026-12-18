@@ -87,7 +87,7 @@ nearest to "pizza"), so the secret is a frame, not a word.
 
 The App cannot yet start a course's own game from the course (CONT-21 in the platform's
 backlog), so the seminar runs from the host with addresses. `G` below is
-`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@b896b54b6d06eccd79ed4f8a970956757a4df39b`.
+`https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@c6389a151240a4a55c74ce16b46d31ad1aafef85`.
 
 **Before (at home and again in the room):**
 
@@ -109,7 +109,7 @@ backlog), so the seminar runs from the host with addresses. `G` below is
 | Closing deck | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → start |
 
 The deck's link, ready to open:
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c6389a151240a4a55c74ce16b46d31ad1aafef85%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c6389a151240a4a55c74ce16b46d31ad1aafef85%2Fsets%2Fsifry%2Findex.json`
 
 **When something fails:** a phone that drops rejoins with the room's PIN (it gets its seat
 back); a frozen board – reload the host page, the saved game comes back; no frames on the
@@ -121,7 +121,7 @@ laptop's network.
 Zborovská 45, Prague; the slot asked for: 10:00 (not confirmed by the school yet). About a class
 with phones only, Wi-Fi or data; the owner's laptop on the projector through HDMI (the school has
 a spare computer – do not use it: the models are downloaded in the laptop's Chrome profile).
-Everything below is at the commit `b896b54b` (`G` = `https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@b896b54b6d06eccd79ed4f8a970956757a4df39b`).
+Everything below is at the commit `c6389a15` (`G` = `https://gh.memizy.com/gh/memizy/course-interaktivni-informatika@c6389a151240a4a55c74ce16b46d31ad1aafef85`).
 
 | Min | What | In the host |
 |---|---|---|
@@ -134,10 +134,10 @@ Everything below is at the commit `b896b54b` (`G` = `https://gh.memizy.com/gh/me
 | 67–75 | **The closing deck and discussion** (feedback on the phones) | "Zpět do lobby" → paste `<G>/pages/zaver/index.html` → "Načíst" → "Spustit hru" |
 
 The short deck (26 slides), ready to open:
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fpages%2Fai-pod-kapotou-kratka%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c6389a151240a4a55c74ce16b46d31ad1aafef85%2Fpages%2Fai-pod-kapotou-kratka%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c6389a151240a4a55c74ce16b46d31ad1aafef85%2Fsets%2Fsifry%2Findex.json`
 
 The long deck (31 slides, for longer lectures – the same fixes):
-`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40b896b54b6d06eccd79ed4f8a970956757a4df39b%2Fsets%2Fsifry%2Findex.json`
+`https://memizy.com/app/host?pluginUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c6389a151240a4a55c74ce16b46d31ad1aafef85%2Fpages%2Fai-pod-kapotou%2Findex.html&setUrl=https%3A%2F%2Fgh.memizy.com%2Fgh%2Fmemizy%2Fcourse-interaktivni-informatika%40c6389a151240a4a55c74ce16b46d31ad1aafef85%2Fsets%2Fsifry%2Findex.json`
 
 **At home, the evening before (on the laptop, in the Chrome profile you present from):**
 1. `memizy.com/app/account` → "Modely AI v tomto zařízení": both models downloaded.
