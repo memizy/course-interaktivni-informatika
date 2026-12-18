@@ -183,8 +183,10 @@ The long deck (31 slides, for longer lectures – the same fixes):
 
 ## How it went at Gymnázium Christiana Dopplera (2026-12-18)
 
-About 30 students, the short deck (75 minutes), then Operace 2007 (16 countries, pairs), Knight's
-March (set to 10 minutes) and Pirates of Memizy, the closing deck. Stars: mostly 5 and 4 (about 4.0
+About 30 students, the short deck (75 minutes), then Operace 2007 (15 countries: 13 pairs, two
+alone), Knight's March (set to 10 minutes, ended early) and Pirates of Memizy, the closing deck.
+Taking part was good overall (the owner): 22 of 30 did nearly every step of the deck; a few at the
+back only tried a little (3 did 3–4 of 11 steps). Usually 14 of 15 countries solved a chapter. Stars: mostly 5 and 4 (about 4.0
 on average); most interesting: the detective game, then vectors and search. The class's numbers are
 in the owner's private folder (`bussiness/prednaska-2026-12-18-doppler/`).
 
