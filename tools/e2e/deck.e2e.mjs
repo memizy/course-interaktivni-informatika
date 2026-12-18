@@ -188,6 +188,11 @@ try {
   await next(); // compact
   for (const p of [p1, p2]) {
     for (const fact of ['Mám alergii na ořechy.', 'Jmenuju se Petr.', 'Vlak jede v 7:12.']) await p.getByRole('button', { name: fact }).click();
+    if (p === p1) {
+      await p.getByRole('button', { name: 'Platím kartou.' }).click();
+      await page.waitForTimeout(300);
+      check('"compact" takes at most three answers on a phone', (await p.locator('.mz-pres-opt.on').count()) === 3);
+    }
     const submit = p.locator('button', { hasText: /Odeslat|Hlasovat|Potvrdit/ });
     if (await submit.count()) await submit.first().click();
   }
@@ -222,6 +227,9 @@ try {
   await p1.getByRole('button', { name: 'kočka' }).click();
   await p2.getByRole('button', { name: 'krásná slečna' }).click();
   await page.waitForTimeout(800);
+  await p1.getByRole('button', { name: 'auto' }).click();
+  await page.waitForTimeout(300);
+  check('the cat\'s pick cannot flick right after it either', (await p1.locator('button.on').getAttribute('aria-label')) === 'kočka');
   check('the pictures have no names before the reveal (the query is "kočka")', !(await board.locator('#angle-opts').innerText()).includes('kočka') && !(await p1.locator('.phone-card .opts3').innerText()).includes('kočka'));
   check('the board counts the picks before showing the directions', (await board.locator('#angle-opts .n').allInnerTexts()).filter(Boolean).length === 2 && (await board.locator('#fan text').count()) === 1);
   await board.getByRole('button', { name: 'Ukázat směry' }).click();

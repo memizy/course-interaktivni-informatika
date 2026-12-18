@@ -4,7 +4,7 @@
 // are compared without diacritics, case, doubled letters and digits used as letters ("k0kot").
 const CLEAN_RULES = [
   /^kurv/, /^kurev/, /^pic(a|e|i|o|u|us|usi|ovin|ovat|ovy|ovi)$/, /^pic(us|ovin)/, /^kokot/, /^curak/, /^cural/,
-  /^prdel/, /^prcat/, /^prcal/, /^hovn/, /^(po|za|vy|na|o)?sr(at|al|ala|ali|ani|acka|acky|acek|ac|ou|aci)$/, /^sracka/,
+  /^prdel/, /^prcat/, /^prcal/, /^prc(a|e|i|ou|y)$/, /^goon/, /^hovn/, /^(po|za|vy|na|o)?sr(at|al|ala|ali|ani|acka|acky|acek|ac|ou|aci)$/, /^sracka/,
   /^z?mrd/, /^(vy|za|o|na|po|u)?jeb/, /^suk(at|al|ala|ej|a)$/, /^kund/, /^buzn/, /^buzer/, /^teplous/, /^teplej$/,
   /^negr/, /^nigg/, /^nigr/, /^cigos/, /^slapk/, /^devk/, /^predkoz/, /^penis/, /^vagin/,
   /^fuck/, /^fck/, /^shit/, /^bitch/, /^dicks?$/, /^cock/, /^puss(y|ies)$/, /^cunt/, /^whore/, /^slut/, /^sex/,

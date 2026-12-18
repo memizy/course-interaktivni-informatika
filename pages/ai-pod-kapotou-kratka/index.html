@@ -407,7 +407,7 @@ h1, h2, h3, p { margin: 0; }
 
 <section data-slide="pairs">
   <h2 class="say">Rozdělte se do <span class="hl">dvojic</span>.</h2>
-  <p class="big" style="color:var(--muted)">Dvojice = jedna země: oba si na mobilu vyberete stejnou. Lichý počet? Jedna trojice – dostává ×⅔ vodítek.</p>
+  <p class="big" style="color:var(--muted)">Dvojice = jedna země: oba si na mobilu vyberete stejnou. Lichý počet? Kdo zbude, hraje sám.</p>
 </section>
 
 <section data-slide="game">
@@ -458,7 +458,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // are compared without diacritics, case, doubled letters and digits used as letters ("k0kot").
 const CLEAN_RULES = [
   /^kurv/, /^kurev/, /^pic(a|e|i|o|u|us|usi|ovin|ovat|ovy|ovi)$/, /^pic(us|ovin)/, /^kokot/, /^curak/, /^cural/,
-  /^prdel/, /^prcat/, /^prcal/, /^hovn/, /^(po|za|vy|na|o)?sr(at|al|ala|ali|ani|acka|acky|acek|ac|ou|aci)$/, /^sracka/,
+  /^prdel/, /^prcat/, /^prcal/, /^prc(a|e|i|ou|y)$/, /^goon/, /^hovn/, /^(po|za|vy|na|o)?sr(at|al|ala|ali|ani|acka|acky|acek|ac|ou|aci)$/, /^sracka/,
   /^z?mrd/, /^(vy|za|o|na|po|u)?jeb/, /^suk(at|al|ala|ej|a)$/, /^kund/, /^buzn/, /^buzer/, /^teplous/, /^teplej$/,
   /^negr/, /^nigg/, /^nigr/, /^cigos/, /^slapk/, /^devk/, /^predkoz/, /^penis/, /^vagin/,
   /^fuck/, /^fck/, /^shit/, /^bitch/, /^dicks?$/, /^cock/, /^puss(y|ies)$/, /^cunt/, /^whore/, /^slut/, /^sex/,
@@ -779,18 +779,25 @@ if (SHORT) document.documentElement.classList.add('short');
 const VOTE_PAUSE = 5000;
 const MANY = new Set(['compact']);
 const votedAt = {};
+// The cat's pictures (the deck's own buttons) wait the same way; "compact" takes at most 3 answers.
+const PICK_MAX = { compact: 3 };
 window.addEventListener('click', (e) => {
-  const b = e.target?.closest?.('.mz-pres-opt');
+  const b = e.target?.closest?.('.mz-pres-opt, [data-act="pick"]');
   if (!b) return;
-  let poll = '';
-  try { poll = JSON.parse(b.getAttribute('data-payload') || '{}').poll ?? ''; } catch {}
+  let poll = 'angle';
+  if (b.classList.contains('mz-pres-opt')) try { poll = JSON.parse(b.getAttribute('data-payload') || '{}').poll ?? ''; } catch {}
+  const max = PICK_MAX[poll];
+  if (max && !b.classList.contains('on') && document.querySelectorAll(`.mz-pres-opt.on[data-payload*='"poll":"${CSS.escape(poll)}"']`).length >= max) {
+    e.stopPropagation(); e.preventDefault(); return;
+  }
   if (MANY.has(poll)) return;
   const now = Date.now();
   if (now - (votedAt[poll] ?? -Infinity) < VOTE_PAUSE) { e.stopPropagation(); e.preventDefault(); return; }
   votedAt[poll] = now;
   // The poll's other options look paused meanwhile (the SDK redraws the buttons, so a style rule).
   const css = document.head.appendChild(document.createElement('style'));
-  css.textContent = `.mz-pres-opt:not(.on)[data-payload*='"poll":"${CSS.escape(poll)}"'] { opacity: .45; cursor: wait; }`;
+  css.textContent = poll === 'angle' ? '[data-act="pick"]:not(.on) { opacity: .45; cursor: wait; }'
+    : `.mz-pres-opt:not(.on)[data-payload*='"poll":"${CSS.escape(poll)}"'] { opacity: .45; cursor: wait; }`;
   setTimeout(() => css.remove(), VOTE_PAUSE);
 }, true);
 

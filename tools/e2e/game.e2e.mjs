@@ -197,7 +197,10 @@ try {
   await board.locator('.castle').waitFor({ timeout: 5000 });
   check('the final hides the clues and the ranking on the board', !(await board.locator('body').innerText()).includes('Vodítka'));
   check('… and the place: no picture, no castle until the solution', !/hrad/i.test(await board.locator('body').innerText()) && (await board.locator('.castle').evaluate((el) => getComputedStyle(el).backgroundImage)) === 'none');
-  await typeAnswer(p4, 'bílá');
+  await typeAnswer(p1, 'bílá');
+  await p1.getByText('Radar se zasekl!').waitFor({ timeout: 5000 });
+  check('the final wants the place too: the colour alone is wrong', true);
+  await typeAnswer(p4, 'Bílý komín na hradě');
   await board.getByText('pronikla do úkrytu').waitFor({ timeout: 5000 });
   check('the board announces who got into the castle, without numbers', (await board.locator('.inside').innerText()).includes('Francie') && !/\d/.test(await board.locator('.inside').innerText()));
   await shot(page, '6-castle.png');
